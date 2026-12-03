@@ -8,10 +8,11 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 - **Published as a Claude artifact**, not hosted anywhere else. It depends on the artifact runtime, so it does not work as a normal web page:
   - `window.claude.use('sample')` → `sampleFn(prompt, opts)` (streaming, `onText({delta})`) and `sampleFn.json(prompt, opts)`. `modelTier:'quick'` is used for cheap calls (word look-up, grading). This is the only AI and the only reachable network service.
   - `window.claude.use('db')` + `use('user')` → progress document at `data/users/<uid>/progress`. Each artifact has its **own** database, so a new artifact URL starts with empty progress.
-  - Capabilities declared at publish: `sample`, `db`, `user`.
+  - `window.claude.use('downloads')` → `save({filename, data})` for "Save file" (page-started downloads are blocked in the artifact viewer).
+  - Capabilities declared at publish: `sample`, `db`, `user`, `downloads` (both artifacts).
 - **Artifacts:**
-  - Stable app (what Chris uses daily): https://claude.ai/artifact/VhaxWajsAf3Q4XEVpDoSYJ — Version 17 = the first commit of this repo.
-  - Development builds should go to a **separate** artifact so the stable one keeps working. Don't publish to the stable URL unless Chris asks.
+  - Stable app (what Chris uses daily): https://claude.ai/artifact/VhaxWajsAf3Q4XEVpDoSYJ — Version 17 = the first commit of this repo; Version 19 = progress export/import (PR #2).
+  - Development builds go to a **separate** artifact so the stable one keeps working: https://claude.ai/artifact/Gtc7LXcqyqeiCnMixisKXv ("Exersez Română (dev)"). Don't publish to the stable URL unless Chris asks.
 - The daily 17:59 reminder is a push notification from a scheduled task outside the app, not app code.
 
 ## Code map (search for these names in `app/exersez.html`)
@@ -25,6 +26,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 - **Second opinion ("appeals"):** `flagSend()`, `runAppeals()`, `applyAppeal()`, `P.appeals`.
 - **Rendering:** `render()` dispatches on `view`; `renderSession()` keeps typed input across redraws (`S.renderedIdx`). Click handling is one delegated listener on `data-act`.
 - **Back gesture:** `parentOf()`/`depthOf()`/`syncHistory()` mirror the screen hierarchy in browser history.
+- **Export/import:** `xferHTML()` (card on the Progress page), `exportText()` (`{app:'exersez', format:1, exportedAt, progress}`), `parseImport()`, `xferApply()` (keeps the replaced progress in localStorage `exersez-progress-before-import` for Undo), `xferSave()` / `xferCopy()` with a selectable-text fallback.
 - **Audio:** device text-to-speech only (`speak()`, `roVoices`, voice choice per device in localStorage `exersez-voice`, speed in `P.voiceRate`).
 
 ## Rules agreed with Chris (don't change without asking)
@@ -59,4 +61,4 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 6. FSRS scheduling for words and rules, plus interleaved contrast sets.
 7. Record-and-compare speaking practice (microphone), then test browser speech recognition for ro-RO.
 
-Before the first dev artifact: add progress **export/import** (JSON) so Chris can move his progress between the stable and dev artifacts.
+Progress **export/import** (JSON) is on the Progress page → "Move your progress", in both the stable and dev artifacts.
