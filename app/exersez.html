@@ -90,6 +90,10 @@ select.sel{width:100%; border:1px solid var(--line); background:var(--surface); 
 
 .dots i.ok{background:var(--ok)} .dots i.bad{background:var(--red)} .dots i.cur{background:var(--indigo)} .dots i.skip{background:transparent; box-shadow:inset 0 0 0 1.5px var(--muted)}
 .flagbtn{align-self:flex-start; background:none; border:0; color:var(--muted); font-size:.88rem; padding:10px 2px; min-height:44px; text-decoration:underline; text-underline-offset:3px}
+.xfer textarea{width:100%; min-height:7em; font:inherit; font-size:.85rem; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); resize:vertical}
+.xfer .grid2 .btn{width:100%}
+.xfer .filebtn{position:relative; overflow:hidden; cursor:pointer}
+.xfer .filebtn input{position:absolute; inset:0; opacity:0; width:100%; cursor:pointer}
 .flagbox{gap:10px} .flagbox textarea{width:100%; min-height:64px; font:inherit; font-size:.95rem; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); resize:vertical}
 .apl{font-size:.84rem; color:var(--indigo); font-weight:600; margin:-4px 0 0} .apl:empty{display:none}
 .apstat{display:inline-block; font-size:.76rem; font-weight:700; padding:2px 8px; border-radius:99px; background:var(--sunk); color:var(--ink)} .apstat.you{background:var(--ok-soft); color:var(--ok)} .apstat.faulty{background:var(--warn-soft); color:var(--warn)} .apstat.pending{background:var(--indigo-soft); color:var(--indigo)}
@@ -1483,6 +1487,7 @@ function render(){
   $('#tabs').hidden = view==='session'||view==='chat';
   document.body.classList.toggle('in-session',view==='session'||view==='chat');
   closeWordSheet();
+  if(view!=='progress')XFER=null;
   const v=$('#view');
   if(view==='home')v.innerHTML=homeHTML();
   else if(view==='daily')v.innerHTML=dailyHTML();
@@ -1596,11 +1601,87 @@ function progressHTML(){
     return `<li><div class="lrow"><b>${esc(t.name)}</b><span>${pct==null?'not practised':pct+'% · '+s.seen}</span></div>
     <span class="bar ${barClass(s.acc)}"><i style="width:${pct==null?0:Math.max(4,pct)}%"></i></span></li>`}).join('')}</ul>`).join('')}</div></details>
   ${voiceHTML()}
+  ${xferHTML()}
   <div class="label">Saved</div>
   <p class="muted" style="font-size:.9rem">${db&&saveState!=='error'?'Progress is saved to your Claude account and follows you to other devices.':saveState==='error'?'Your Claude account couldn\'t be reached just now. Progress is kept on this device and syncs again automatically.':'Progress is saved on this device only.'}</p>
   <div id="resetBox"><button class="danger" data-act="reset">Reset progress</button></div>
   </div>`;
 }
+/* ---------------- Progress export / import ---------------- */
+// Moves progress between copies of the app (each artifact has its own database).
+// File format: {app:'exersez', format:1, exportedAt, progress:P}. A bare progress object is accepted too.
+const XFER_BACKUP='exersez-progress-before-import';
+let XFER=null; // null | {mode:'paste'} | {mode:'copy', text} | {mode:'confirm', p, info} | {mode:'error', msg}
+function exportText(){return JSON.stringify({app:'exersez', format:1, exportedAt:new Date().toISOString(), progress:P})}
+function exportName(){return 'exersez-progress-'+todayKey()+'.json'}
+function progressSummary(p){
+  const n=Object.keys(p.words||{}).length, days=Object.values(p.dailyLog||{}).filter(x=>x&&x.t).length;
+  const when=p.updatedAt?new Date(p.updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'never';
+  const pl=(k,w)=>k+' '+w+(k===1?'':'s');
+  return `${pl(p.answered||0,'answer')} · ${pl(n,'word')} · ${pl(days,'daily set')} · last used ${when}`;
+}
+function parseImport(text){
+  let o; try{o=JSON.parse(String(text||'').trim())}catch(e){throw new Error('That isn\'t valid progress data. Copy or save it again from the other app and try once more.')}
+  if(o&&typeof o==='object'&&o.app==='exersez'&&o.progress)o=o.progress;
+  const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(!isObj(o)||!isObj(o.rules)||!isObj(o.words)||typeof o.answered!=='number')throw new Error('This doesn\'t look like Exersez progress.');
+  return normalize(JSON.parse(JSON.stringify(o)));
+}
+function xferHTML(){
+  let box='';
+  if(XFER&&XFER.mode==='paste')box=`<div class="field"><label for="xferIn">Paste the progress text here</label><textarea id="xferIn" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{&quot;app&quot;:&quot;exersez&quot;, …}"></textarea></div>
+    <div class="row"><button class="btn small primary" data-act="xferPasteGo">Load this progress</button><button class="btn small secondary" data-act="xferCancel">Cancel</button></div>`;
+  else if(XFER&&XFER.mode==='copy')box=`<p class="tmeta">${esc(XFER.why||'Copying isn\'t allowed here.')} Press and hold the text below, choose Select all, then Copy, and paste it into the other app under Progress → Paste text.</p><textarea id="xferOut" readonly spellcheck="false">${esc(XFER.text)}</textarea><button class="btn small secondary" data-act="xferCancel" style="align-self:flex-start">Done</button>`;
+  else if(XFER&&XFER.mode==='confirm')box=`<p><b>Replace the progress in this app?</b></p>
+    <p class="tmeta">New: ${esc(progressSummary(XFER.p))}</p><p class="tmeta">Now here: ${esc(progressSummary(P))}</p>
+    ${(XFER.p.updatedAt||0)<(P.updatedAt||0)?'<p class="tmeta" style="color:var(--red)">The progress you are loading is older than what is here.</p>':''}
+    <p class="tmeta">What is here now is kept as a backup on this device, so you can undo this.</p>
+    <div class="row"><button class="btn small primary" data-act="xferYes">Yes, replace</button><button class="btn small secondary" data-act="xferCancel">Cancel</button></div>`;
+  else if(XFER&&XFER.mode==='error')box=`<p class="tmeta" style="color:var(--red)">${esc(XFER.msg)}</p>`;
+  let undo=''; try{const b=localStorage.getItem(XFER_BACKUP); if(b&&!XFER)undo=`<button class="rulelink" data-act="xferUndo">Undo the last import (bring back: ${esc(progressSummary(JSON.parse(b)))})</button>`}catch(e){}
+  return `<div class="label">Move your progress</div><div class="card xfer" id="xferBox" style="gap:10px">
+    <p class="tmeta">Each copy of the app keeps its own progress. To move it, save it here and load it in the other copy.</p>
+    <div class="grid2"><button class="btn small secondary" data-act="xferSave">⤓ Save file</button><button class="btn small secondary" data-act="xferCopy">Copy text</button>
+    <label class="btn small secondary filebtn">⤒ Load file<input type="file" id="xferFile" accept=".json,application/json,text/plain"></label><button class="btn small secondary" data-act="xferPaste">Paste text</button></div>
+    ${box?`<div class="stack" id="xferStep" style="gap:10px">${box}</div>`:''}${undo}</div>`;
+}
+function xferRender(){const y=window.scrollY; render(); window.scrollTo(0,y); const el=$('#xferStep'); if(el)el.scrollIntoView({block:'center'})}
+function xferOffer(text){
+  try{XFER={mode:'confirm', p:parseImport(text)}}catch(e){XFER={mode:'error', msg:e.message}}
+  xferRender();
+}
+function xferApply(){
+  if(!XFER||XFER.mode!=='confirm')return;
+  const old=JSON.stringify(P), next=XFER.p;
+  try{localStorage.setItem(XFER_BACKUP,old)}catch(e){}
+  if(S)S=null;
+  P=normalize(next); save(); XFER=null; applyAudioUI(); xferRender(); runAppeals();
+  toast('Progress loaded.','Undo',()=>xferRestore(old),12000);
+}
+function xferRestore(raw){
+  try{raw=raw||localStorage.getItem(XFER_BACKUP); if(!raw)return; P=normalize(JSON.parse(raw)); save(); try{localStorage.removeItem(XFER_BACKUP)}catch(e){} if(S)S=null; XFER=null; applyAudioUI(); xferRender(); toast('Your earlier progress is back.')}catch(e){toast('Couldn\'t restore the backup.')}
+}
+async function xferCopy(){
+  const text=exportText();
+  try{await navigator.clipboard.writeText(text); toast('Progress copied. In the other app: Progress → Paste text.')}
+  catch(e){XFER={mode:'copy', text}; xferRender(); const t=$('#xferOut'); if(t){t.focus(); t.select()}}
+}
+async function xferSave(){
+  const text=exportText(), name=exportName(), c=window.claude;
+  // In the artifact viewer only the `downloads` capability may save files; elsewhere (a local copy) use a plain link.
+  if(!c||!c.use){try{const url=URL.createObjectURL(new Blob([text],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000); toast('Saved '+name+'.')}catch(e){XFER={mode:'copy', text}; xferRender()} return}
+  let dl=null; try{dl=await c.use('downloads')}catch(e){}
+  if(!dl){XFER={mode:'copy', text, why:'Saving files isn\'t possible here.'}; xferRender(); return}
+  try{await dl.save({filename:name, data:text}); toast('Saved '+name+'.')}
+  catch(e){const code=e&&e.code;
+    if(code==='declined')return;
+    if(code==='rate_limited'){toast('A save is already waiting for your answer.'); return}
+    XFER={mode:'copy', text, why:code==='host_unavailable'?'This app can\'t save files.':'Saving the file didn\'t work.'}; xferRender()}
+}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='xferFile'||!e.target.files||!e.target.files[0])return;
+  const f=e.target.files[0]; f.text().then(xferOffer,()=>{XFER={mode:'error', msg:'Couldn\'t read that file.'}; xferRender()});
+});
 function rulesHTML(){
   return `<div class="stack"><h2 class="h2">Rules</h2>
   ${GROUPS.map(g=>`<div class="label" style="margin-top:4px">${esc(g.name)}</div>`+g.ids.map(id=>{const t=topicById(id); return `<details class="sheet" id="sheet-${t.id}"><summary>${esc(t.name)}</summary><div class="sheetbody">${SHEETS[t.id]}
@@ -2916,6 +2997,13 @@ window.addEventListener('popstate',()=>{
 function handleExtra(a,b){
   switch(a){
     case 'dailyStart': startDaily(); return true;
+    case 'xferSave': xferSave(); return true;
+    case 'xferCopy': xferCopy(); return true;
+    case 'xferPaste': XFER={mode:'paste'}; xferRender(); {const t=$('#xferIn'); if(t)t.focus()} return true;
+    case 'xferPasteGo': {const t=$('#xferIn'); const v=t?t.value:''; if(!v.trim()){if(t)t.focus(); return true} xferOffer(v)} return true;
+    case 'xferYes': xferApply(); return true;
+    case 'xferCancel': XFER=null; xferRender(); return true;
+    case 'xferUndo': xferRestore(); return true;
     case 'lookupOpen': openLookup('',false); return true;
     case 'lkShow': {const o=$('#lkOut'); if(o&&LK_LAST)o.innerHTML=LK_LAST.html} return true;
     case 'lkAdd': if(LK_LAST&&LK_LAST.key&&!P.words[LK_LAST.key]){P.words[LK_LAST.key]={en:LK_LAST.word,info:LK_LAST.info,theme:'',seen:0,correct:0,box:0,due:Date.now(),last:0}; pruneWords(); save(); b.outerHTML='<p class="tmeta">Added to your words for review.</p>'} return true;
