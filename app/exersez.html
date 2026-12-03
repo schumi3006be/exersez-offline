@@ -2887,13 +2887,15 @@ function parentOf(v){
 }
 function depthOf(v,guard){ guard=(guard||0)+1; if(guard>6)return 0; const p=parentOf(v); return p?depthOf(p,guard)+1:0 }
 function pushH(){ try{history.pushState({exersez:HDEPTH+1},''); HDEPTH++; return true}catch(e){return false} }
+let GO_PENDING=false;
 function syncHistory(){
+  if(GO_PENDING)return;   // a back-jump is still travelling; re-sync when its popstate lands
   const want=depthOf(view);
   if(want>HDEPTH){ while(HDEPTH<want){ if(!pushH())return } }
-  else if(want<HDEPTH){ const diff=HDEPTH-want; HDEPTH=want; IGNORE_POP++; try{history.go(-diff)}catch(e){IGNORE_POP--} }
+  else if(want<HDEPTH){ const diff=HDEPTH-want; HDEPTH=want; IGNORE_POP++; GO_PENDING=true; setTimeout(()=>{if(GO_PENDING){GO_PENDING=false; syncHistory()}},800); try{history.go(-diff)}catch(e){IGNORE_POP--; GO_PENDING=false} }
 }
 window.addEventListener('popstate',()=>{
-  if(IGNORE_POP>0){IGNORE_POP--; return}
+  if(IGNORE_POP>0){IGNORE_POP--; GO_PENDING=false; syncHistory(); return}
   HDEPTH=Math.max(0,HDEPTH-1);
   if(document.getElementById('wordSheet')){ closeWordSheet(); pushH(); return }      // back closes an open panel first
   const tst=document.getElementById('toast'); if(tst)tst.remove();
