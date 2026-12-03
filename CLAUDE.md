@@ -64,4 +64,6 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 6. FSRS scheduling for words and rules, plus interleaved contrast sets.
 7. Record-and-compare speaking practice (microphone), then test browser speech recognition for ro-RO.
 
+Other agreed items, outside the research report, are in `docs/backlog.md` (e.g. a UI rework).
+
 Progress **export/import** (JSON) is on the Progress page → "Move your progress", in both the stable and dev artifacts.
