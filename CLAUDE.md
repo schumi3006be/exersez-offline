@@ -9,9 +9,9 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
   - `window.claude.use('sample')` → `sampleFn(prompt, opts)` (streaming, `onText({delta})`) and `sampleFn.json(prompt, opts)`. `modelTier:'quick'` is used for cheap calls (word look-up, grading). This is the only AI and the only reachable network service.
   - `window.claude.use('db')` + `use('user')` → progress document at `data/users/<uid>/progress`. Each artifact has its **own** database, so a new artifact URL starts with empty progress.
   - `window.claude.use('downloads')` → `save({filename, data})` for "Save file" (page-started downloads are blocked in the artifact viewer).
-  - Capabilities declared at publish: `sample`, `db`, `user` (stable); the dev artifact also declares `downloads`. Declare `downloads` on the stable artifact before publishing this code there.
+  - Capabilities declared at publish: `sample`, `db`, `user`, `downloads` (both artifacts).
 - **Artifacts:**
-  - Stable app (what Chris uses daily): https://claude.ai/artifact/VhaxWajsAf3Q4XEVpDoSYJ — Version 17 = the first commit of this repo.
+  - Stable app (what Chris uses daily): https://claude.ai/artifact/VhaxWajsAf3Q4XEVpDoSYJ — Version 17 = the first commit of this repo; Version 19 = progress export/import (PR #2).
   - Development builds go to a **separate** artifact so the stable one keeps working: https://claude.ai/artifact/Gtc7LXcqyqeiCnMixisKXv ("Exersez Română (dev)"). Don't publish to the stable URL unless Chris asks.
 - The daily 17:59 reminder is a push notification from a scheduled task outside the app, not app code.
 
@@ -61,4 +61,4 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 6. FSRS scheduling for words and rules, plus interleaved contrast sets.
 7. Record-and-compare speaking practice (microphone), then test browser speech recognition for ro-RO.
 
-Progress **export/import** (JSON) is on the Progress page → "Move your progress". The stable artifact (Version 17) predates it, so it can only export once this build is published there.
+Progress **export/import** (JSON) is on the Progress page → "Move your progress", in both the stable and dev artifacts.
