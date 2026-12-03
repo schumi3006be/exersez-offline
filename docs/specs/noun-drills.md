@@ -1,6 +1,6 @@
 # Noun drill (roadmap item 1)
 
-Status: design agreed with Chris on 3 Dec 2026, not built yet.
+Status: design agreed with Chris on 3 Dec 2026; built (v1) the same day.
 Background: `docs/research-notes/wiktionary_kaikki.md` (data source) and `dexonline_licence.md` (why not dexonline).
 
 ## Goal
@@ -51,7 +51,8 @@ added to `freshProgress()` and `normalize()`) avoids repeating the same noun too
    Each cell counts as its own answer.
 
 A session has 10 items, mixing formats and weighted towards his weakest rules (about 5 minutes).
-The daily set gets a block of 3–4 noun items.
+The daily set gets a "Noun forms" block of 3 items (one form, one sentence, one al/a/ai/ale); the grammar mix gives up one of its two weak-rule slots for it.
+Gap items use concrete nouns (people and everyday objects) so that the built-in sentences make sense too.
 
 ## Checking and feedback
 
