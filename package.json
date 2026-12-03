@@ -1,0 +1,12 @@
+{
+  "name": "exersez",
+  "private": true,
+  "description": "Exersez Română: a personal Romanian grammar and vocabulary trainer, published as a Claude artifact",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "check": "node scripts/check-syntax.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
