@@ -373,6 +373,15 @@ textarea.sel{min-height:4em; resize:vertical; font-family:var(--ui)}
 .sheetpop .lem{font-family:var(--ro); font-size:1.35rem; font-weight:600; display:flex; align-items:center; gap:10px}
 .sheetpop .lem span{flex:1; min-width:0}
 .sheetpop .close{background:none; border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:.85rem; color:var(--muted)}
+.tapsheet{gap:10px!important}
+.tapsheet .grow{display:flex; flex-wrap:wrap; gap:6px} .tapsheet .grow .chipbtn{padding:8px 12px; font-size:.84rem} .tapsheet .grow .chipbtn:disabled{opacity:.45}
+.tapsheet .ctx{font-family:var(--ro); font-size:1rem; line-height:1.5; color:var(--muted); border-left:3px solid var(--accent-soft); padding-left:10px}
+.tapsheet .ctx b{color:var(--ink); font-weight:600; background:color-mix(in srgb, var(--accent) 18%, transparent); border-radius:3px; padding:0 2px}
+.tapsheet .mean{font-size:1.05rem; font-weight:600}
+.tapsheet .saved{color:var(--right); font-weight:600}
+.tapsheet .btn{align-self:flex-start}
+.w.sel{background:color-mix(in srgb, var(--accent) 24%, transparent); box-shadow:none}
+.tappable{cursor:pointer}
 .qcard{display:flex; flex-direction:column; gap:10px}
 .qcard .q{font-family:var(--ro); font-size:1.1rem; font-weight:600}
 .qcard .opts{grid-template-columns:1fr}
@@ -1775,6 +1784,7 @@ function record(item,ok,hold){
   if(item.theme){ const v=Object.assign({seen:0,correct:0},P.vocab[item.theme]); v.seen++; if(ok)v.correct++; P.vocab[item.theme]=v }
   for(const w of item.words||[]){ if(!w||!w.ro)continue; const key=w.ro.trim();
     const cur=Object.assign({seen:0,correct:0,box:0,due:0},P.words[key]); cur.en=w.en||cur.en||''; cur.info=w.info||cur.info||''; cur.theme=item.theme||cur.theme||'';
+    if(item.ctxCard&&w.ro===item.words[0].ro)cur.ctxUsed=true;
     P.words[key]=step(cur) }
   pruneWords();
   P.answered++; if(ok)P.correct++;
@@ -1921,7 +1931,7 @@ function buildVocabPrompt(theme,review,n,avoidWords,avoid){
   const listen=listeningOn();
   const v=vocabById(theme);
   const known=Object.keys(P.words).filter(k=>P.words[k].theme===theme&&P.words[k].box>=4).slice(-60);
-  const reviewList=review.map(k=>`  ${k} (${P.words[k].en||''})`).join('\n');
+  const reviewList=review.map(k=>`  ${k} (${P.words[k].en||''})${ctxLine(k)}`).join('\n');
   const mix=listen?'mc 3, word 3, gap 3, listen 1':'mc 3, word 3, gap 4';
   return `You write vocabulary exercises for an adult learning Romanian at level A2–B1. They speak English and German. All instructions and explanations are in English.
 
@@ -2005,6 +2015,19 @@ function validVocab(o,theme){
   o.rules=[];
   return checkShape(o);
 }
+// A saved word's first review: a gap in the sentence it was saved from, asking for the form it had there.
+function ctxCard(key){
+  const w=P.words[key]; if(!w||!w.ctx||w.ctxUsed||!w.ctx.s||!w.ctx.f)return null;
+  const {s,f}=w.ctx, at=s.indexOf(f); if(at<0)return null;
+  const same=norm(f)===norm(key);
+  const it=validVocab({type:'gap', theme:w.theme||'', words:[{ro:key,en:w.en||'',info:w.info||''}],
+    instruction:w.ctx.src==='talk'?'Fill the gap in a sentence from your conversation':'Fill the gap in a sentence from your story',
+    prompt:s.slice(0,at)+'___'+s.slice(at+f.length), ro:s, en:'', answers:[f],
+    hint:(w.en||'')+(same?'':': '+key), explain:w.info||'', de:''}, w.theme||'');
+  if(it)it.ctxCard=true;
+  return it;
+}
+function ctxLine(k){const w=P.words[k]; return w&&w.ctx&&w.ctx.s?` (met in: "${w.ctx.s}")`:''}
 function validDrill(o){
   if(!o||o.type!=='conj'||!TENSES[o.tense]||typeof o.verb!=='string')return null;
   const want=TENSES[o.tense].persons?4:6;
@@ -2306,9 +2329,13 @@ function startSession(opts){
     const review=opts.review||dueWords(opts.theme?0:10).map(x=>x.k);
     const themeDue=opts.theme?dueWords(200).filter(x=>x.w.theme===opts.theme).slice(0,4).map(x=>x.k):[];
     S.validate=o=>validVocab(o,opts.theme||'');
+    // saved words with a sentence come first, as gaps in that sentence; Claude writes the rest
+    const all=opts.theme?themeDue:review, cards=all.map(ctxCard).filter(Boolean).slice(0,8);
+    S.items.push(...cards); const rv=all.filter(k=>!cards.some(c=>c.words[0].ro===k));
+    if(cards.length)render();
     if(!sampleFn) return useFallback('Fresh exercises need Claude, which isn\'t available on this page right now. Here is the built-in sample set.');
-    const rv=opts.theme?themeDue:review, cut=Math.ceil(rv.length/2), parts=[rv.slice(0,cut),rv.slice(cut)];
-    generateBatches(bi=>buildVocabPrompt(opts.theme||'',parts[bi],5,S.items.flatMap(x=>(x.words||[]).map(w=>w.ro)),S.items.map(x=>x.ro)),[5,5]);
+    const left=10-cards.length, sizes=left>5?[5,left-5]:[left], cut=Math.ceil(rv.length/2), parts=sizes.length>1?[rv.slice(0,cut),rv.slice(cut)]:[rv];
+    generateBatches(bi=>buildVocabPrompt(opts.theme||'',parts[bi],sizes[bi],S.items.flatMap(x=>(x.words||[]).map(w=>w.ro)),S.items.map(x=>x.ro)),sizes);
   } else {
     const tenses=opts.tense?[opts.tense]:Object.keys(TENSES);
     S.validate=validDrill;
@@ -2322,8 +2349,9 @@ function useFallback(msg){
   if(S.kind==='vocab'){ pool=FALLBACK_VOCAB.filter(x=>!o.theme||x.theme===o.theme); if(pool.length<3)pool=FALLBACK_VOCAB }
   else if(S.kind==='drill'){ pool=FALLBACK_DRILL.filter(x=>!o.tense||x.tense===o.tense); if(!pool.length)pool=FALLBACK_DRILL }
   else { const topics=o.topics||TOPICS.map(t=>t.id); pool=FALLBACK.filter(x=>x.rules.some(k=>topics.includes(RULES[k].t))); if(pool.length<4)pool=FALLBACK }
-  S.items=shuffle(pool).map(x=>JSON.parse(JSON.stringify(x)));
-  if(S.kind==='drill')S.items.forEach(validDrill); else if(S.kind==='vocab')S.items.forEach(x=>validVocab(x,x.theme));
+  const keep=S.kind==='vocab'?S.items.filter(x=>x&&x.ctxCard):[];
+  S.items=keep.concat(shuffle(pool).map(x=>JSON.parse(JSON.stringify(x))));
+  if(S.kind==='drill')S.items.forEach(validDrill); else if(S.kind==='vocab')S.items.forEach(x=>x.ctxCard||validVocab(x,x.theme));
   S.total=S.items.length; S.genDone=true; S.offline=msg; S.idx=0; S.answered=false;
   render();
 }
@@ -3276,13 +3304,13 @@ function renderChat(scrollDown=true){
   const old=$('#chatIn'); if(old)CHAT.draft=old.value;
   const sc=CHAT.sc;
   const bubbles=CHAT.turns.map((t,i)=>{
-    if(t.role==='ai') return `<div class="bubble ai"><span class="ro">${esc(t.ro)}</span><div class="tools"><button data-act="say" data-i="${i}">Listen</button>${t.en?`<button data-act="tr" data-i="${i}">${t.showEn?'Hide translation':'Translate'}</button>`:''}</div>${t.showEn?`<span class="entr">${esc(t.en)}</span>`:''}</div>`;
+    if(t.role==='ai') return `<div class="bubble ai"><span class="ro tappable" data-act="tapText" lang="ro">${esc(t.ro)}</span><div class="tools"><button data-act="say" data-i="${i}">Listen</button>${t.en?`<button data-act="tr" data-i="${i}">${t.showEn?'Hide translation':'Translate'}</button>`:''}</div>${t.showEn?`<span class="entr">${esc(t.en)}</span>`:''}</div>`;
     let h=`<div class="bubble me"><span class="ro">${esc(t.text)}</span></div>`;
     if(t.check&&(CHAT.mode==='accuracy'||CHAT.done)){
-      if(t.check.ok) h+= (t.check.corrected&&norm(t.check.corrected)!==norm(t.text))?`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}. Small slips fixed (not counted):</span><span class="ro">${esc(t.check.corrected)}</span></div>`:`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}</span></div>`;
+      if(t.check.ok) h+= (t.check.corrected&&norm(t.check.corrected)!==norm(t.text))?`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}. Small slips fixed (not counted):</span><span class="ro tappable" data-act="tapText" lang="ro">${esc(t.check.corrected)}</span></div>`:`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}</span></div>`;
       else if(t.check.edits){ const d=diffHTML(t.text,t.check.corrected), sl=t.check.edits.filter(e=>e.cat==='slip');
-        h+=`<div class="corr"><span>Better:</span><span class="ro">${d.noisy?esc(t.check.corrected):d.fixed}</span>${editsHTML(t.check.edits)}${sl.length?`<span class="tmeta">Small slips (not counted): ${sl.map(e=>esc(e.from)+' → '+esc(e.to)).join(', ')}</span>`:''}</div>` }
-      else h+=`<div class="corr"><span>Better:</span><span class="ro">${esc(t.check.corrected)}</span>${t.check.notes.map(x=>`<span>${esc(x.note)}</span>${x.rule?`<button data-act="rulesFromEx" data-t="${RULES[x.rule].t}">Rule: ${esc(RULES[x.rule].label)} →</button>`:''}`).join('')}</div>`;
+        h+=`<div class="corr"><span>Better:</span><span class="ro tappable" data-act="tapText" lang="ro">${d.noisy?esc(t.check.corrected):d.fixed}</span>${editsHTML(t.check.edits)}${sl.length?`<span class="tmeta">Small slips (not counted): ${sl.map(e=>esc(e.from)+' → '+esc(e.to)).join(', ')}</span>`:''}</div>` }
+      else h+=`<div class="corr"><span>Better:</span><span class="ro tappable" data-act="tapText" lang="ro">${esc(t.check.corrected)}</span>${t.check.notes.map(x=>`<span>${esc(x.note)}</span>${x.rule?`<button data-act="rulesFromEx" data-t="${RULES[x.rule].t}">Rule: ${esc(RULES[x.rule].label)} →</button>`:''}`).join('')}</div>`;
     }
     return h;
   }).join('');
@@ -3342,7 +3370,7 @@ function validStory(r){
 async function startStory(){
   const ctl=new AbortController();
   audStop(); AUD=null;
-  STORY={theme:READ_THEME, level:P.storyLevel, loading:true, data:null, error:null, answers:{}, tapped:[], forms:new Set(), ctl,
+  STORY={theme:READ_THEME, level:P.storyLevel, loading:true, data:null, error:null, answers:{}, tapped:[], forms:new Set(), marks:new Set(), ctl,
     listenFirst:!!(P.listenFirst&&listeningOn()), step:0, heard:[false,false,false], showText:false, qOpen:false};
   view='story'; render(); window.scrollTo(0,0);
   const st=STORY;
@@ -3370,8 +3398,8 @@ function readHTML(){
   ${r.stories?`<p class="tmeta">${r.stories} stor${r.stories===1?'y':'ies'} read${r.listens?` · ${r.listens} full listen${r.listens===1?'':'s'}`:''}${r.seen?` · ${Math.round(r.correct/r.seen*100)}% of questions right`:''}</p>`:''}
   </div>`;
 }
-function tokenize(p){
-  return p.split(WORD_RE).map((part,i)=>i%2?`<span class="w${STORY.forms.has(norm(part))?' tapped':''}" data-act="word" data-w="${esc(part)}">${esc(part)}</span>`:esc(part)).join('');
+function tokenize(p,k){
+  return p.split(WORD_RE).map((part,i)=>i%2?`<span class="w${STORY.forms.has(norm(part))||STORY.marks.has(k+':'+(i-1)/2)?' tapped':''}" data-act="word" data-n="${(i-1)/2}">${esc(part)}</span>`:esc(part)).join('');
 }
 function storyHTML(){
   const st=STORY; if(!st)return readHTML();
@@ -3383,19 +3411,19 @@ function storyHTML(){
   const play=listeningOn(), hide=play&&st.listenFirst&&!st.showText&&!(nq&&done===nq), qhide=play&&st.listenFirst&&!st.heard.some(Boolean)&&!st.qOpen&&!done;
   const cur=AUD&&AUD.st===st&&AUD.playing?AUD.i:-1;
   const paras=d.paragraphs.map((p,i)=>{const ss=(d.sents||[]).filter(x=>x.p===i);
-    const body=ss.length?ss.map(x=>`<span class="sent${x.k===cur?' on':''}" data-s="${x.k}">${tokenize(x.text)}</span>`).join(''):tokenize(p);
+    const body=ss.length?ss.map(x=>`<span class="sent${x.k===cur?' on':''}" data-s="${x.k}">${tokenize(x.text,x.k)}</span>`).join(''):tokenize(p);
     return `<div class="para"><p lang="ro">${body}</p>${hide?'':`<button class="speak" data-act="sayPara" data-i="${i}" aria-label="Listen from this paragraph">${SPEAK_SVG}</button>`}</div>`}).join('');
   return `<div class="stack story">${back}
     <div><h2>${esc(d.title)}</h2>${d.title_en&&!hide?`<p class="muted">${esc(d.title_en)}</p>`:''}</div>
     ${play?playerHTML():''}
     ${hide?`<div class="hidden-text"><div class="blurred" aria-hidden="true">${paras}</div><div class="veil"><p><b>Listen first.</b> The text appears once you've answered the questions.</p><button class="btn small secondary" data-act="showText">Show the text now</button></div></div>`
-      :`${paras}<p class="tmeta" id="tapCount">${st.tapped.length?`${st.tapped.length} word${st.tapped.length===1?'':'s'} added to your list.`:'Tap a word to see what it means.'}</p>`}
+      :`${paras}<p class="tmeta" id="tapCount">${tapCountText(st)}</p>`}
     ${qhide?`<div class="card qwait"><p class="label">${nq} question${nq===1?'':'s'}</p><p>They open after one full listen.</p><button class="btn small secondary" data-act="qOpen">Show the questions now</button></div>`
     :d.questions.map((q,qi)=>{const a=st.answers[qi]; const opts=q._o||(q._o=shuffle(q.options));
       return `<div class="card qcard"><p class="label">Question ${qi+1} of ${nq}</p><p class="q">${esc(q.q)}</p><div class="opts">${opts.map((o,oi)=>{const isRight=norm(o)===norm(q.answer); const cls=a==null?'':isRight?' ok':(a===oi?' bad':''); return `<button class="opt${cls}" data-act="sq" data-q="${qi}" data-i="${oi}"${a!=null?' disabled':''}>${esc(o)}</button>`}).join('')}</div>${a!=null&&q.explain?`<p class="de">${esc(q.explain)}</p>`:''}</div>`}).join('')}
     ${nq&&done===nq?`<div class="card"><p class="label">Story done</p><p style="font-family:var(--ro);font-size:1.8rem;font-weight:600">${right} / ${nq}</p>
       ${play&&st.heard.some(Boolean)?`<p class="tmeta">Heard in full at ${LADDER.filter((x,k)=>st.heard[k]).map(x=>x[1]).join(', ')} speed.</p>`:''}
-      <div class="row">${st.tapped.length?`<button class="btn small primary" data-act="storyWords">Practise the ${Math.min(st.tapped.length,10)} words you tapped</button>`:''}<button class="btn small secondary" data-act="tab" data-v="read">Another story</button></div></div>`:''}
+      <div class="row">${st.tapped.length?`<button class="btn small primary" data-act="storyWords">Practise the ${Math.min(st.tapped.length,10)} word${st.tapped.length===1?'':'s'} you saved</button>`:''}<button class="btn small secondary" data-act="tab" data-v="read">Another story</button></div></div>`:''}
   </div>`;
 }
 /* Read aloud: sentence by sentence (one utterance each, so the highlight follows the voice and long texts
@@ -3470,34 +3498,92 @@ function audNext(){
   const on=document.querySelector('.story .sent.on');
   if(on&&prev&&!document.querySelector('.hidden-text')){const r=prev.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight){const q=on.getBoundingClientRect(); if(q.bottom>innerHeight-90||q.top<70)on.scrollIntoView({block:'center',behavior:'smooth'})}}
 }
-async function showWordSheet(word){
-  if(!STORY||!STORY.data)return;
-  const d=STORY.data, key=norm(word), st=STORY;
-  const el=mountSheet(`<div class="inner"><div class="lem"><span>${esc(word)}</span><button class="close" data-act="closeSheet">Close</button></div><p class="tmeta">Looking up…</p></div>`,'Word meaning');
-  let g=d.gloss.get(key);
+function tapCountText(st){return st.tapped.length?`${st.tapped.length} saved for review, each with its sentence.`:'Tap a word to see what it means. Save the ones you want to review.'}
+/* Look up and save (Read and Talk). A tap opens a sheet for that word in its sentence; "+ word before / after"
+   grows it into a phrase. Nothing is saved until "Save with this sentence": the word (dictionary form) goes into
+   P.words with ctx {s: sentence, f: form as it appeared, src, at}, and its first review is a gap in that sentence. */
+const WORD_G=new RegExp(WORD_RE.source.replace(/^\(|\)$/g,''),'g');
+function wordToks(s){ const out=[]; let m; WORD_G.lastIndex=0; while((m=WORD_G.exec(s)))out.push({t:m[0],a:m.index,b:m.index+m[0].length}); return out }
+let TAP=null; const LOOK_CACHE=new Map();
+function tapPhrase(){ return TAP.sentence.slice(TAP.toks[TAP.i].a, TAP.toks[TAP.j].b) }
+function openTap(o){   // o: {src, sentence, idx, theme, sk (story sentence index, Read only)}
+  const toks=wordToks(o.sentence); if(!toks[o.idx])return;
+  mountSheet('<div class="inner tapsheet"></div>','Word meaning');
+  TAP=Object.assign({toks, i:o.idx, j:o.idx, n:o.idx, g:null, lk:0, saved:false},o);
+  tapLookup();
+}
+function tapMarks(){
+  document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));
+  if(!TAP||TAP.sk==null)return;
+  document.querySelectorAll(`.story .sent[data-s="${TAP.sk}"] .w`).forEach(x=>{const n=+x.dataset.n; if(n>=TAP.i&&n<=TAP.j)x.classList.add('sel')});
+}
+function tapHTML(){
+  const t=TAP, ph=tapPhrase(), g=t.g, s=t.sentence, a=t.toks[t.i].a, b=t.toks[t.j].b, last=t.toks.length-1;
+  const w=g&&P.words[g.lemma], has=!!(w&&w.ctx&&norm(w.ctx.s)===norm(s.trim()));
+  return `<div class="lem"><span lang="ro">${esc(ph)}</span>${g?`<button class="speak" data-act="sayText" data-text="${esc(g.lemma)}" aria-label="Listen">${SPEAK_SVG}</button>`:''}<button class="close" data-act="closeSheet">Close</button></div>
+    ${last>0?`<div class="grow"><button class="chipbtn" data-act="tapGrow" data-d="-1"${t.i>0?'':' disabled'}>+ word before</button><button class="chipbtn" data-act="tapGrow" data-d="1"${t.j<last?'':' disabled'}>+ word after</button>${t.i<t.j?`<button class="chipbtn" data-act="tapReset">Just “${esc(t.toks[t.n].t)}”</button>`:''}</div>`:''}
+    <p class="ctx" lang="ro">${esc(s.slice(0,a).trimStart())}<b>${esc(ph)}</b>${esc(s.slice(b).trimEnd())}</p>
+    ${t.err?`<p class="tmeta">${esc(t.err)}</p>`:!g?'<p class="tmeta">Looking up…</p>'
+      :`<p class="mean">${esc(g.en)}</p><p class="tmeta"><span lang="ro">${esc(g.lemma)}</span>${g.info?' · '+esc(g.info):''}</p>
+      ${t.saved||has?'<p class="saved">Saved for review with this sentence ✓</p>':`<button class="btn small primary" data-act="tapSave">${w?'Save again with this sentence':'Save with this sentence'}</button>${w?'<p class="tmeta">Already in your words. Saving brings it back for review with this sentence.</p>':''}`}`}`;
+}
+function tapDraw(){ const el=document.querySelector('#wordSheet .tapsheet'); if(el&&TAP)el.innerHTML=tapHTML(); tapMarks() }
+async function tapLookup(wait){
+  const t=TAP; if(!t)return; t.g=null; t.err=null; t.saved=false; tapDraw();
+  const ph=tapPhrase(), key=norm(ph)+'|'+norm(t.sentence), multi=t.i<t.j, tok=++t.lk;
+  let g=LOOK_CACHE.get(key);
   if(!g){
-    if(!sampleFn){ el.querySelector('.tmeta').textContent='Look-up needs Claude, which isn\'t available on this page right now.'; return }
-    const para=d.paragraphs.find(p=>norm(p).includes(key))||d.paragraphs.join(' ');
+    if(!sampleFn){ t.err='Look-up needs Claude, which isn\'t available on this page right now.'; return tapDraw() }
+    if(wait){ await new Promise(r=>setTimeout(r,wait)); if(TAP!==t||t.lk!==tok)return }   // growing a phrase: look up once the taps stop
     try{
-      const r=await sampleFn.json(`A Romanian learner (level A2–B1) reading a short story taps the word "${word}" in this text: "${para}"
-Give its dictionary form and its meaning in this context. Reply with only this JSON: {"lemma":"dictionary form (nouns: nominative singular without article; verbs: infinitive with \\"a\\"; personal names as they are)","en":"English meaning here","info":"gender and plural for nouns (e.g. f., pl. case), or the verb form (e.g. perfect compus, eu), otherwise empty"}`,{modelTier:'quick'});
-      if(r&&r.lemma){ g={lemma:String(r.lemma),en:String(r.en||''),info:String(r.info||'')}; d.gloss.set(key,g) }
+      const r=await sampleFn.json(`A Romanian learner (level A2–B1) taps ${multi?'the phrase':'the word'} "${ph}" in this sentence: "${t.sentence.trim()}"
+Give its dictionary form and its meaning in this context. Reply with only this JSON: {"lemma":"dictionary form (nouns: nominative singular without article; verbs: infinitive with \\"a\\"; ${multi?'a fixed expression in its dictionary form, e.g. \\"a-i fi dor de\\" for \\"mi-e dor de\\"; a free combination of words: the words as they are':'personal names as they are'})","en":"English meaning here","info":"${multi?'\\"phrase\\" or \\"expression\\", plus a short usage note':'gender and plural for nouns (e.g. f., pl. case), or the verb form (e.g. perfect compus, eu), otherwise empty'}"}`,{modelTier:'quick'});
+      if(r&&r.lemma){ g={lemma:String(r.lemma).trim(),en:String(r.en||''),info:String(r.info||'')}; LOOK_CACHE.set(key,g) }
     }catch(e){}
+    if(TAP!==t||t.lk!==tok)return;
   }
-  if(document.getElementById('wordSheet')!==el||STORY!==st)return;
-  if(!g){ el.querySelector('.tmeta').textContent='The meaning couldn\'t be looked up just now. Tap the word again to retry.'; return }
-  st.forms.add(key);
-  if(!st.tapped.includes(g.lemma)){
-    st.tapped.push(g.lemma);
-    const w=P.words[g.lemma];
-    if(w){w.box=Math.max(0,(w.box||0)-1); w.due=Date.now(); w.en=w.en||g.en; w.info=w.info||g.info}
-    else P.words[g.lemma]={en:g.en,info:g.info,theme:st.theme||'',seen:0,correct:0,box:0,due:Date.now(),last:0};
-    pruneWords(); save();
-  }
-  document.querySelectorAll('.w').forEach(sp=>{if(norm(sp.dataset.w)===key)sp.classList.add('tapped')});
-  const tc=$('#tapCount'); if(tc)tc.textContent=`${st.tapped.length} word${st.tapped.length===1?'':'s'} added to your list.`;
-  el.innerHTML=`<div class="inner"><div class="lem"><span>${esc(g.lemma)}</span><button class="speak" data-act="sayText" data-text="${esc(g.lemma)}" aria-label="Listen">${SPEAK_SVG}</button><button class="close" data-act="closeSheet">Close</button></div>
-    <p>${esc(g.en)}</p><p class="tmeta">${g.info?esc(g.info)+' · ':''}in the text: ${esc(word)}</p><p class="tmeta">Added to your words for review.</p></div>`;
+  if(!g){ t.err='The meaning couldn\'t be looked up just now. Close and tap the word again to retry.'; return tapDraw() }
+  t.g=g; tapDraw();
+}
+function saveWord(g,form,sentence,src,theme){
+  const now=Date.now(), w=P.words[g.lemma], ctx={s:sentence.trim(), f:form, src, at:now};
+  if(w){ w.box=Math.max(0,(w.box||0)-1); w.due=now; w.en=w.en||g.en; w.info=w.info||g.info; w.ctx=ctx; w.ctxUsed=false }
+  else P.words[g.lemma]={en:g.en,info:g.info,theme:theme||'',seen:0,correct:0,box:0,due:now,last:0,ctx,ctxUsed:false};
+  pruneWords(); save();
+}
+function tapSave(){
+  const t=TAP; if(!t||!t.g)return;
+  saveWord(t.g,tapPhrase(),t.sentence,t.src,t.theme); t.saved=true;
+  if(t.src==='read'&&STORY&&STORY.data){ const st=STORY; if(!st.tapped.includes(t.g.lemma))st.tapped.push(t.g.lemma);
+    // a single word is marked wherever it appears; a phrase only where it was saved
+    if(t.i===t.j)st.forms.add(norm(t.toks[t.i].t)); else for(let n=t.i;n<=t.j;n++)st.marks.add(t.sk+':'+n);
+    document.querySelectorAll('.story .w').forEach(sp=>{if(st.forms.has(norm(sp.textContent))||st.marks.has(sp.closest('.sent').dataset.s+':'+sp.dataset.n))sp.classList.add('tapped')});
+    const tc=$('#tapCount'); if(tc)tc.textContent=tapCountText(st) }
+  if(t.src==='talk'&&CHAT){ CHAT.saved=(CHAT.saved||[]); if(!CHAT.saved.includes(t.g.lemma))CHAT.saved.push(t.g.lemma) }
+  tapDraw();
+}
+// Read: a word span knows its sentence (data-s on the parent) and its place in it (data-n).
+function tapStoryWord(b){
+  const st=STORY; if(!st||!st.data)return; const se=b.closest('.sent'); if(!se)return;
+  const x=st.data.sents[+se.dataset.s]; if(!x)return;
+  openTap({src:'read', sentence:x.text, idx:+b.dataset.n, theme:st.theme||'', sk:x.k});
+}
+// Talk: find the tapped word from the touch point, so the bubbles and the marked-up corrections keep their markup.
+let LAST_EV=null;
+function tapAt(el,ev){
+  if(!ev)return; let node=null, off=0;
+  try{ if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(ev.clientX,ev.clientY); if(r){node=r.startContainer; off=r.startOffset}}
+    else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(ev.clientX,ev.clientY); if(p){node=p.offsetNode; off=p.offset}} }catch(e){}
+  if(!node||!el.contains(node)||node.nodeType!==3)return;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let pos=0, n;
+  while((n=tw.nextNode())){ if(n===node){pos+=off; break} pos+=n.textContent.length }
+  tapTextAt(el.textContent,pos);
+}
+function tapTextAt(text,pos){
+  let start=0;
+  for(const sen of splitSentences(text)){ const end=start+sen.length;
+    if(pos<end||end>=text.length){ const k=wordToks(sen).findIndex(w=>pos-start>=w.a&&pos-start<=w.b); if(k>=0)openTap({src:'talk', sentence:sen, idx:k, theme:''}); return }
+    start=end }
 }
 function mountSheet(html,label){
   closeWordSheet();
@@ -3506,7 +3592,7 @@ function mountSheet(html,label){
   el.innerHTML=html; document.body.appendChild(back); document.body.appendChild(el);
   return el;
 }
-function closeWordSheet(){const el=document.getElementById('wordSheet'); if(el)el.remove(); const b=document.getElementById('sheetBack'); if(b)b.remove()}
+function closeWordSheet(){const el=document.getElementById('wordSheet'); if(el)el.remove(); if(TAP){TAP=null; document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'))} const b=document.getElementById('sheetBack'); if(b)b.remove()}
 
 /* ---------------- Mini-lessons ---------------- */
 let LESSON=null;
@@ -3740,7 +3826,7 @@ function slotSummary(D,slots){
 function dailyPrompt(D,miss){
   const theme=vocabById(D.theme);
   const slotText=i=>{const s=D.plan[i]; const r=(s.rules||[]).map(k=>`${k} (${RULES[k].label}: ${RULES[k].desc})`).join('; ');
-    if(s.words){const w=P.words[s.words[0]]||{}; return `slot ${i} [words]: type gap or mc, reviewing the word "${s.words[0]}" (${w.en||''}); "words" must be [{"ro":"${s.words[0]}","en":"…","info":"…"}] with that exact "ro".`}
+    if(s.words){const w=P.words[s.words[0]]||{}; return `slot ${i} [words]: type gap or mc, reviewing the word "${s.words[0]}" (${w.en||''})${ctxLine(s.words[0])}, in a new sentence; "words" must be [{"ro":"${s.words[0]}","en":"…","info":"…"}] with that exact "ro".`}
     if(s.newWord){const known=Object.keys(P.words).filter(k=>P.words[k].theme===s.theme).slice(-80); return `slot ${i} [words]: type word, teaching one useful new A2–B1 word from the theme "${(vocabById(s.theme)||{name:'everyday life'}).name}"${known.length?' that is not one of: '+known.join(', '):''}. Put gender/plural or a short usage note in "explain".`}
     if(s.type==='reading')return `slot ${i} [listen]: type mc with an extra field "passage": a Romanian text of 40–70 words about today's theme that naturally uses ${r}. "prompt" is one comprehension question in simple Romanian (no blank), 4 options in Romanian, "ro" = the correct answer as a full Romanian sentence.`;
     if(s.type==='listen')return `slot ${i} [listen]: type listen (dictation), practising ${r}.`;
@@ -3790,6 +3876,8 @@ function startDaily(){
   // noun slots are built here, from the noun tables
   const nused=new Set(D.items.filter(Boolean).map(x=>x.noun&&x.noun.l).filter(Boolean));
   D.plan.forEach((s,i)=>{ if(s.noun&&!D.items[i]){ const it=nounDailyItem(s.noun,nused); if(it){ it.block='nouns'; D.items[i]=cleanItem(it) } } });
+  // saved words come back first in their own sentence
+  D.plan.forEach((s,i)=>{ if(s.words&&!D.items[i]){ const it=ctxCard(s.words[0]); if(it){ it.block='words'; D.items[i]=cleanItem(it) } } });
   let idx=D.idx||0; while(D.results[idx]!=null||(D.skip||[]).includes(idx))idx++;
   S={sid:'d'+D.date, skip:(D.skip||[]).slice(), opts:{kind:'daily', back:'daily'}, kind:'daily', items:D.plan.map((_,i)=>D.items[i]?cleanItem(D.items[i]):null), idx, results:D.results.slice(), total:D.plan.length, genDone:false, genError:null, offline:false, answered:false, ctl:null};
   D.idx=idx; save();
@@ -4484,7 +4572,11 @@ function handleExtra(a,b){
     case 'storyGo': startStory(); return true;
     case 'storyBack': view='story'; render(); window.scrollTo(0,0); return true;
     case 'storyCancel': if(STORY&&STORY.loading){try{STORY.ctl.abort()}catch(e){} STORY=null} view='read'; render(); window.scrollTo(0,0); return true;
-    case 'word': showWordSheet(b.dataset.w); return true;
+    case 'word': tapStoryWord(b); return true;
+    case 'tapText': tapAt(b,LAST_EV); return true;
+    case 'tapGrow': if(TAP){const d=+b.dataset.d; if(d<0&&TAP.i>0)TAP.i--; else if(d>0&&TAP.j<TAP.toks.length-1)TAP.j++; tapLookup(600)} return true;
+    case 'tapReset': if(TAP){TAP.i=TAP.j=TAP.n; tapLookup()} return true;
+    case 'tapSave': tapSave(); return true;
     case 'closeSheet': closeWordSheet(); return true;
     case 'sayPara': if(STORY&&STORY.data){const i=+b.dataset.i, f=(STORY.data.sents||[]).find(x=>x.p===i); if(listeningOn()&&f)audPlay(f.k); else speak(STORY.data.paragraphs[i])} return true;
     case 'aPlay': if(AUD&&AUD.st===STORY&&AUD.playing){audStop(); audUI()} else audPlay(); return true;
@@ -4521,7 +4613,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='themeSel'){P.theme=e.target.value; save()}
 });
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]'); if(!b)return;
+  LAST_EV=e; const b=e.target.closest('[data-act]'); if(!b)return;
   const a=b.dataset.act, t=b.dataset.t;
   if(a==='tab'){view=b.dataset.v; render(); window.scrollTo(0,0)}
   else if(a==='smart')startSession({});
