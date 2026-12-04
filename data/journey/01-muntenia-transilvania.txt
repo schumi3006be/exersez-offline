@@ -1,0 +1,207 @@
+# Journey across Romania: stops 1–10. Format in scripts/build-journey.js.
+
+@ bucuresti
+name: București
+region: Muntenia
+at: 44.43, 26.10
+known: The Palace of Parliament, the Old Town (Lipscani) and the Village Museum
+taste: mici – grilled rolls of minced meat, with mustard and a cold beer
+word: dâmbovițean – someone from București (after the river Dâmbovița)
+snippet: București este capitala României. Aici este Palatul Parlamentului, una dintre cele mai mari clădiri din lume. Încearcă niște mici cu muștar!
+snippet_en: Bucharest is the capital of Romania. The Palace of Parliament, one of the largest buildings in the world, is here. Try some mici (grilled minced-meat rolls) with mustard!
+text:
+București este cel mai mare oraș din România. Aici locuiesc aproape două milioane de oameni. Orașul este plin de contraste: lângă o biserică veche vezi un bloc gri, iar lângă bloc o clădire nouă din sticlă.
+Palatul Parlamentului a început să fie construit în 1984, pe vremea lui Ceaușescu. Pentru el au fost demolate case, biserici și străzi întregi. Astăzi poți vizita o parte din clădire cu un ghid.
+În Centrul Vechi, pe strada Lipscani, sunt multe restaurante, cafenele și baruri. Seara, străzile sunt pline de tineri. Nu departe este Calea Victoriei, cea mai elegantă stradă a orașului.
+Dacă vrei să vezi cum trăiau țăranii, mergi la Muzeul Satului, lângă lacul Herăstrău. Acolo sunt case vechi din toată țara.
+Vara, mulți bucureșteni ies în parcuri, la o bere rece și o porție de mici.
+text_en:
+Bucharest is the largest city in Romania. Almost two million people live here. The city is full of contrasts: next to an old church you see a grey block of flats, and next to the block a new glass building.
+Work on the Palace of Parliament began in 1984, under Ceaușescu. Houses, churches and whole streets were demolished for it. Today you can visit part of the building with a guide.
+In the Old Town, on Lipscani Street, there are many restaurants, cafés and bars. In the evening the streets are full of young people. Not far away is Calea Victoriei, the city's most elegant street.
+If you want to see how peasants used to live, go to the Village Museum, by Lake Herăstrău. There are old houses from all over the country there.
+In summer many people from Bucharest go out to the parks, for a cold beer and a portion of mici.
+
+@ snagov
+name: Snagov
+region: Muntenia
+at: 44.70, 26.17
+known: A lake in the forest north of București and a monastery on an island
+taste: peștele la grătar – grilled fish from the lake
+word: insulă – island
+snippet: Snagov este un lac mare în pădure, la nord de București. Pe o insulă mică este o mănăstire veche. Legenda spune că acolo a fost îngropat Vlad Țepeș.
+snippet_en: Snagov is a big lake in the forest, north of Bucharest. On a small island there is an old monastery. Legend says that Vlad the Impaler was buried there.
+text:
+Snagov este la mai puțin de o oră de București. De aceea, în weekend, mulți bucureșteni vin aici să scape de căldura și de zgomotul orașului.
+Lacul este lung și îngust, iar în jurul lui este o pădure mare. Poți să închiriezi o barcă sau un caiac și să vâslești pe apă liniștită. Pe mal sunt restaurante unde se mănâncă pește la grătar.
+Pe o insulă mică din lac este Mănăstirea Snagov, construită acum aproape cinci sute de ani. Ajungi acolo pe un pod de lemn. Legenda spune că în biserica mănăstirii a fost îngropat Vlad Țepeș, domnitorul care i-a inspirat pe scriitori să inventeze personajul Dracula. Istoricii nu sunt siguri că este adevărat, dar turiștii vin oricum să vadă mormântul.
+Seara, când soarele apune peste lac, Snagovul este foarte romantic.
+text_en:
+Snagov is less than an hour from Bucharest. That is why many people from Bucharest come here at weekends to escape the heat and noise of the city.
+The lake is long and narrow, and around it there is a big forest. You can rent a boat or a kayak and paddle on calm water. On the shore there are restaurants where people eat grilled fish.
+On a small island in the lake is Snagov Monastery, built almost five hundred years ago. You get there over a wooden bridge. Legend says that Vlad the Impaler, the ruler who inspired writers to invent the character Dracula, was buried in the monastery church. Historians are not sure it is true, but tourists come to see the grave anyway.
+In the evening, when the sun sets over the lake, Snagov is very romantic.
+
+@ targoviste
+name: Târgoviște
+region: Muntenia
+at: 44.93, 25.46
+known: The old princely court and the Chindia Tower
+taste: plăcintă cu brânză – cheese pie from a village bakery
+word: domnitor – ruling prince (of Wallachia or Moldavia)
+snippet: Târgoviște a fost timp de aproape trei sute de ani capitala Țării Românești. Din Turnul Chindiei vezi tot orașul.
+snippet_en: For almost three hundred years Târgoviște was the capital of Wallachia. From the Chindia Tower you can see the whole town.
+text:
+Astăzi Târgoviște este un oraș liniștit, dar în trecut a fost foarte important. Între secolele al XV-lea și al XVIII-lea, aici a fost capitala Țării Românești, iar domnitorii locuiau la Curtea Domnească.
+Din curte au rămas ziduri, o biserică frumoasă și Turnul Chindiei. Urci pe o scară îngustă și, sus, vezi tot orașul și, în zilele senine, munții. Cuvântul „chindie” înseamnă momentul de după-amiază când soarele începe să coboare.
+Unul dintre domnitorii care au locuit aici a fost Vlad Țepeș. El era cunoscut pentru pedepsele lui foarte dure. În turn există o mică expoziție despre viața lui.
+În decembrie 1989, la Târgoviște s-a încheiat Revoluția: aici au fost judecați și executați Nicolae și Elena Ceaușescu. Clădirea poate fi vizitată astăzi.
+text_en:
+Today Târgoviște is a quiet town, but in the past it was very important. Between the 15th and the 18th century it was the capital of Wallachia, and the princes lived at the Princely Court.
+What is left of the court is walls, a beautiful church and the Chindia Tower. You climb a narrow staircase and at the top you see the whole town and, on clear days, the mountains. The word "chindie" means the moment in the afternoon when the sun starts to go down.
+One of the princes who lived here was Vlad the Impaler. He was known for his very harsh punishments. In the tower there is a small exhibition about his life.
+In December 1989 the Revolution ended in Târgoviște: Nicolae and Elena Ceaușescu were tried and executed here. The building can be visited today.
+
+@ sinaia
+name: Sinaia
+region: Muntenia
+at: 45.35, 25.55
+known: Peleș Castle and skiing in the Bucegi Mountains
+taste: cozonac – sweet bread with walnuts, at a mountain cabin
+word: cabană – mountain hut
+snippet: Sinaia este un oraș mic în Munții Bucegi. Aici este Castelul Peleș, construit pentru regele Carol I. Mulți spun că este cel mai frumos castel din țară.
+snippet_en: Sinaia is a small town in the Bucegi Mountains. Peleș Castle, built for King Carol I, is here. Many say it is the most beautiful castle in the country.
+text:
+Sinaia se numește „Perla Carpaților”. Orașul este pe Valea Prahovei, între păduri de brazi și munți înalți.
+Castelul Peleș a fost construit la sfârșitul secolului al XIX-lea pentru regele Carol I, primul rege al României. Castelul are peste o sută de camere, cu lemn sculptat, vitralii și arme vechi. A fost unul dintre primele castele din Europa cu lumină electrică. Lângă el este Castelul Pelișor, mai mic și mai simplu, unde a locuit regina Maria.
+Iarna, Sinaia este plină de schiori. Cu telecabina urci până la peste două mii de metri. Vara, oamenii fac drumeții pe munte și dorm la cabane.
+Orașul are și o mănăstire veche, de la care și-a luat numele: Mănăstirea Sinaia, după Muntele Sinai.
+text_en:
+Sinaia is called "the Pearl of the Carpathians". The town is in the Prahova Valley, between fir forests and high mountains.
+Peleș Castle was built at the end of the 19th century for King Carol I, the first king of Romania. The castle has over a hundred rooms, with carved wood, stained glass and old weapons. It was one of the first castles in Europe with electric light. Next to it is Pelișor Castle, smaller and simpler, where Queen Marie lived.
+In winter Sinaia is full of skiers. By cable car you go up to over two thousand metres. In summer people hike in the mountains and sleep in mountain huts.
+The town also has an old monastery that gave it its name: Sinaia Monastery, after Mount Sinai.
+
+@ babele
+name: Babele · Bucegi
+region: Muntenia
+at: 45.40, 25.47
+known: Strange rock shapes and the Sphinx on the Bucegi plateau, at about 2,200 m
+taste: ciorbă de fasole – bean soup at the Babele hut
+word: babă – old woman (Babele = "the old women")
+snippet: Sus, pe platoul Bucegi, vântul a sculptat pietre ciudate: Babele și Sfinxul. Ajungi aici cu telecabina, deasupra norilor.
+snippet_en: Up on the Bucegi plateau, the wind has carved strange rocks: the Babele and the Sphinx. You get here by cable car, above the clouds.
+text:
+De la Bușteni urci cu telecabina până pe platoul Munților Bucegi, la aproape 2.200 de metri. În câteva minute, orașul de jos devine foarte mic.
+Sus te așteaptă Babele: pietre mari, cu forme ciudate, care seamănă cu niște bătrâne. Numele vine de la cuvântul „babă”, adică femeie bătrână. Puțin mai departe este Sfinxul, o stâncă înaltă care, dintr-o parte, arată ca o față de om. Vântul și ploaia le-au sculptat timp de mii de ani.
+Unii oameni cred că locul are o energie specială. Alții vin doar pentru priveliște și pentru o ciorbă caldă la cabană.
+Atenție: pe munte vremea se schimbă repede. Chiar și vara poate fi frig și ceață, așa că ia o geacă în rucsac.
+text_en:
+From Bușteni you go up by cable car to the Bucegi plateau, at almost 2,200 metres. In a few minutes the town below becomes very small.
+At the top the Babele are waiting for you: big rocks with strange shapes that look like old women. The name comes from the word "babă", an old woman. A little further on is the Sphinx, a tall rock that, from one side, looks like a human face. Wind and rain have carved them over thousands of years.
+Some people believe the place has a special energy. Others come just for the view and a hot soup at the hut.
+Careful: in the mountains the weather changes quickly. Even in summer it can be cold and foggy, so take a jacket in your rucksack.
+
+@ bran
+name: Bran
+region: Transilvania
+at: 45.52, 25.37
+known: Bran Castle, sold to tourists as "Dracula's Castle"
+taste: brânză de burduf – sharp sheep's cheese matured in fir bark
+word: cioban – shepherd
+snippet: Castelul Bran este faimos în toată lumea. Turiștii îl numesc „Castelul lui Dracula”, dar Vlad Țepeș probabil nu a locuit niciodată aici.
+snippet_en: Bran Castle is famous all over the world. Tourists call it "Dracula's Castle", but Vlad the Impaler probably never lived here.
+text:
+Castelul Bran stă pe o stâncă, între munții Bucegi și Piatra Craiului. Cu sute de ani în urmă, aici era granița dintre Transilvania și Țara Românească, iar castelul păzea drumul comercial.
+Astăzi îl vizitează aproape un milion de turiști pe an. Mulți vin pentru Dracula, personajul din romanul scriitorului irlandez Bram Stoker. Dar Stoker nu a fost niciodată în România, iar Vlad Țepeș probabil nu a dormit în acest castel.
+În secolul al XX-lea, castelul a fost casa reginei Maria. Camerele sunt mici, albe și cu mobilă de lemn, iar scările înguste fac legătura între ele.
+În satul Bran sunt multe pensiuni. Ciobanii din zonă fac o brânză foarte gustoasă, brânza de burduf, pe care o poți cumpăra la piață.
+text_en:
+Bran Castle stands on a rock between the Bucegi and Piatra Craiului mountains. Hundreds of years ago the border between Transylvania and Wallachia was here, and the castle guarded the trade road.
+Today almost a million tourists a year visit it. Many come for Dracula, the character from the Irish writer Bram Stoker's novel. But Stoker was never in Romania, and Vlad the Impaler probably did not sleep in this castle.
+In the 20th century the castle was Queen Marie's home. The rooms are small and white, with wooden furniture, and narrow staircases connect them.
+In the village of Bran there are many guesthouses. The shepherds in the area make a very tasty cheese, brânză de burduf, which you can buy at the market.
+
+@ brasov
+name: Brașov
+region: Transilvania
+at: 45.65, 25.61
+known: The Black Church, the Council Square and the town walls below Mount Tâmpa
+taste: papanași – fried doughnuts with sour cream and jam
+word: Kronstadt – the town's old German name
+snippet: Brașov are un centru vechi foarte frumos, sub muntele Tâmpa. Biserica Neagră își are numele de la un incendiu mare din 1689.
+snippet_en: Brașov has a lovely old town below Mount Tâmpa. The Black Church takes its name from a great fire in 1689.
+text:
+Brașov a fost fondat de sașii veniți din Germania în Evul Mediu. În germană, orașul se numește Kronstadt. Mult timp a fost un oraș important pentru comerț, cu negustori din toată Europa.
+Inima orașului este Piața Sfatului, cu case colorate și cafenele. Aproape este Biserica Neagră, cea mai mare biserică gotică din această parte a Europei. După incendiul din 1689, zidurile au rămas negre, de aici numele. Înăuntru este o orgă mare și multe covoare vechi din Turcia.
+Deasupra orașului este muntele Tâmpa, cu litere mari albe: BRAȘOV, ca la Hollywood. Poți urca pe jos sau cu telecabina.
+Strada Sforii este una dintre cele mai înguste străzi din Europa. Ai nevoie de câteva secunde ca s-o traversezi!
+text_en:
+Brașov was founded by Saxons who came from Germany in the Middle Ages. In German the town is called Kronstadt. For a long time it was an important trading town, with merchants from all over Europe.
+The heart of the town is the Council Square, with colourful houses and cafés. Nearby is the Black Church, the largest Gothic church in this part of Europe. After the fire of 1689 the walls stayed black, hence the name. Inside there is a big organ and many old carpets from Turkey.
+Above the town is Mount Tâmpa, with big white letters: BRAȘOV, as in Hollywood. You can walk up or take the cable car.
+Rope Street (Strada Sforii) is one of the narrowest streets in Europe. You need a few seconds to cross it!
+
+@ viscri
+name: Viscri
+region: Transilvania
+at: 46.06, 25.09
+known: A Saxon village with a fortified church, a UNESCO World Heritage site
+taste: dulceață de soc – elderflower jam made by the village women
+word: biserică fortificată – fortified church
+snippet: Viscri este un sat săsesc liniștit, cu case colorate și o biserică fortificată. Aici timpul pare să meargă mai încet.
+snippet_en: Viscri is a quiet Saxon village with colourful houses and a fortified church. Here time seems to go more slowly.
+text:
+Viscri este un sat mic, departe de drumurile mari. Ultimii kilometri îi faci pe un drum cu gropi, dar merită.
+Casele sunt vopsite în albastru, galben și verde, una lângă alta, cu porți mari de lemn. Pe stradă vezi mai multe căruțe decât mașini, iar seara vacile se întorc singure acasă de la pășune.
+Satul a fost construit de sași, care au venit în Transilvania acum aproape nouă sute de ani. În mijlocul satului este o biserică înconjurată de ziduri groase. În timpul atacurilor, oamenii se ascundeau acolo cu mâncarea și animalele lor. Biserica face parte din patrimoniul UNESCO.
+După 1990, cei mai mulți sași au plecat în Germania. Astăzi, în casele lor locuiesc familii de români și de romi, iar unele au devenit pensiuni. Chiar și regele Charles al Marii Britanii are o casă aici.
+text_en:
+Viscri is a small village, far from the main roads. You do the last kilometres on a road full of potholes, but it is worth it.
+The houses are painted blue, yellow and green, one next to the other, with big wooden gates. In the street you see more carts than cars, and in the evening the cows come home from the pasture on their own.
+The village was built by Saxons, who came to Transylvania almost nine hundred years ago. In the middle of the village there is a church surrounded by thick walls. During attacks, people hid there with their food and animals. The church is a UNESCO World Heritage site.
+After 1990 most Saxons left for Germany. Today Romanian and Roma families live in their houses, and some have become guesthouses. Even King Charles of Great Britain has a house here.
+
+@ sighisoara
+name: Sighișoara
+region: Transilvania
+at: 46.22, 24.79
+known: A medieval citadel where people still live, and the Clock Tower
+taste: tochitură – pork stew with polenta, cheese and a fried egg
+word: cetate – citadel, fortress
+snippet: Sighișoara are o cetate medievală în care oamenii încă locuiesc. Se spune că aici s-a născut Vlad Țepeș.
+snippet_en: Sighișoara has a medieval citadel where people still live. Vlad the Impaler is said to have been born here.
+text:
+Cetatea Sighișoara este pe un deal, deasupra orașului nou. Străzile sunt pietruite și înguste, iar casele vechi au acoperișuri roșii. Nu este un muzeu: oamenii locuiesc aici, merg la școală și la serviciu.
+Simbolul orașului este Turnul cu Ceas, înalt de aproape 65 de metri. Ceasul are figurine de lemn care arată zilele săptămânii. Din turn vezi tot orașul.
+Pe o stradă mică este casa în care, se spune, s-a născut Vlad Țepeș. Acum este un restaurant.
+Ca să ajungi la Biserica din Deal, urci Scara Școlarilor, o scară acoperită cu peste o sută de trepte. Elevii o foloseau iarna ca să ajungă la școală.
+Vara, în fiecare an, are loc un festival medieval, cu muzică, costume și cavaleri.
+text_en:
+Sighișoara citadel is on a hill above the new town. The streets are cobbled and narrow, and the old houses have red roofs. It is not a museum: people live here and go to school and to work.
+The symbol of the town is the Clock Tower, almost 65 metres high. The clock has wooden figures that show the days of the week. From the tower you see the whole town.
+On a small street is the house where, they say, Vlad the Impaler was born. Now it is a restaurant.
+To reach the Church on the Hill you climb the Scholars' Stairs, a covered staircase with over a hundred steps. Pupils used it in winter to get to school.
+Every summer there is a medieval festival, with music, costumes and knights.
+
+@ sibiu
+name: Sibiu
+region: Transilvania
+at: 45.80, 24.15
+known: Houses with "eyes", the Bridge of Lies and the Astra open-air museum
+taste: supă de gulaș – goulash soup, a legacy of Austria-Hungary
+word: Hermannstadt – the town's old German name
+snippet: Casele din Sibiu au „ochi”: ferestre mici în acoperiș, care par să te privească. În 2007, Sibiu a fost Capitală Europeană a Culturii.
+snippet_en: The houses of Sibiu have "eyes": small windows in the roof that seem to watch you. In 2007 Sibiu was European Capital of Culture.
+text:
+Sibiu, în germană Hermannstadt, a fost unul dintre cele mai importante orașe săsești din Transilvania. Centrul vechi are trei piețe mari: Piața Mare, Piața Mică și Piața Huet.
+Pe multe acoperișuri vezi ferestre mici și lungi, care seamănă cu niște ochi. Ele lasă aerul să intre în pod, dar turiștilor le place să spună că orașul îi urmărește.
+Între Piața Mică și Piața Huet este Podul Minciunilor, un pod de fier. Legenda spune că, dacă cineva minte când stă pe pod, podul începe să scârțâie.
+Lângă oraș este Muzeul ASTRA, un muzeu în aer liber, într-o pădure. Acolo sunt mori, case și biserici vechi aduse din toată țara.
+Sibiu are și un festival de teatru foarte mare, în fiecare iunie.
+text_en:
+Sibiu, in German Hermannstadt, was one of the most important Saxon towns in Transylvania. The old town has three big squares: the Large Square, the Small Square and Huet Square.
+On many roofs you see small, long windows that look like eyes. They let air into the attic, but tourists like to say that the town is watching them.
+Between the Small Square and Huet Square is the Bridge of Lies, an iron bridge. Legend says that if someone lies while standing on the bridge, the bridge starts to creak.
+Near the town is the ASTRA Museum, an open-air museum in a forest. There are old mills, houses and churches there, brought from all over the country.
+Sibiu also has a very big theatre festival every June.
