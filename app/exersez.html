@@ -197,6 +197,19 @@ mark.dx{background:none; color:inherit; text-decoration:underline wavy var(--war
 .lrow b{font-weight:600; min-width:0}
 .lrow b.rw{font-family:var(--ro)}
 .lrow span{font-size:.82rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.recall{font-size:.84rem; color:var(--muted); white-space:nowrap} .recall b{color:var(--ink)}
+.fc{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; align-items:end}
+.fcday{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; background:none; border:0; padding:4px 0 2px; min-height:140px; border-radius:12px; color:var(--ink)}
+.fcday.on{background:var(--accent-soft)}
+.fcn{font-size:.8rem; font-weight:700; font-variant-numeric:tabular-nums; min-height:1em}
+.fcbar{width:62%; max-width:28px; border-radius:4px 4px 0 0; background:var(--accent)}
+.fcday:not(.on) .fcbar{opacity:.7}
+.fcl{font-size:.74rem; color:var(--muted); font-weight:600}
+.fcday.on .fcl{color:var(--ink)}
+ul.risk{list-style:none; margin:0; padding:0; display:flex; flex-direction:column}
+ul.risk li{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line)} ul.risk li:first-child{border-top:0}
+ul.risk .rk{display:flex; flex-direction:column; min-width:0; font-weight:600} ul.risk .rk small{font-weight:400; color:var(--muted); font-size:.82rem}
+ul.risk b{font-variant-numeric:tabular-nums}
 .level{display:flex; gap:3px}
 .level i{width:14px; height:4px; border-radius:2px; background:var(--sunk)}
 .level i.on{background:var(--ok)}
@@ -1646,8 +1659,36 @@ const THEMES = ['food and cooking','travel by train','family','work and the offi
 
 /* ---------------- State & storage ---------------- */
 const LS='exersez-progress-v1';
-const DAY=86400000, INTERVALS=[10*60000, DAY, 3*DAY, 7*DAY, 14*DAY, 30*DAY];
-function freshProgress(){return {v:3, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, historySince:'', updatedAt:0}}
+const DAY=86400000;
+/* FSRS-5 scheduling (Dec 2026, replaces the Leitner boxes). Every rule and word keeps a stability s (days until
+   recall drops to 90%) and a difficulty d (1–10). Grades: wrong = Again (1), right = Good (3); right on the
+   second try keeps the memory as it was (agreed rule). The next review is when predicted recall reaches the
+   target retention (P.retention). "box" (0–5) is still kept, derived from s, for badges and stats. */
+const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const F_DECAY=-0.5, F_FACTOR=19/81, MIN_GAP=10*60000, RETENTIONS=[.85,.9,.95];
+const clampD=d=>Math.min(10,Math.max(1,d));
+const fD0=g=>clampD(FW[4]-Math.exp(FW[5]*(g-1))+1);
+function retention(){return RETENTIONS.includes(P.retention)?P.retention:.9}
+function fInterval(s,r){ return s/F_FACTOR*(Math.pow(r||retention(),1/F_DECAY)-1) }   // days until recall falls to r
+function fRecall(o,now){ if(!o||!o.s||!o.last)return null; return Math.pow(1+F_FACTOR*Math.max(0,(now-o.last)/DAY)/o.s,F_DECAY) }
+function boxOf(s){ return !s?0:s>=30?5:s>=14?4:s>=7?3:s>=3?2:s>=1?1:0 }
+function fsrsStep(o,g,now){
+  if(!o.s){ o.s=FW[g-1]; o.d=fD0(g) }
+  else {
+    const t=Math.max(0,(now-(o.last||now))/DAY), d=o.d||5;
+    if(t<1) o.s=o.s*Math.exp(FW[17]*(g-3+FW[18]));          // same day: short-term formula
+    else { const R=Math.pow(1+F_FACTOR*t/o.s,F_DECAY);
+      o.s=g===1?Math.min(o.s, FW[11]*Math.pow(d,-FW[12])*(Math.pow(o.s+1,FW[13])-1)*Math.exp(FW[14]*(1-R)))
+               :o.s*(1+Math.exp(FW[8])*(11-d)*Math.pow(o.s,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1)) }
+    o.d=clampD(FW[7]*fD0(4)+(1-FW[7])*(d-FW[6]*(g-3)*(10-d)/9));
+  }
+  o.s=Math.max(.05,Math.min(36500,o.s));
+  o.due=now+Math.max(MIN_GAP,Math.round(fInterval(o.s)*DAY)); o.last=now; o.box=boxOf(o.s); return o;
+}
+// Leitner → FSRS: box gives the starting stability, accuracy the difficulty; the due date stays.
+const BOX_S=[.4,1.2,3.2,7,14,30];
+function migrateMem(o,now){ if(!o||typeof o!=='object'||o.s||!(o.seen||o.box))return; o.s=BOX_S[Math.max(0,Math.min(5,o.box||0))]; const acc=o.seen?o.correct/o.seen:.75; o.d=clampD(5+(.75-acc)*8); if(!o.last)o.last=now; if(!o.due)o.due=now }
+function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, historySince:'', updatedAt:0}}
 function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   for(const k of ['rules','vocab','words','history','lessons','reading','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
@@ -1659,7 +1700,10 @@ function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   for(const k of ['xp','freezes','freezeProg','journeyCount','articleRun','bestArticleRun','bestCombo']) if(typeof p[k]!=='number'||!isFinite(p[k]))p[k]=0;
   if(!p.gameInit){ const n=Object.values(p.dailyLog).filter(x=>x&&x.t&&!x.partial).length; p.journeyCount=n; p.freezeProg=n%7; p.gameInit=true; }
   if(!p.historySince){const d=new Date(); p.historySince=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-  p.v=3; return p}
+  if(!RETENTIONS.includes(p.retention))p.retention=.9;
+  if(!p.contrasts||typeof p.contrasts!=='object'||Array.isArray(p.contrasts))p.contrasts={};
+  { const now=Date.now(); for(const k in p.rules)migrateMem(p.rules[k],now); for(const k in p.words)migrateMem(p.words[k],now) }   // only touches entries without s
+  p.v=4; return p}
 let P=normalize(freshProgress());
 try{const raw=localStorage.getItem(LS); if(raw)P=normalize(JSON.parse(raw))}catch(e){}
 
@@ -1774,10 +1818,11 @@ function ruleStat(k){return P.rules[k]||{seen:0,correct:0,box:0,due:0}}
 function topicStat(t){let s=0,c=0; for(const k in RULES) if(RULES[k].t===t){const r=ruleStat(k); s+=r.seen; c+=r.correct} return {seen:s, correct:c, acc:s?c/s:null}}
 function vocabStat(id){const v=P.vocab[id]||{seen:0,correct:0}; let words=0,mastered=0; for(const w in P.words){const x=P.words[w]; if(x.theme===id){words++; if(x.box>=4)mastered++}} return {seen:v.seen, correct:v.correct, acc:v.seen?v.correct/v.seen:null, words, mastered}}
 function barClass(acc){return acc==null?'':acc>=.8?'ok':acc>=.6?'mid':'low'}
-function bump(o,ok,now){ o.seen=(o.seen||0)+1; o.correct=(o.correct||0)+(ok?1:0); o.box=ok?Math.min(5,(o.box||0)+1):0; o.due=now+INTERVALS[o.box]; o.last=now; return o }
-function preStats(item){ const r={}, w={}; for(const k of item.rules||[]) if(P.rules[k])r[k]={box:P.rules[k].box||0,due:P.rules[k].due||0}; for(const x of item.words||[]) if(x&&x.ro&&P.words[x.ro.trim()]){const o=P.words[x.ro.trim()]; w[x.ro.trim()]={box:o.box||0,due:o.due||0}} return {rules:r,words:w} }
+function bump(o,ok,now){ migrateMem(o,now); o.seen=(o.seen||0)+1; o.correct=(o.correct||0)+(ok?1:0); return fsrsStep(o,ok?3:1,now) }
+const memOf=o=>({box:o.box||0,due:o.due||0,s:o.s||0,d:o.d||0,last:o.last||0});
+function preStats(item){ const r={}, w={}; for(const k of item.rules||[]) if(P.rules[k])r[k]=memOf(P.rules[k]); for(const x of item.words||[]) if(x&&x.ro&&P.words[x.ro.trim()]){w[x.ro.trim()]=memOf(P.words[x.ro.trim()])} return {rules:r,words:w} }
 function topsOf(item){ const tops=[...new Set((item.rules||[]).filter(k=>RULES[k]).map(k=>RULES[k].t))]; if(item.theme||(item.words&&item.words.length))tops.push('words'); return tops }
-function holdBox(o,now){ o.seen=(o.seen||0)+1; o.correct=(o.correct||0)+1; o.due=now+INTERVALS[o.box||0]; o.last=now; return o }
+function holdBox(o,now){ migrateMem(o,now); o.seen=(o.seen||0)+1; o.correct=(o.correct||0)+1; if(!o.s)return fsrsStep(o,2,now); o.due=now+Math.max(MIN_GAP,Math.round(fInterval(o.s)*DAY)); o.last=now; return o }   // memory unchanged, seen again
 function record(item,ok,hold){
   const now=Date.now(), step=o=>hold?holdBox(o,now):bump(o,ok,now);
   for(const k of item.rules||[]){ if(RULES[k]){ P.rules[k]=step(Object.assign({seen:0,correct:0,box:0,due:0},P.rules[k])); if(isStuck(k))P.wasStuck[k]=1 } }
@@ -1787,6 +1832,7 @@ function record(item,ok,hold){
     if(item.ctxCard&&w.ro===item.words[0].ro)cur.ctxUsed=true;
     P.words[key]=step(cur) }
   pruneWords();
+  if(item.contrast&&contrastById(item.contrast)){const c=Object.assign({seen:0,correct:0},P.contrasts[item.contrast]); c.seen++; if(ok)c.correct++; c.last=now; P.contrasts[item.contrast]=c}
   P.answered++; if(ok)P.correct++;
   const tops=[...new Set((item.rules||[]).filter(k=>RULES[k]).map(k=>RULES[k].t))];
   if(item.theme||(item.words&&item.words.length))tops.push('words');
@@ -1824,7 +1870,7 @@ function weakRules(limit){
 function dueWords(limit){
   const now=Date.now();
   return Object.keys(P.words).map(k=>({k,w:P.words[k]})).filter(x=>x.w.due<=now)
-    .sort((a,b)=>a.w.box-b.w.box||a.w.due-b.w.due).slice(0,limit);
+    .sort((a,b)=>(fRecall(a.w,now)??-1)-(fRecall(b.w,now)??-1)||a.w.due-b.w.due).slice(0,limit);
 }
 function weakWords(limit){
   return Object.keys(P.words).map(k=>({k,w:P.words[k]})).filter(x=>x.w.seen>0&&x.w.correct<x.w.seen)
@@ -1888,7 +1934,37 @@ const QUALITY = `- Standard modern Romanian with correct diacritics (ă â î ș
 - "hint": a short nudge that does not give the answer away.`;
 function recentBlock(list,label){return list.length?`- ${label}:\n`+list.map(s=>'  '+s).join('\n'):''}
 function themeText(){ if(P.theme){const v=vocabById(P.theme); if(v) return `Use vocabulary from this theme in every sentence: ${v.name}.`} return `Topics for this set: ${shuffle(THEMES).slice(0,3).join(', ')}.` }
-function buildGrammarPrompt(rules,n,mixed,avoid){
+/* Contrast sets: rules that are easy to confuse. Once both sides are learned (3+ answers, 60%+ right each), they are
+   mixed so that every exercise asks him to choose (daily "Contrast" block, and the Contrasts screen under Practice). */
+const CONTRASTS=[
+ {id:'pc-imperf', rules:['past-pc','past-imperf'], label:'Perfect compus vs imperfect', ex:'am mers / mergeam', cue:'a finished event vs background, habits or something going on in the past'},
+ {id:'def-indef', rules:['case-def','case-indef'], label:'Definite vs indefinite article', ex:'casa / o casă', cue:'a specific, known thing vs any one or a new one'},
+ {id:'nom-gd', rules:['case-def','case-gd-f','case-gd-m'], label:'Nominative vs genitive-dative', ex:'fata / fetei', cue:'subject or object vs "of" or "to" someone'},
+ {id:'sa-inf', rules:['subj-after','fut-voi'], label:'să + subjunctive vs infinitive', ex:'vreau să merg / voi merge', cue:'să + subjunctive after vreau, trebuie, încerc vs the bare infinitive after voi'},
+ {id:'acc-dat', rules:['pp-acc-clitic','pp-dat-clitic'], label:'Accusative vs dative pronouns', ex:'îl văd / îi dau', cue:'the direct object (I see him) vs the person something is given or said to'},
+ {id:'refl-acc-dat', rules:['refl-acc','refl-dat'], label:'mă vs îmi', ex:'mă spăl / îmi spăl mâinile', cue:'the action falls on yourself vs on something of yours or for yourself'},
+ {id:'care-pecare', rules:['rel-care','rel-pecare'], label:'care vs pe care', ex:'omul care vine / omul pe care îl văd', cue:'care as the subject of the clause vs as its object'},
+ {id:'imp-posneg', rules:['imp-pos','imp-neg'], label:'Positive vs negative imperative', ex:'vino! / nu veni!', cue:'a command vs a prohibition (singular: nu + infinitive)'},
+];
+const contrastById=id=>CONTRASTS.find(c=>c.id===id);
+function ruleLearned(k){const r=P.rules[k]; return !!(r&&r.seen>=3&&r.correct/r.seen>=.6)}
+function contrastReady(c){return c.rules.every(ruleLearned)}
+function contrastText(c){
+  return `CONTRAST SET: ${c.label} (${c.ex}). The learner must decide which one each sentence needs: ${c.cue}. Mix the sides about evenly. The context must make exactly one side right, and the instruction, hint and options must not give away which rule or form is needed (never "use the imperfect"); for gap items the hint is only the base form, e.g. "a merge (eu)". In mc items the other side of the contrast is always among the options. "rules": only the rule the right answer uses. "explain": one sentence on why this side and not the other.`;
+}
+function contrastItem(it,c){ if(!it)return it; const r=(it.rules||[]).filter(k=>c.rules.includes(k)); if(r.length)it.rules=r; it.contrast=c.id; return it }
+function contrastsHTML(){
+  const now=Date.now();
+  return `<div class="stack"><div class="sbar"><button class="quit" data-act="tab" data-v="practice">‹ Practice</button></div><h2 class="h2">Contrast sets</h2>
+    <p class="muted">Two rules you know on their own, mixed so that each sentence makes you choose. Once you know both sides of a pair, it also turns up in the daily set.</p>
+    ${CONTRASTS.map(c=>{const ready=contrastReady(c), st=P.contrasts[c.id], todo=c.rules.filter(k=>!ruleLearned(k));
+      return `<button class="rowcard contrast" data-act="contrastGo" data-c="${c.id}"><span><b>${esc(c.label)}</b><small lang="ro" class="rotxt">${esc(c.ex)}</small>
+        <small>${ready?(st&&st.seen?`${Math.round(st.correct/st.seen*100)}% right in ${st.seen} · last ${fmtAgo(st.last,now)}`:'Ready to mix'):`Learn first: ${todo.map(k=>esc(RULES[k].label)).join(', ')}`}</small></span>
+        ${ready?'<span class="pill">Ready</span>':''}<span class="chev" aria-hidden="true">›</span></button>`}).join('')}
+  </div>`;
+}
+function fmtAgo(t,now){ const d=Math.floor((now-t)/DAY); return d<=0?'today':d===1?'yesterday':d+' days ago' }
+function buildGrammarPrompt(rules,n,mixed,avoid,contrast){
   const listen=listeningOn();
   const mix=listen?'mc 3, gap 3, tiles 1, translate 2, listen 1':'mc 3, gap 3, tiles 2, translate 2';
   const ruleTopics=new Set(rules.map(k=>RULES[k].t));
@@ -1908,7 +1984,7 @@ Write exactly ${n} exercises. ${COMMON}
 
 Target these grammar rules (key: what it covers). Spread the exercises across them:
 ${rules.map(k=>`- ${k}: ${RULES[k].label} — ${RULES[k].desc}`).join('\n')}
-${mixed?'\nMIXED REVIEW: every exercise must combine 2–3 of these rules in one sentence (for example a past tense with a dative pronoun and a demonstrative). List every rule it tests in "rules".\n':''}
+${contrast?'\n'+contrastText(contrast)+'\n':''}${mixed?'\nMIXED REVIEW: every exercise must combine 2–3 of these rules in one sentence (for example a past tense with a dative pronoun and a demonstrative). List every rule it tests in "rules".\n':''}
 Type mix: ${mix}. Vary which rule each type practises.
 
 Every line has this shape:
@@ -2321,10 +2397,11 @@ function startSession(opts){
   if(kind==='grammar'){
     const topics=opts.topics||TOPICS.map(t=>t.id);
     const rules=opts.rules||pickRules(topics,opts.mixed?7:Math.min(5,Object.keys(RULES).filter(k=>topics.includes(RULES[k].t)).length));
-    S.validate=validGrammar;
+    const con=opts.contrast&&contrastById(opts.contrast);
+    S.validate=con?o=>contrastItem(validGrammar(o),con):validGrammar;
     if(!sampleFn) return useFallback('Fresh exercises need Claude, which isn\'t available on this page right now. Here is the built-in sample set.');
-    const half=opts.mixed||rules.length<2?[rules,rules]:[rules.slice(0,Math.ceil(rules.length/2)),rules.slice(Math.ceil(rules.length/2))];
-    generateBatches(bi=>buildGrammarPrompt(half[bi],5,!!opts.mixed,S.items.map(x=>x.ro)),[5,5]);
+    const half=opts.mixed||con||rules.length<2?[rules,rules]:[rules.slice(0,Math.ceil(rules.length/2)),rules.slice(Math.ceil(rules.length/2))];
+    generateBatches(bi=>buildGrammarPrompt(half[bi],5,!!opts.mixed,S.items.map(x=>x.ro),con),[5,5]);
   } else if(kind==='vocab'){
     const review=opts.review||dueWords(opts.theme?0:10).map(x=>x.k);
     const themeDue=opts.theme?dueWords(200).filter(x=>x.w.theme===opts.theme).slice(0,4).map(x=>x.k):[];
@@ -2398,7 +2475,7 @@ function errorCopy(code){
 
 /* ---------------- Rendering ---------------- */
 function render(){
-  const TABOF={home:'practice',words:'practice',read:'practice',drill:'practice',ndrill:'practice',story:'practice',rules:'practice',chat:'talk',lesson:'progress',notebook:'progress',journey:'progress',appeals:'progress'};
+  const TABOF={contrasts:'practice',home:'practice',words:'practice',read:'practice',drill:'practice',ndrill:'practice',story:'practice',rules:'practice',chat:'talk',lesson:'progress',notebook:'progress',journey:'progress',appeals:'progress'};
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(TABOF[view]||view)?'page':'false'));
   $('#tabs').hidden = view==='session'||view==='chat';
   document.body.classList.toggle('in-session',view==='session'||view==='chat');
@@ -2413,6 +2490,7 @@ function render(){
   else if(view==='talk')v.innerHTML=talkHTML();
   else if(view==='chat')renderChat();
   else if(view==='read')v.innerHTML=readHTML();
+  else if(view==='contrasts')v.innerHTML=contrastsHTML();
   else if(view==='story')v.innerHTML=storyHTML();
   else if(view==='lesson')v.innerHTML=lessonHTML();
   else if(view==='notebook')v.innerHTML=notebookHTML();
@@ -2606,7 +2684,7 @@ function renderSession(){
     if(S.kind==='daily'&&P.daily&&P.daily.items[S.idx]){P.daily.items[S.idx]=cleanItem(item); save()}
   }
   const comboN=S.kind==='daily'&&P.daily?(P.daily.combo||0):0;
-  const chips=`<div class="chips">${comboN>=3?`<span class="combo">Combo ×${comboN>=6?3:2}</span>`:''}${S.kind==='daily'&&item.block?`<span class="chip blk">${BLOCK_ORDER.indexOf(item.block)+1} · ${esc(BLOCKS[item.block]||'')}</span>`:''}${itemTopicChip(item)}</div>`;
+  const chips=`<div class="chips">${comboN>=3?`<span class="combo">Combo ×${comboN>=6?3:2}</span>`:''}${S.kind==='daily'&&item.block?`<span class="chip blk">${blockNo(P.daily,item.block)} · ${esc(BLOCKS[item.block]||'')}</span>`:''}${itemTopicChip(item)}</div>`;
   const blanked=s=>esc(s).replace('___','<span class="blank">___</span>');
   let body='', instr=item.instruction;
   if(item.type==='mc'){
@@ -3547,7 +3625,7 @@ Give its dictionary form and its meaning in this context. Reply with only this J
 }
 function saveWord(g,form,sentence,src,theme){
   const now=Date.now(), w=P.words[g.lemma], ctx={s:sentence.trim(), f:form, src, at:now};
-  if(w){ w.box=Math.max(0,(w.box||0)-1); w.due=now; w.en=w.en||g.en; w.info=w.info||g.info; w.ctx=ctx; w.ctxUsed=false }
+  if(w){ if(w.s){w.s=Math.max(.4,w.s*.6); w.box=boxOf(w.s)} w.due=now; w.en=w.en||g.en; w.info=w.info||g.info; w.ctx=ctx; w.ctxUsed=false }
   else P.words[g.lemma]={en:g.en,info:g.info,theme:theme||'',seen:0,correct:0,box:0,due:now,last:0,ctx,ctxUsed:false};
   pruneWords(); save();
 }
@@ -3757,8 +3835,9 @@ function weeklyHTML(){
 }
 
 /* ---------------- Daily exercise ---------------- */
-const BLOCKS={warmup:'Warm-up', grammar:'Grammar mix', listen:'Listen & read', words:'Words', nouns:'Noun forms', challenge:'Challenge'};
-const BLOCK_ORDER=['warmup','grammar','listen','words','nouns','challenge'];
+const BLOCKS={warmup:'Warm-up', grammar:'Grammar mix', contrast:'Contrast', listen:'Listen & read', words:'Words', nouns:'Noun forms', challenge:'Challenge'};
+const BLOCK_ORDER=['warmup','grammar','contrast','listen','words','nouns','challenge'];
+function blockNo(D,b){return D?blockScores(D).findIndex(x=>x.b===b)+1:BLOCK_ORDER.indexOf(b)+1}
 const DAILY_GROUPS=[['pp','dem','tt','poss','rel','neg','qw'],['pres','past','fut','subj','cond','imp','refl','modal'],['case','voc','num','comp'],['prep','conj','ff']];
 let CAL_OFF=0;
 function dayNumber(){const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)}
@@ -3775,11 +3854,15 @@ function buildDailyPlan(){
   if(room>0) P.mistakes.filter(m=>!m.learned&&dayKey(new Date(m.at))===yest&&!plan.some(s=>s.nb===m.id)).slice(-room).forEach(m=>{plan.push({block:'warmup',nb:m.id}); (m.item.rules||[]).forEach(k=>used.add(k))});
   const due=Object.keys(P.rules).filter(k=>RULES[k]&&P.rules[k].seen&&P.rules[k].due<=now&&!used.has(k)).sort((a,b)=>P.rules[a].correct/P.rules[a].seen-P.rules[b].correct/P.rules[b].seen);
   while(plan.length<3){const k=due.shift()||pick(all); if(!k)break; used.add(k); plan.push({block:'warmup',type:'gap',rules:[k]})}
-  // 2. Grammar mix: one per group, then the two weakest rules
+  // 2. Grammar mix: one per group, then the weakest rule. With a contrast pair ready, the weakest-rule slot and one
+  //    group (a different one each day) make room for a 2-slot contrast block, the pair mixed least recently.
   const types=['mc','gap','tiles','mc','gap','translate'];
-  DAILY_GROUPS.forEach((g,i)=>{const k=pick(g); if(k)plan.push({block:'grammar',type:types[i],rules:[k]})});
-  const weak=weakRules(30).map(x=>x.k).filter(k=>!used.has(k));
-  for(let i=0;i<1;i++){const k=weak.shift()||pick(all); if(!k)continue; used.add(k); plan.push({block:'grammar',type:types[4+i],rules:[k]})}
+  const con=CONTRASTS.filter(c=>contrastReady(c)&&!c.rules.some(k=>used.has(k))).sort((a,b)=>((P.contrasts[a.id]||{}).last||0)-((P.contrasts[b.id]||{}).last||0))[0];
+  const skipG=con?dayNumber()%DAILY_GROUPS.length:-1;
+  if(con)con.rules.forEach(k=>used.add(k));
+  DAILY_GROUPS.forEach((g,i)=>{if(i===skipG)return; const k=pick(g); if(k)plan.push({block:'grammar',type:types[i],rules:[k]})});
+  if(con){ plan.push({block:'contrast',type:'mc',rules:con.rules.slice(),contrast:con.id}); plan.push({block:'contrast',type:'gap',rules:con.rules.slice(),contrast:con.id}) }
+  else { const weak=weakRules(30).map(x=>x.k).filter(k=>!used.has(k)); const k=weak.shift()||pick(all); if(k){used.add(k); plan.push({block:'grammar',type:types[4],rules:[k]})} }
   // 3. Listen & read
   plan.push({block:'listen',type:listeningOn()?'listen':'tiles',rules:[pick(all)]});
   plan.push({block:'listen',type:'reading',rules:[pick(all)]});
@@ -3816,6 +3899,7 @@ function slotLabel(s){
   if(s.newWord)return 'New word: '+((vocabById(s.theme)||{name:'everyday'}).name);
   if(s.words)return 'Review word: '+s.words[0];
   if(s.noun)return {form:'Noun form',gap:'Noun in a sentence',al:'al / a / ai / ale'}[s.noun]||'Noun form';
+  if(s.contrast){const c=contrastById(s.contrast); if(c)return 'Contrast: '+c.label}
   const t=s.type==='listen'?(P.audio?'Dictation: ':'Translation: '):s.type==='reading'?'Mini-text: ':s.type==='tiles'&&s.block==='listen'?'Word order: ':'';
   return t+s.rules.map(k=>RULES[k]?RULES[k].label:'').filter(Boolean).join(' + ');
 }
@@ -3830,6 +3914,7 @@ function dailyPrompt(D,miss){
     if(s.newWord){const known=Object.keys(P.words).filter(k=>P.words[k].theme===s.theme).slice(-80); return `slot ${i} [words]: type word, teaching one useful new A2–B1 word from the theme "${(vocabById(s.theme)||{name:'everyday life'}).name}"${known.length?' that is not one of: '+known.join(', '):''}. Put gender/plural or a short usage note in "explain".`}
     if(s.type==='reading')return `slot ${i} [listen]: type mc with an extra field "passage": a Romanian text of 40–70 words about today's theme that naturally uses ${r}. "prompt" is one comprehension question in simple Romanian (no blank), 4 options in Romanian, "ro" = the correct answer as a full Romanian sentence.`;
     if(s.type==='listen')return `slot ${i} [listen]: type listen (dictation), practising ${r}.`;
+    if(s.contrast){const c=contrastById(s.contrast); if(c)return `slot ${i} [contrast]: type ${s.type}, choosing between ${r}. ${contrastText(c)} If another slot has the same contrast, use the other side there.`}
     if(s.block==='challenge')return `slot ${i} [challenge]: type translate. An English sentence of 12–18 words that needs all of these: ${r}. "answers": 2–4 natural correct translations.`;
     return `slot ${i} [${s.block}]: type ${s.type}, practising ${r}.`;
   };
@@ -3861,7 +3946,7 @@ function validDailyItem(o,s){
   if(!o||typeof o!=='object'||!s)return null;
   let it;
   if(s.words||s.newWord){ if(s.words&&(!Array.isArray(o.words)||!o.words.length))o.words=[{ro:s.words[0],en:(P.words[s.words[0]]||{}).en||''}]; it=validVocab(o,s.theme||'') }
-  else { if(!Array.isArray(o.rules)||!o.rules.some(k=>RULES[k]))o.rules=s.rules.slice(); it=validGrammar(o) }
+  else { if(!Array.isArray(o.rules)||!o.rules.some(k=>RULES[k]))o.rules=s.rules.slice(); it=validGrammar(o); if(it&&s.contrast){const c=contrastById(s.contrast); if(c)contrastItem(it,c)} }
   if(!it)return null;
   if(s.type==='reading'&&!(it.type==='mc'&&typeof it.passage==='string'&&it.passage.trim()))return null;
   it.block=s.block; return it;
@@ -3972,7 +4057,8 @@ function calendarHTML(){
 
 
 /* ---------------- Redesign helpers (Dec 2026) ---------------- */
-const BLOCK_SHORT={warmup:'Warm-up', grammar:'Grammar', listen:'Listen', words:'Words', nouns:'Nouns', challenge:'Final'};
+const BLOCK_TINY={warmup:'Warm', grammar:'Rules', contrast:'Pairs', challenge:'Final'};   // 7 blocks on a phone
+const BLOCK_SHORT={warmup:'Warm-up', grammar:'Grammar', contrast:'Contrast', listen:'Listen', words:'Words', nouns:'Nouns', challenge:'Final'};
 function ringSVG(frac,size,stroke,color){
   const r=(size-stroke)/2, c=2*Math.PI*r, f=Math.max(0,Math.min(1,frac||0));
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--sunk)" stroke-width="${stroke}"/>${f>0?`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color||'var(--accent)'}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>`:''}</svg>`;
@@ -3998,7 +4084,7 @@ function dailyHTML(){
   const answered=D.results.filter((r,i)=>r!=null||(D.skip||[]).includes(i)).length; const total=D.plan.length;
   const groups=blockScores(D);
   const nextG=groups.find(x=>x.slots.some(i=>D.results[i]==null&&!(D.skip||[]).includes(i)));
-  const blocks=`<div class="blockbar" role="img" aria-label="${esc(groups.map(x=>BLOCKS[x.b]+': '+(x.done>=x.n?'done':x===nextG?'next':'to do')).join(', '))}">${groups.map(x=>`<div><i class="${x.done>=x.n?'done':x===nextG&&answered?'next':''}"></i><span>${esc(BLOCK_SHORT[x.b]||BLOCKS[x.b])}</span></div>`).join('')}</div>`;
+  const blocks=`<div class="blockbar" role="img" aria-label="${esc(groups.map(x=>BLOCKS[x.b]+': '+(x.done>=x.n?'done':x===nextG?'next':'to do')).join(', '))}">${groups.map(x=>`<div><i class="${x.done>=x.n?'done':x===nextG&&answered?'next':''}"></i><span>${esc((groups.length>6?BLOCK_TINY[x.b]:'')||BLOCK_SHORT[x.b]||BLOCKS[x.b])}</span></div>`).join('')}</div>`;
   const pts=D.points?`<p class="hero-pts">${D.points} points${D.combo>=3?` · combo ${D.combo}`:''}</p>`:'';
   let ringFrac, ringTop, ringSub, line, extra='', btn='';
   if(D.done){const log=P.dailyLog[D.date]||{s:0,t:0};
@@ -4029,7 +4115,7 @@ function dailyHTML(){
     <p class="tmeta">${doneDays} day${doneDays===1?'':'s'} done${best?` · best score ${best.s}/${best.t}`:''}${P.bestCombo?` · best combo ${P.bestCombo}`:''} · ${P.freezeProg||0}/7 days to the next streak freeze</p>
   </div>`;
 }
-const TILE_ICONS={drill:'M4 6h16M4 12h16M4 18h10', ndrill:'M5 4h14v16H5zM9 9h6M9 13h6', words:'M4 5h12l4 4v10H4zM8 12h8M8 16h5', notebook:'M6 3h12v18l-6-4-6 4z', read:'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z', rules:'M4 4h11l5 5v11H4zM14 4v6h6'};
+const TILE_ICONS={contrasts:'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', drill:'M4 6h16M4 12h16M4 18h10', ndrill:'M5 4h14v16H5zM9 9h6M9 13h6', words:'M4 5h12l4 4v10H4zM8 12h8M8 16h5', notebook:'M6 3h12v18l-6-4-6 4z', read:'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z', rules:'M4 4h11l5 5v11H4zM14 4v6h6'};
 const tileIcon=k=>`<span class="ticon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${TILE_ICONS[k]}"/></svg></span>`;
 function practiceHTML(){
   const due=dueWords(999).length, open=P.mistakes.filter(m=>!m.learned).length, nNouns=Object.keys(NOUNS).length;
@@ -4046,11 +4132,65 @@ function practiceHTML(){
       ${tile('words','Words','By theme, with audio',due?`${due} due`:'')}
       ${tile('notebook','Mistake notebook','Re-learn your mistakes',open?`${open}`:'')}
     </div>
+    <button class="rowcard" data-act="tab" data-v="contrasts">${tileIcon('contrasts')}<span><b>Contrast sets</b><small>${(n=>n?`${n} pair${n===1?'':'s'} ready to mix`:'Mix rules you tend to confuse')(CONTRASTS.filter(contrastReady).length)}</small></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="rowcard" data-act="tab" data-v="read">${tileIcon('read')}<span><b>Read a short story</b><small>A2 or B1, tap any word to look it up</small></span><span class="chev" aria-hidden="true">›</span></button>
     <div class="sechead"><p class="label">Grammar · weakest first</p><span class="tmeta">% right</span></div>
     ${rows.map(({t,s})=>{const pct=s.acc==null?null:Math.round(s.acc*100); return `<button class="rowcard" data-act="topic" data-t="${t.id}"><span class="ring sm">${ringSVG(s.acc||0,40,5,accColor(s.acc))}<div><b>${pct==null?'–':pct+'%'}</b></div></span><span><b>${esc(t.name)}${t.isNew&&!s.seen?'<span class="new">New</span>':''}</b><small lang="ro" class="rotxt">${esc(t.ro)}</small></span><span class="chev" aria-hidden="true">›</span></button>`}).join('')}
     <div class="grid2"><button class="btn secondary" data-act="tab" data-v="home">All ${TOPICS.length} topics<span>Start a session, mixed review</span></button><button class="btn secondary" data-act="tab" data-v="rules">Grammar rules<span>Cheat sheets with German comparisons</span></button></div>
   </div>`;
+}
+/* Memory (FSRS): review forecast, at-risk list, target retention. */
+function fmtNext(due,now){
+  if(due<=now)return 'due now';
+  const d0=new Date(now); d0.setHours(0,0,0,0); const n=Math.floor((due-d0.getTime())/DAY);
+  if(n<=0)return 'later today'; if(n===1)return 'tomorrow';
+  const d=new Date(due); return n<7?d.toLocaleDateString('en-GB',{weekday:'short'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
+function memItems(){   // everything FSRS schedules: rules practised at least once, every saved word
+  const out=[];
+  for(const k in P.rules){const o=P.rules[k]; if(RULES[k]&&o&&o.seen)out.push({kind:'rule',k,o})}
+  for(const k in P.words){const o=P.words[k]; if(o)out.push({kind:'word',k,o})}
+  return out;
+}
+function forecast(){
+  const now=Date.now(), d0=new Date(now); d0.setHours(0,0,0,0); const t0=d0.getTime();
+  const days=[...Array(7)].map((_,i)=>({t:t0+i*DAY, w:0, r:0}));
+  for(const x of memItems()){ const i=Math.floor(((x.o.due||0)-t0)/DAY); const day=days[Math.max(0,i)]; if(i<7&&day){ if(x.kind==='word')day.w++; else day.r++ } }
+  return days;
+}
+function atRisk(limit){
+  const now=Date.now(), r=retention();
+  return memItems().filter(x=>x.o.seen&&x.o.s).map(x=>Object.assign(x,{p:fRecall(x.o,now)})).filter(x=>x.p!=null&&x.p<r).sort((a,b)=>a.p-b.p).slice(0,limit);
+}
+function reviewsPerDay(r){ let n=0; for(const x of memItems()) if(x.o.s) n+=1/Math.max(1,fInterval(x.o.s,r)); return n }
+function setRetention(r){
+  if(!RETENTIONS.includes(r))return; P.retention=r;
+  for(const x of memItems()){const o=x.o; if(o.s&&o.last)o.due=o.last+Math.max(MIN_GAP,Math.round(fInterval(o.s)*DAY))}
+  save();
+}
+let FC_SEL=0;
+function forecastHTML(){
+  const days=forecast(), max=Math.max(1,...days.map(d=>d.w+d.r)), H=96, sel=days[FC_SEL]||days[0];
+  const name=(d,i)=>i===0?'Today':new Date(d.t).toLocaleDateString('en-GB',{weekday:'short'});
+  const what=d=>{const p=[d.w?`${d.w} word${d.w===1?'':'s'}`:'', d.r?`${d.r} rule${d.r===1?'':'s'}`:''].filter(Boolean); return p.length?p.join(' and '):'nothing due'};
+  return `<div class="fc" role="group" aria-label="Reviews coming due in the next 7 days">
+    ${days.map((d,i)=>{const n=d.w+d.r, h=n?Math.max(6,Math.round(n/max*H)):0;
+      return `<button class="fcday${i===FC_SEL?' on':''}" data-act="fcDay" data-i="${i}" aria-label="${name(d,i)}: ${what(d)}"><span class="fcn">${n||''}</span><span class="fcbar" style="height:${h}px"></span><span class="fcl">${name(d,i)}</span></button>`}).join('')}
+  </div><p class="tmeta" id="fcCap">${FC_SEL===0?'Today, including anything overdue':name(sel,FC_SEL)}: ${what(sel)}.</p>`;
+}
+function memoryHTML(){
+  const items=memItems(); if(!items.some(x=>x.o.s))return '';
+  const risk=atRisk(6), rw=risk.filter(x=>x.kind==='word'), rr=risk.filter(x=>x.kind==='rule'), r=retention(), now=Date.now();
+  return `<section class="card memory" style="gap:12px"><h2 class="cardh">Coming up for review</h2>
+    ${forecastHTML()}
+    <div class="label">At risk of being forgotten</div>
+    ${risk.length?`<ul class="risk">${risk.map(x=>`<li><span class="rk">${x.kind==='rule'?esc(RULES[x.k].label):`<span lang="ro">${esc(x.k)}</span>`}<small>${x.kind==='rule'?esc(topicById(RULES[x.k].t).name):esc(x.o.en||'word')}</small></span><b>${Math.round(x.p*100)}%</b></li>`).join('')}</ul>
+      <p class="tmeta">Predicted chance you'd remember it right now.</p>
+      <div class="row">${rr.length?`<button class="btn small primary" data-act="riskRules">Practise ${rr.length} rule${rr.length===1?'':'s'}</button>`:''}${rw.length?`<button class="btn small ${rr.length?'secondary':'primary'}" data-act="riskWords">Review ${rw.length} word${rw.length===1?'':'s'}</button>`:''}</div>`
+      :`<p class="muted">Nothing is slipping: everything is above ${Math.round(r*100)}% recall.</p>`}
+    <div class="field"><span class="label">Target recall</span><div class="seg ladder" role="group" aria-label="Target recall">${RETENTIONS.map(x=>`<button data-act="retention" data-r="${x}" aria-pressed="${x===r}"><b>${Math.round(x*100)}%</b><small>≈ ${Math.round(reviewsPerDay(x))} a day</small></button>`).join('')}</div>
+    <p class="tmeta">Reviews come back when your predicted recall falls to this level. Higher means more reviews and fewer things forgotten.</p></div>
+  </section>`;
 }
 function topicBarsHTML(){
   const rows=TOPICS.map(t=>({t,s:topicStat(t.id)})).filter(x=>x.s.seen).sort((a,b)=>b.s.acc-a.s.acc);
@@ -4069,6 +4209,7 @@ function progressHTML(){
   ${calendarHTML()}
   <div class="stats four"><div class="stat"><b>${P.answered}</b><span>answers</span></div><div class="stat"><b>${acc}</b><span>right</span></div><div class="stat"><b>${P.sessions||0}</b><span>sessions</span></div><div class="stat"><b>${P.bestCombo||0}</b><span>best combo</span></div></div>
   ${topicBarsHTML()}
+  ${memoryHTML()}
   ${badgesHTML()}
   ${goalHTML(nextGoal())}
   ${journeyCardHTML()}
@@ -4077,7 +4218,7 @@ function progressHTML(){
   ${appealsLink()}
   <div class="label">Weak spots</div>
   ${weak.length?`<ul class="list">${weak.map(({k,r})=>`<li><div class="lrow"><b>${esc(RULES[k].label)}</b><span>${Math.round(r.correct/r.seen*100)}% · ${r.seen}</span></div>
-    <div class="lrow"><span style="white-space:normal">${esc(topicById(RULES[k].t).name)}</span><span class="level" title="Memory level ${r.box} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r.box?'on':''}"></i>`).join('')}</span></div>
+    <div class="lrow"><span style="white-space:normal">${esc(topicById(RULES[k].t).name)}</span>${(()=>{const o=P.rules[k], now=Date.now(), p=fRecall(o,now); return p==null?'':`<span class="recall"><b>${Math.round(p*100)}%</b> recall · ${fmtNext(o.due,now)}</span>`})()}</div>
     <button class="rulelink" data-act="lesson" data-k="${k}">2-minute lesson →</button></li>`).join('')}</ul>
     <button class="btn primary" data-act="weak">Practise these<span>10 exercises on your weakest rules</span></button>`
   :`<p class="muted">Your weakest rules show up here after your first session.</p>`}
@@ -4110,7 +4251,7 @@ function dailyDoneHTML(){
     <div class="stats"><div class="stat"><b>${D.points||0}</b><span>points</span></div><div class="stat"><b class="gold">${D.maxCombo?'×'+D.maxCombo:'–'}</b><span>best combo</span></div><div class="stat"><b${wrong?' style="color:var(--red)"':''}>${wrong}</b><span>to review</span></div></div>
     <div class="card" style="gap:10px"><div class="sechead"><b>${st} day streak</b>${shieldsHTML()}</div>${goalHTML(nextGoal())}<p class="tmeta">${best?`Best score: ${best.s} / ${best.t}`:''}</p></div>
     ${rewardHTML(D)}
-    <ul class="dayplan card">${blockScores(D).map(x=>`<li><span class="n">${BLOCK_ORDER.indexOf(x.b)+1}</span><span><b>${esc(BLOCKS[x.b])}</b></span><span class="cnt${x.right===x.n?' ok':''}">${x.right} / ${x.n}</span></li>`).join('')}</ul>
+    <ul class="dayplan card">${blockScores(D).map(x=>`<li><span class="n">${blockNo(D,x.b)}</span><span><b>${esc(BLOCKS[x.b])}</b></span><span class="cnt${x.right===x.n?' ok':''}">${x.right} / ${x.n}</span></li>`).join('')}</ul>
     ${missed.length?`<div class="label">Rules to review</div><ul class="list">${missed.map(k=>`<li><div class="lrow"><b>${esc(RULES[k].label)}</b><button class="rulelink" data-act="rulesFromEx" data-t="${RULES[k].t}">Rules →</button></div>${isStuck(k)?`<button class="rulelink" data-act="lesson" data-k="${k}">You keep missing this one. Take a 2-minute lesson →</button>`:''}</li>`).join('')}</ul>`:''}
     ${appealsSummaryHTML()}
     ${S.offline?`<p class="banner">${esc(S.offline)}</p>`:''}
@@ -4418,8 +4559,10 @@ function applyAppeal(T,a){
     const i=T.mistakes.findIndex(m=>!m.learned&&m.key===mkey); if(i>=0)T.mistakes.splice(i,1) };
   const D=T.daily&&a.kind==='daily'&&T.daily.date===a.dailyDate?T.daily:null, log=a.kind==='daily'?T.dailyLog[a.dailyDate]:null;
   if(a.outcome==='you'){
-    for(const k of it.rules||[]){const o=T.rules[k]; if(!o)continue; o.correct=Math.min(o.seen,(o.correct||0)+1); const pb=(pre.rules[k]||{box:0}).box; o.box=Math.max(o.box||0,Math.min(5,pb+1)); o.due=now+INTERVALS[o.box]}
-    for(const w of it.words||[]){const key=w&&w.ro&&w.ro.trim(), o=key&&T.words[key]; if(!o)continue; o.correct=Math.min(o.seen,(o.correct||0)+1); const pb=(pre.words[key]||{box:0}).box; o.box=Math.max(o.box||0,Math.min(5,pb+1)); o.due=now+INTERVALS[o.box]}
+    // re-grade as right: back to the memory before the answer, then a Good review
+    const regrade=(o,p)=>{ if(p){o.s=p.s; o.d=p.d; o.last=p.last} else {delete o.s; delete o.d} fsrsStep(o,3,now) };
+    for(const k of it.rules||[]){const o=T.rules[k]; if(!o)continue; o.correct=Math.min(o.seen,(o.correct||0)+1); regrade(o,pre.rules[k])}
+    for(const w of it.words||[]){const key=w&&w.ro&&w.ro.trim(), o=key&&T.words[key]; if(!o)continue; o.correct=Math.min(o.seen,(o.correct||0)+1); regrade(o,pre.words[key])}
     if(it.theme&&T.vocab[it.theme])T.vocab[it.theme].correct=Math.min(T.vocab[it.theme].seen,(T.vocab[it.theme].correct||0)+1);
     T.correct=Math.min(T.answered,(T.correct||0)+1);
     if(hist){hist.c=Math.min(hist.a,hist.c+1); for(const t of tops){const x=hist.t[t]; if(x)x[1]=Math.min(x[0],x[1]+1)}}
@@ -4428,8 +4571,8 @@ function applyAppeal(T,a){
     if(D){D.results[a.idx]=true; D.points=(D.points||0)+gain; if(D.items[a.idx]&&a.given&&Array.isArray(D.items[a.idx].answers)&&!D.items[a.idx].answers.some(x=>norm(x)===norm(a.given)))D.items[a.idx].answers.push(a.given)}
     if(log&&!log.frozen){log.s=Math.min(log.t,(log.s||0)+1); if(log.pts!=null)log.pts+=gain}
   } else if(a.outcome==='faulty'&&!a.skipped&&!a.ok){
-    for(const k of it.rules||[]){const o=T.rules[k]; if(!o)continue; o.seen=Math.max(0,(o.seen||0)-1); o.correct=Math.min(o.correct||0,o.seen); const p=pre.rules[k]; if(p&&p.box>(o.box||0)){o.box=p.box; o.due=p.due}}
-    for(const w of it.words||[]){const key=w&&w.ro&&w.ro.trim(), o=key&&T.words[key]; if(!o)continue; o.seen=Math.max(0,(o.seen||0)-1); o.correct=Math.min(o.correct||0,o.seen); const p=pre.words[key]; if(p&&p.box>(o.box||0)){o.box=p.box; o.due=p.due}}
+    for(const k of it.rules||[]){const o=T.rules[k]; if(!o)continue; o.seen=Math.max(0,(o.seen||0)-1); o.correct=Math.min(o.correct||0,o.seen); const p=pre.rules[k]; if(p)Object.assign(o,{box:p.box,due:p.due,s:p.s,d:p.d,last:p.last})}
+    for(const w of it.words||[]){const key=w&&w.ro&&w.ro.trim(), o=key&&T.words[key]; if(!o)continue; o.seen=Math.max(0,(o.seen||0)-1); o.correct=Math.min(o.correct||0,o.seen); const p=pre.words[key]; if(p)Object.assign(o,{box:p.box,due:p.due,s:p.s,d:p.d,last:p.last})}
     if(it.theme&&T.vocab[it.theme]){const v=T.vocab[it.theme]; v.seen=Math.max(0,v.seen-1); v.correct=Math.min(v.correct,v.seen)}
     T.answered=Math.max(0,T.answered-1); T.correct=Math.min(T.correct,T.answered);
     if(hist){hist.a=Math.max(0,hist.a-1); hist.c=Math.min(hist.c,hist.a); for(const t of tops){const x=hist.t[t]; if(x){x[0]=Math.max(0,x[0]-1); x[1]=Math.min(x[1],x[0])}}}
@@ -4488,7 +4631,7 @@ function toast(msg,label,fn,ms){
 
 /* ---------------- Back gesture / history ---------------- */
 let HDEPTH=0, IGNORE_POP=0;
-const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill'], LEVEL2_PROGRESS=['journey','notebook','lesson','appeals'];
+const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts'], LEVEL2_PROGRESS=['journey','notebook','lesson','appeals'];
 function parentOf(v){
   if(v==='daily')return null;
   if(['practice','progress','talk'].includes(v))return 'daily';
@@ -4620,6 +4763,11 @@ document.addEventListener('click',e=>{
   else if(a==='mixed')startSession({mixed:true});
   else if(a==='topic')startSession({topics:[t]});
   else if(a==='weak')startSession({rules:weakRules(6).map(x=>x.k)});
+  else if(a==='contrastGo'){const c=contrastById(b.dataset.c); if(c)startSession({rules:c.rules.slice(), contrast:c.id, back:'contrasts', title:c.label})}
+  else if(a==='riskRules'){const r=atRisk(6).filter(x=>x.kind==='rule').map(x=>x.k); if(r.length)startSession({rules:r})}
+  else if(a==='riskWords'){const w=atRisk(6).filter(x=>x.kind==='word').map(x=>x.k); if(w.length)startSession({kind:'vocab',review:w})}
+  else if(a==='retention'){setRetention(+b.dataset.r); const y=window.scrollY; render(); window.scrollTo(0,y)}
+  else if(a==='fcDay'){FC_SEL=+b.dataset.i; const fc=b.closest('.memory'); if(fc){const tmp=document.createElement('div'); tmp.innerHTML=forecastHTML(); fc.querySelector('.fc').replaceWith(tmp.children[0]); $('#fcCap').replaceWith(tmp.children[0])}}
   else if(a==='drillview'){view='drill'; render(); window.scrollTo(0,0)}
   else if(a==='drill')startSession({kind:'drill', tense:b.dataset.tense||''});
   else if(a==='ndrill')startSession({kind:'nouns', focus:b.dataset.f||''});

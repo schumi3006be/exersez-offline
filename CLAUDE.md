@@ -19,7 +19,8 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 
 - **Content:** `NOUNS` (generated noun tables, see below), `GROUPS`, `TOPICS`, `RULES` (grammar rules, each with topic `t` and `label`), `SHEETS` (rule cheat sheets with German comparisons), `VOCAB` (themes), `FALLBACK*` (built-in exercises when AI is unavailable), `TENSES`, `PERSONS`, `JOURNEY`, `BADGES`.
 - **Progress state `P`:** `freshProgress()` / `normalize()` define every field — always add new fields to both. Saved via `save()` → localStorage (`exersez-progress-v1`) + debounced `flush()` to the db. Remote vs local resolved by `updatedAt`.
-- **Spaced repetition:** Leitner boxes 0–5 per rule (`P.rules`) and word (`P.words`), `INTERVALS`, `bump()`, `record()`.
+- **Spaced repetition (FSRS-5, Dec 2026):** per rule (`P.rules`) and word (`P.words`) `s` stability, `d` difficulty, `last`, `due`; `fsrsStep()`, `bump()` (wrong = Again, right = Good), `holdBox()` (second try: memory unchanged), `record()`, `migrateMem()` (old Leitner boxes), `P.retention` (0.85/0.9/0.95, `setRetention()`), `fRecall()`. `box` is still kept, derived from `s` (`boxOf()`). Progress page `memoryHTML()`: `forecast()`, `atRisk()`, `reviewsPerDay()`.
+- **Contrast sets:** `CONTRASTS` (pairs of confusable rules), `contrastReady()`, `contrastText()` (prompt), `contrastItem()`, `P.contrasts`; daily block `contrast` (2 slots, `blockNo()`), view `contrasts` (`contrastsHTML()`). Spec: `docs/specs/fsrs-contrasts.md`.
 - **Sessions:** `S` = current session `{sid, kind: grammar|vocab|drill|daily|notebook, items, idx, results, genDone, ...}`. `startSession()`, `generateBatches()`/`runGen()` (normal), `startDaily()`/`generateDaily()` (daily, batches of 5, two workers).
 - **Daily set:** `ensureDaily()`, `P.daily` `{date, plan[slots], items, results, skip, idx, points, combo}`, `BLOCKS`/`BLOCK_ORDER`, `completeDaily()`, `P.dailyLog`.
 - **Answer checking:** `compare()` → `matchOne()`; `gradeWithClaude()` for free translations; `finishItem()` records, scores, shows feedback.
@@ -39,7 +40,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 
 - UI and explanations in **English**; German comparisons where they help.
 - Missing/wrong diacritics and one-letter typos (outside the last 2 letters) are **accepted but pointed out**. Exceptions: a final **-ă ↔ -a** change (feminine article: casă vs casa) **counts as an error** (`articleSlip`, with exemptions in `ART_EXEMPT`); no typo forgiveness in hyphenated pronoun clusters (s-a / și-a, l-aș / i-aș).
-- A wrong typed answer gets **one more try** with a hint about the kind of mistake (never the answer); right on the second try = correct, half points, review box unchanged.
+- A wrong typed answer gets **one more try** with a hint about the kind of mistake (never the answer); right on the second try = correct, half points, memory unchanged (FSRS stability and difficulty kept).
 - **Never wipe what he's typing.** Generation finishing, sync, toasts or verdicts must not redraw the current exercise's input.
 - **Never lose progress.** Errors keep the daily plan; failures offer retry/skip/built-in fallback.
 - Tapping a word only looks it up; saving to review is explicit ("Save with this sentence").
@@ -70,7 +71,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 3. ~~Talk mode "End and summarise" report feeding the mistake notebook and daily set; fluency/accuracy switch~~ — built (fluency by default, top errors + coach note, reported errors into the notebook and the next daily set's warm-up).
 4. ~~Audio-first Read mode with a slow → natural speed ladder~~ — built (sentence highlighting, Slow/Natural/Fast ladder, "Listen first").
 5. ~~Save words and phrases with their sentence from Read and Talk into review~~ — built (explicit save, phrases grown from the tapped word, first review as a gap in the saved sentence).
-6. FSRS scheduling for words and rules, plus interleaved contrast sets.
+6. ~~FSRS scheduling for words and rules, plus interleaved contrast sets~~ — built (FSRS-5, target recall 90% adjustable, forecast + at-risk + recall per rule, 8 contrast pairs in the daily set and on a Contrasts screen).
 7. Record-and-compare speaking practice (microphone), then test browser speech recognition for ro-RO.
 
 Other agreed items, outside the research report, are in `docs/backlog.md` (the UI rework's first pass is built; its remaining ideas are listed there).
