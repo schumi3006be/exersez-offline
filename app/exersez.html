@@ -576,7 +576,7 @@ input.answer, textarea.answer, .opt, .tline{background:var(--surface); border-ra
 .shields{display:inline-flex; align-items:center; gap:3px; font-size:.8rem; font-weight:600; color:var(--muted); white-space:nowrap}
 .shields span{margin-left:3px} .shields.sm .shield{width:13px; height:15px}
 .streakstat{text-align:left; font:inherit; color:inherit; border:1px solid var(--line)}
-.streakstat .srow{display:flex; align-items:center; justify-content:space-between; gap:6px}
+.streakstat .srow{display:flex; align-items:center; justify-content:space-between; gap:6px; color:var(--ink); font-size:inherit}
 .slots{display:inline-flex; gap:2px} .slots .shield{width:15px; height:17px}
 .slots svg.shield.empty{fill:none; stroke:var(--muted); stroke-width:1.6; opacity:.55}
 .freezebig{display:flex; align-items:center; gap:12px; font-size:1.1rem} .freezebig .shield{width:30px; height:34px} .freezebig .slots{gap:6px}
@@ -657,15 +657,15 @@ circle.grow{animation:ringGrow .9s cubic-bezier(.3,1.25,.5,1)}
   nav.tabs button{flex:none; width:100%; height:66px; border-radius:22px; font-size:.74rem}
   main, header .inner{max-width:760px; margin-left:max(124px, calc((100vw - 760px) / 2)); margin-right:auto}
   main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-  body.in-session main{max-width:1080px; margin-left:auto}
-  body.in-session header .inner{max-width:1080px; margin-left:auto}
+  body.in-session main, body.in-session header .inner{margin-left:auto}
+  body.in-session:has(.exstack) main, body.in-session:has(.exstack) header .inner{max-width:1080px}
   .exstack > :not(.sbar):not(.banner){width:100%; max-width:640px; margin-inline:auto}
   .exstack:has(#fb:not(:empty)) > *{max-width:none}
   .exstack:has(#fb:not(:empty)){display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; row-gap:14px; align-items:start; grid-auto-flow:row dense}
   .exstack:has(#fb:not(:empty)) > *{grid-column:1 / -1}
   .exstack:has(#fb:not(:empty)) > article.card{grid-column:1; grid-row:span 3}
   .exstack:has(#fb:not(:empty)) > #fb, .exstack:has(#fb:not(:empty)) > #act, .exstack:has(#fb:not(:empty)) > #flagrow{grid-column:2}
-  .toast{left:124px}
+  body:not(.in-session) .toast{left:124px}
 }
 </style>
 
@@ -3571,7 +3571,7 @@ function talkHTML(){
   <div class="field"><span class="label">Corrections</span><div class="seg vrate" role="group" aria-label="Corrections"><button data-act="talkMode" data-m="fluency" aria-pressed="${TALK_MODE==='fluency'}">Fluency</button><button data-act="talkMode" data-m="accuracy" aria-pressed="${TALK_MODE==='accuracy'}">Accuracy</button></div>
     <p class="tmeta">${TALK_MODE==='accuracy'?'Accuracy: a correction after each message, with the rule behind it.':'Fluency: no interruptions. Corrections wait for the report at the end.'} Every new conversation starts in Fluency.</p></div>
   ${!sampleFn?'<p class="banner">Conversations need Claude, which isn\'t available on this page right now.</p>':''}
-  <div class="tiles sccards">${SCENARIOS.map(s=>{const n=(t.by||{})[s.id]||0; return `<button class="tile2" data-act="talkStart" data-s="${s.id}" aria-label="${esc(s.en)}${n?', done '+n+(n===1?' time':' times'):''}">${scIcon(s.id)}<span><b>${esc(s.en)}</b><small lang="ro" class="rotxt">${esc(s.ro)}</small></span>${n?`<span class="tag">${n}×</span>`:''}</button>`}).join('')}</div>
+  <div class="tiles sccards">${SCENARIOS.map(s=>{const n=(t.by||{})[s.id]||0; return `<button class="tile2" data-act="talkStart" data-s="${s.id}" aria-label="${esc(s.en)}${n?', started '+n+(n===1?' time':' times'):''}">${scIcon(s.id)}<span><b>${esc(s.en)}</b><small lang="ro" class="rotxt">${esc(s.ro)}</small></span>${n?`<span class="tag">${n}×</span>`:''}</button>`}).join('')}</div>
   <div class="field"><label for="customSc">Or describe your own situation</label><textarea class="sel" id="customSc" placeholder="e.g. Returning a broken phone to a shop in Iași"></textarea></div>
   <button class="btn secondary" data-act="talkCustom" style="text-align:center">Start my situation</button>
   ${t.sessions?`<p class="tmeta">${t.sessions} conversation${t.sessions===1?'':'s'} · ${t.messages||0} messages · ${t.clean||0} without corrections</p>`:''}
