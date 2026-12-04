@@ -349,6 +349,22 @@ textarea.sel{min-height:4em; resize:vertical; font-family:var(--ui)}
 .story .para{display:flex; gap:10px; align-items:flex-start}
 .story .para p{flex:1; min-width:0; font-family:var(--ro); font-size:1.12rem; line-height:1.75}
 .w{cursor:pointer; border-radius:3px}
+.story .sent{border-radius:4px; transition:background .2s}
+.story .sent.on{background:color-mix(in srgb, var(--accent) 24%, transparent); -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.player{display:flex; flex-direction:column; gap:10px}
+.player .prow{display:flex; align-items:center; gap:12px}
+.player .pbtn{flex:none; width:52px; height:52px; border-radius:50%; border:0; background:var(--accent); display:grid; place-items:center}
+.player .pbtn svg{width:22px; height:22px; fill:var(--on-accent)}
+.player .pinfo{flex:1; min-width:0; display:flex; flex-direction:column} .player .pinfo span{color:var(--muted); font-size:.86rem}
+.player .close{background:none; border:1px solid var(--line); border-radius:999px; padding:8px 12px; min-height:40px; font-size:.84rem; color:var(--muted)}
+.player .pbar{height:5px; border-radius:3px; background:var(--line); overflow:hidden} .player .pbar i{display:block; height:100%; background:var(--accent); transition:width .3s}
+.seg.ladder{display:flex; align-self:stretch} .seg.ladder button{flex:1; padding:8px 4px; display:flex; flex-direction:column; align-items:center; line-height:1.2}
+.seg.ladder button small{font-weight:500; font-size:.76rem; opacity:.85}
+.seg.ladder button:disabled{opacity:.55} .seg.ladder .lock{width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.4; vertical-align:-1px; margin-right:3px}
+.hidden-text{position:relative} .hidden-text .blurred{filter:blur(7px); opacity:.55; user-select:none; pointer-events:none}
+.hidden-text .veil{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:16px}
+.hidden-text .veil p{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; max-width:280px}
+.switchrow.card{flex-direction:row; padding:12px 14px; border:1px solid var(--line)}
 @media (hover:hover){.w:hover{background:var(--accent-soft)}}
 .w.tapped{background:var(--warn-soft); box-shadow:0 1px 0 var(--warn)}
 .sheetpop{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -6px 24px rgba(0,0,0,.12);
@@ -1622,14 +1638,14 @@ const THEMES = ['food and cooking','travel by train','family','work and the offi
 /* ---------------- State & storage ---------------- */
 const LS='exersez-progress-v1';
 const DAY=86400000, INTERVALS=[10*60000, DAY, 3*DAY, 7*DAY, 14*DAY, 30*DAY];
-function freshProgress(){return {v:3, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', historySince:'', updatedAt:0}}
+function freshProgress(){return {v:3, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, historySince:'', updatedAt:0}}
 function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   for(const k of ['rules','vocab','words','history','lessons','reading','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
   else { if(!Array.isArray(p.daily.items))p.daily.items=[]; if(!Array.isArray(p.daily.results))p.daily.results=[]; }
   for(const k of ['days','recent','drillRecent','storyTitles','mistakes','appeals','talkQueue']) if(!Array.isArray(p[k]))p[k]=[];
   if(p.daily&&!Array.isArray(p.daily.skip))p.daily.skip=[];
-  if(typeof p.theme!=='string')p.theme=''; if(p.storyLevel!=='B1')p.storyLevel='A2';
+  if(typeof p.theme!=='string')p.theme=''; if(p.storyLevel!=='B1')p.storyLevel='A2'; p.listenFirst=p.listenFirst===true;
   for(const k of ['badges','wasStuck']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   for(const k of ['xp','freezes','freezeProg','journeyCount','articleRun','bestArticleRun','bestCombo']) if(typeof p[k]!=='number'||!isFinite(p[k]))p[k]=0;
   if(!p.gameInit){ const n=Object.values(p.dailyLog).filter(x=>x&&x.t&&!x.partial).length; p.journeyCount=n; p.freezeProg=n%7; p.gameInit=true; }
@@ -1832,7 +1848,7 @@ const AUDIO_ON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6
 const AUDIO_OFF_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
 function applyAudioUI(){const b=$('#audioBtn'); b.setAttribute('aria-pressed',P.audio?'true':'false'); $('#audioLabel').textContent=P.audio?'Audio on':'Audio off'; $('#audioIcon').innerHTML=P.audio?AUDIO_ON_SVG:AUDIO_OFF_SVG; const sh=document.querySelector('#wordSheet .switchrow[data-act="audioToggle"]'); if(sh)sh.setAttribute('aria-checked',P.audio?'true':'false')}
 function lookOpen(){return !!document.querySelector('#wordSheet .themes')}
-function toggleAudio(){P.audio=!P.audio; applyAudioUI(); save(); if(!P.audio&&'speechSynthesis' in window)speechSynthesis.cancel(); const lk=lookOpen(); if(view==='home'||view==='words'||view==='daily')render(); else if(view==='session'&&S&&!S.answered&&S.items[S.idx]&&S.items[S.idx].type==='listen')render(); if(lk&&!lookOpen())openAppearance()}
+function toggleAudio(){P.audio=!P.audio; applyAudioUI(); save(); if(!P.audio&&'speechSynthesis' in window)speechSynthesis.cancel(); if(!P.audio&&AUD)audStop(); const lk=lookOpen(); if(view==='home'||view==='words'||view==='daily'||view==='read')render(); else if(view==='story'){const y=window.scrollY; render(); window.scrollTo(0,y)} else if(view==='session'&&S&&!S.answered&&S.items[S.idx]&&S.items[S.idx].type==='listen')render(); if(lk&&!lookOpen())openAppearance()}
 $('#audioBtn').addEventListener('click',toggleAudio);
 /* Appearance: follow the device, or always light / dark. Kept per device, like the voice. */
 const LOOK_KEY='exersez-appearance';
@@ -2359,6 +2375,7 @@ function render(){
   $('#tabs').hidden = view==='session'||view==='chat';
   document.body.classList.toggle('in-session',view==='session'||view==='chat');
   closeWordSheet();
+  if(view!=='story'&&AUD&&AUD.playing)audStop();
   if(view!=='progress')XFER=null;
   const v=$('#view');
   if(view==='home')v.innerHTML=homeHTML();
@@ -3319,11 +3336,14 @@ function validStory(r){
   const gloss=new Map();
   (Array.isArray(r.glossary)?r.glossary:[]).forEach(g=>{ if(g&&g.form&&g.lemma) gloss.set(norm(g.form),{lemma:String(g.lemma),en:String(g.en||''),info:String(g.info||'')}) });
   const questions=(Array.isArray(r.questions)?r.questions:[]).filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length>=2&&q.options.some(o=>norm(o)===norm(q.answer)));
-  return {title:String(r.title||'Poveste'), title_en:String(r.title_en||''), paragraphs, gloss, questions};
+  const sents=[]; paragraphs.forEach((p,pi)=>splitSentences(p).forEach(t=>sents.push({p:pi,text:t,k:sents.length})));
+  return {title:String(r.title||'Poveste'), title_en:String(r.title_en||''), paragraphs, gloss, questions, sents};
 }
 async function startStory(){
   const ctl=new AbortController();
-  STORY={theme:READ_THEME, level:P.storyLevel, loading:true, data:null, error:null, answers:{}, tapped:[], forms:new Set(), ctl};
+  audStop(); AUD=null;
+  STORY={theme:READ_THEME, level:P.storyLevel, loading:true, data:null, error:null, answers:{}, tapped:[], forms:new Set(), ctl,
+    listenFirst:!!(P.listenFirst&&listeningOn()), step:0, heard:[false,false,false], showText:false, qOpen:false};
   view='story'; render(); window.scrollTo(0,0);
   const st=STORY;
   if(!sampleFn){st.loading=false; st.error='not_available'; return render()}
@@ -3344,8 +3364,10 @@ function readHTML(){
   ${STORY&&STORY.data?`<button class="linkcard" data-act="storyBack"><span><b>Continue “${esc(STORY.data.title)}”</b></span><span>→</span></button>`:''}
   <div class="field"><span class="label">Level</span><div class="seg" role="group" aria-label="Level"><button data-act="lvl" data-l="A2" aria-pressed="${P.storyLevel==='A2'}">A2 · easier</button><button data-act="lvl" data-l="B1" aria-pressed="${P.storyLevel==='B1'}">B1 · harder</button></div></div>
   <div class="field"><span class="label">Theme</span><div class="chipset"><button class="chipbtn" data-act="rtheme" data-t="" aria-pressed="${READ_THEME===''}">Surprise me</button>${VOCAB.map(v=>`<button class="chipbtn" data-act="rtheme" data-t="${v.id}" aria-pressed="${READ_THEME===v.id}">${esc(v.name)}</button>`).join('')}</div></div>
-  <button class="btn primary" data-act="storyGo">Write a story<span>About 160 words, then 3 questions</span></button>
-  ${r.stories?`<p class="tmeta">${r.stories} stor${r.stories===1?'y':'ies'} read${r.seen?` · ${Math.round(r.correct/r.seen*100)}% of questions right`:''}</p>`:''}
+  ${listeningOn()?`<button class="switchrow card" role="switch" aria-checked="${!!P.listenFirst}" data-act="listenFirst"><span><b>Listen first</b><small>Hear the story with the text hidden, answer the questions, then read it.</small></span><span class="switch" aria-hidden="true"></span></button>`
+    :P.audio?'<p class="tmeta">To listen to stories, add a Romanian voice in your phone\'s text-to-speech settings.</p>':''}
+  <button class="btn primary" data-act="storyGo">Write a story<span>${listeningOn()&&P.listenFirst?'About 160 words: listen, answer 3 questions, then read':'About 160 words, then 3 questions'}</span></button>
+  ${r.stories?`<p class="tmeta">${r.stories} stor${r.stories===1?'y':'ies'} read${r.listens?` · ${r.listens} full listen${r.listens===1?'':'s'}`:''}${r.seen?` · ${Math.round(r.correct/r.seen*100)}% of questions right`:''}</p>`:''}
   </div>`;
 }
 function tokenize(p){
@@ -3358,15 +3380,95 @@ function storyHTML(){
   if(st.error) return `<div class="stack">${back}<div class="card"><p>${st.error==='not_available'?'Stories need Claude, which isn\'t available on this page right now.':esc(errorCopy(st.error))}</p>${st.error!=='not_available'?'<div class="row"><button class="btn small primary" data-act="storyGo">Try again</button></div>':''}</div></div>`;
   const d=st.data; const nq=d.questions.length; const done=Object.keys(st.answers).length;
   const right=d.questions.filter((q,i)=>st.answers[i]!=null&&q._o&&norm(q._o[st.answers[i]])===norm(q.answer)).length;
+  const play=listeningOn(), hide=play&&st.listenFirst&&!st.showText&&!(nq&&done===nq), qhide=play&&st.listenFirst&&!st.heard.some(Boolean)&&!st.qOpen&&!done;
+  const cur=AUD&&AUD.st===st&&AUD.playing?AUD.i:-1;
+  const paras=d.paragraphs.map((p,i)=>{const ss=(d.sents||[]).filter(x=>x.p===i);
+    const body=ss.length?ss.map(x=>`<span class="sent${x.k===cur?' on':''}" data-s="${x.k}">${tokenize(x.text)}</span>`).join(''):tokenize(p);
+    return `<div class="para"><p lang="ro">${body}</p>${hide?'':`<button class="speak" data-act="sayPara" data-i="${i}" aria-label="Listen from this paragraph">${SPEAK_SVG}</button>`}</div>`}).join('');
   return `<div class="stack story">${back}
-    <div><h2>${esc(d.title)}</h2>${d.title_en?`<p class="muted">${esc(d.title_en)}</p>`:''}</div>
-    ${d.paragraphs.map((p,i)=>`<div class="para"><p lang="ro">${tokenize(p)}</p><button class="speak" data-act="sayPara" data-i="${i}" aria-label="Listen to this paragraph">${SPEAK_SVG}</button></div>`).join('')}
-    <p class="tmeta" id="tapCount">${st.tapped.length?`${st.tapped.length} word${st.tapped.length===1?'':'s'} added to your list.`:'Tap a word to see what it means.'}</p>
-    ${d.questions.map((q,qi)=>{const a=st.answers[qi]; const opts=q._o||(q._o=shuffle(q.options));
+    <div><h2>${esc(d.title)}</h2>${d.title_en&&!hide?`<p class="muted">${esc(d.title_en)}</p>`:''}</div>
+    ${play?playerHTML():''}
+    ${hide?`<div class="hidden-text"><div class="blurred" aria-hidden="true">${paras}</div><div class="veil"><p><b>Listen first.</b> The text appears once you've answered the questions.</p><button class="btn small secondary" data-act="showText">Show the text now</button></div></div>`
+      :`${paras}<p class="tmeta" id="tapCount">${st.tapped.length?`${st.tapped.length} word${st.tapped.length===1?'':'s'} added to your list.`:'Tap a word to see what it means.'}</p>`}
+    ${qhide?`<div class="card qwait"><p class="label">${nq} question${nq===1?'':'s'}</p><p>They open after one full listen.</p><button class="btn small secondary" data-act="qOpen">Show the questions now</button></div>`
+    :d.questions.map((q,qi)=>{const a=st.answers[qi]; const opts=q._o||(q._o=shuffle(q.options));
       return `<div class="card qcard"><p class="label">Question ${qi+1} of ${nq}</p><p class="q">${esc(q.q)}</p><div class="opts">${opts.map((o,oi)=>{const isRight=norm(o)===norm(q.answer); const cls=a==null?'':isRight?' ok':(a===oi?' bad':''); return `<button class="opt${cls}" data-act="sq" data-q="${qi}" data-i="${oi}"${a!=null?' disabled':''}>${esc(o)}</button>`}).join('')}</div>${a!=null&&q.explain?`<p class="de">${esc(q.explain)}</p>`:''}</div>`}).join('')}
     ${nq&&done===nq?`<div class="card"><p class="label">Story done</p><p style="font-family:var(--ro);font-size:1.8rem;font-weight:600">${right} / ${nq}</p>
+      ${play&&st.heard.some(Boolean)?`<p class="tmeta">Heard in full at ${LADDER.filter((x,k)=>st.heard[k]).map(x=>x[1]).join(', ')} speed.</p>`:''}
       <div class="row">${st.tapped.length?`<button class="btn small primary" data-act="storyWords">Practise the ${Math.min(st.tapped.length,10)} words you tapped</button>`:''}<button class="btn small secondary" data-act="tab" data-v="read">Another story</button></div></div>`:''}
   </div>`;
+}
+/* Read aloud: sentence by sentence (one utterance each, so the highlight follows the voice and long texts
+   don't stall Android's speech engine), on a speed ladder. Slow is always open; a full listen at Slow, or
+   the questions answered, opens Natural; a full listen at Natural plus the questions answered opens Fast. */
+const LADDER=[[.7,'Slow','0.7×'],[1,'Natural','1×'],[1.15,'Fast','1.15×']];
+let AUD=null;   // {st, i, playing, tok, cover:Set of sentences heard at the current step}
+function splitSentences(p){
+  const parts=(p.match(/[^.!?…]*(?:[.!?…]+[»"”'’)]*|$)\s*/g)||[]).filter(Boolean);
+  return parts.length&&parts.join('')===p?parts:[p];
+}
+function storyAnswered(st){const n=st.data.questions.length; return !!n&&Object.keys(st.answers).length===n}
+function stepOpen(st,k){
+  if(k===0)return true;
+  if(k===1)return st.heard[0]||st.heard[1]||storyAnswered(st);
+  return st.heard[1]&&storyAnswered(st) || st.heard[2];
+}
+function ladderHint(st){
+  if(!stepOpen(st,1))return 'Listen once at Slow, or answer the questions, to open Natural.';
+  if(!stepOpen(st,2)){const need=[!st.heard[1]&&'listen once at Natural',!storyAnswered(st)&&'answer the questions'].filter(Boolean);
+    return need.length?need.join(' and ').replace(/^./,c=>c.toUpperCase())+' to open Fast.':''}
+  return st.heard[2]?'Heard at every speed. Try Fast once more without looking at the text.':'All speeds open. Fast is a little quicker than everyday speech.';
+}
+const PLAY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function playerHTML(){
+  const st=STORY, n=st.data.sents.length, a=AUD&&AUD.st===st?AUD:null, on=!!(a&&a.playing), i=a?Math.min(a.i,n-1):0;
+  const pos=a&&(a.playing||a.i>0)?`Sentence ${i+1} of ${n}`:`${n} sentences`;
+  return `<div class="card player" id="player">
+    <div class="prow"><button class="pbtn" data-act="aPlay" aria-label="${on?'Pause':a&&a.i>0?'Continue':'Play the story'}">${on?PAUSE_SVG:PLAY_SVG}</button>
+      <div class="pinfo"><b>${on?'Listening':a&&a.i>0?'Paused':'Listen'}</b><span>${pos} · ${LADDER[st.step][1]}</span></div>
+      ${a&&a.i>0&&!on?`<button class="close" data-act="aRestart">From the start</button>`:''}</div>
+    <div class="pbar" aria-hidden="true"><i style="width:${a?Math.round((on?i:a.i)/n*100):0}%"></i></div>
+    <div class="seg ladder" role="group" aria-label="Speed">${LADDER.map(([r,l,x],k)=>{const open=stepOpen(st,k);
+      return `<button data-act="aStep" data-k="${k}" aria-pressed="${st.step===k}"${open?'':' disabled'}><b>${open?'':'<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>'}${l}${st.heard[k]?' ✓':''}</b><small>${x}</small></button>`}).join('')}</div>
+    <p class="tmeta">${esc(ladderHint(st))}</p></div>`;
+}
+function audUI(){
+  const st=STORY; if(view!=='story'||!st||!st.data)return;
+  const el=$('#player'); if(el)el.outerHTML=playerHTML();
+  const cur=AUD&&AUD.st===st&&AUD.playing?AUD.i:-1;
+  document.querySelectorAll('.story .sent').forEach(x=>x.classList.toggle('on',+x.dataset.s===cur));
+}
+function audStop(){ if(AUD){AUD.tok++; AUD.playing=false} try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){} }
+function audPlay(from){
+  const st=STORY; if(!st||!st.data||!listeningOn())return;
+  if(!AUD||AUD.st!==st)AUD={st,i:0,playing:false,tok:0,cover:new Set()};
+  audStop(); if(from!=null)AUD.i=from; if(AUD.i>=st.data.sents.length)AUD.i=0;
+  AUD.playing=true; audNext();
+}
+function audNext(){
+  const a=AUD, st=a.st, ss=st.data.sents; if(!a.playing||STORY!==st)return;
+  if(a.i>=ss.length){
+    a.playing=false; a.i=0;
+    const full=a.cover.size>=ss.length; a.cover=new Set();
+    if(full){ const opened=[1,2].filter(k=>!stepOpen(st,k)); const first=!st.heard.some(Boolean);
+      st.heard[st.step]=true; P.reading.listens=(P.reading.listens||0)+1; markDay(); save();
+      if(view==='story'&&(first||opened.some(k=>stepOpen(st,k)))){const y=window.scrollY; render(); window.scrollTo(0,y); return} }
+    return audUI();
+  }
+  const tok=a.tok, k=a.i, prev=document.querySelector('.story .sent.on'); let done=false;
+  const next=()=>{ if(done||tok!==a.tok)return; done=true; a.cover.add(k); a.i=k+1; audNext() };
+  try{
+    const u=new SpeechSynthesisUtterance(ss[k].text.trim()); u.lang='ro-RO'; if(roVoice)u.voice=roVoice; u.rate=LADDER[st.step][0];
+    u.onend=next; u.onerror=e=>{ if(tok!==a.tok)return; if(e&&(e.error==='interrupted'||e.error==='canceled'))return; next() };
+    speechSynthesis.speak(u);
+    // Some Android voices never fire onend: move on once the engine has gone quiet.
+    const wd=()=>{ if(done||tok!==a.tok)return; if(speechSynthesis.speaking)return setTimeout(wd,800); next() };
+    setTimeout(wd, 1500+ss[k].text.length*90/LADDER[st.step][0]);
+  }catch(e){ a.playing=false }
+  audUI();
+  // Follow along: scroll the new sentence into view only when the reader was looking at the previous one.
+  const on=document.querySelector('.story .sent.on');
+  if(on&&prev&&!document.querySelector('.hidden-text')){const r=prev.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight){const q=on.getBoundingClientRect(); if(q.bottom>innerHeight-90||q.top<70)on.scrollIntoView({block:'center',behavior:'smooth'})}}
 }
 async function showWordSheet(word){
   if(!STORY||!STORY.data)return;
@@ -4384,7 +4486,14 @@ function handleExtra(a,b){
     case 'storyCancel': if(STORY&&STORY.loading){try{STORY.ctl.abort()}catch(e){} STORY=null} view='read'; render(); window.scrollTo(0,0); return true;
     case 'word': showWordSheet(b.dataset.w); return true;
     case 'closeSheet': closeWordSheet(); return true;
-    case 'sayPara': if(STORY&&STORY.data)speak(STORY.data.paragraphs[+b.dataset.i]); return true;
+    case 'sayPara': if(STORY&&STORY.data){const i=+b.dataset.i, f=(STORY.data.sents||[]).find(x=>x.p===i); if(listeningOn()&&f)audPlay(f.k); else speak(STORY.data.paragraphs[i])} return true;
+    case 'aPlay': if(AUD&&AUD.st===STORY&&AUD.playing){audStop(); audUI()} else audPlay(); return true;
+    case 'aRestart': audPlay(0); return true;
+    case 'aStep': {const st=STORY, k=+b.dataset.k; if(!st||!st.data||!stepOpen(st,k)||st.step===k)return true;
+      const was=AUD&&AUD.st===st&&AUD.playing; audStop(); st.step=k; if(AUD){AUD.cover=new Set(); AUD.i=0} if(was)audPlay(0); else audUI(); return true}
+    case 'showText': if(STORY){STORY.showText=true; const y=window.scrollY; render(); window.scrollTo(0,y)} return true;
+    case 'qOpen': if(STORY){STORY.qOpen=true; const y=window.scrollY; render(); window.scrollTo(0,y)} return true;
+    case 'listenFirst': P.listenFirst=!P.listenFirst; save(); render(); return true;
     case 'sayText': speak(b.dataset.text); return true;
     case 'sq': {const st=STORY; if(!st||!st.data)return true; const qi=+b.dataset.q, oi=+b.dataset.i; if(st.answers[qi]!=null)return true;
       const q=st.data.questions[qi]; st.answers[qi]=oi; const ok=norm(q._o[oi])===norm(q.answer);
