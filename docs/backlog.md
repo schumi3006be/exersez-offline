@@ -57,3 +57,28 @@ Observations from the 360×740 screenshots (Dec 2026), as starting points only:
 
 Constraints that stay: 360px width and thumb use first, light and dark themes, never wipe typed input
 (see "Rules agreed with Chris" in CLAUDE.md), one HTML file.
+
+## Journey across Romania, second edition
+
+Agreed 4 Dec 2026, not built yet. Today: 13 stops București → Constanța (`JOURNEY`), one per finished daily set,
+a 29-point outline map (`mapSVG()`), and a short Romanian text per stop on the finish screen and the Journey page.
+
+- **About 40 stops** through every historical region (Muntenia, Oltenia, Banat, Crișana, Maramureș, Bucovina,
+  Moldova, the Delta, Dobrogea, Transilvania), roughly 6 weeks per lap; the second lap goes the other way round.
+  His current `journeyCount` carries over: nothing is lost, he continues from the matching point.
+- **Better map:**
+  - an accurate border from Natural Earth (public domain, via the `world-atlas` npm package), simplified;
+  - region names, the Danube, the Carpathian arc and the Black Sea;
+  - the route solid behind him and dashed ahead;
+  - every reached stop can be tapped to open its page.
+- **The arrival snippet stays** on the finish screen. Tapping it (or a reached stop on the map or in the Journey
+  list) opens a **place page** with:
+  - a **picture**: a freely licensed photo from Wikimedia Commons, made small for the phone and shipped as a file
+    beside the app, with photographer and licence shown;
+  - a **fact line**: region, known for, a local dish or regional word;
+  - a **longer text in easy Romanian** (A2–B1, about 120–180 words) with Listen, Show in English, and tappable
+    words that can be saved with their sentence.
+- Texts and facts are **written into the app and checked**, not generated.
+- Needs: this session's network to reach commons.wikimedia.org and upload.wikimedia.org (for the photos only).
+  The photos make the artifact more than one file: the HTML stays one file, and the images sit in `app/places/`
+  and are published beside it.
