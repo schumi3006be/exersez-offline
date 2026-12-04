@@ -32,6 +32,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 - **Look (Dec 2026 redesign):** CSS tokens at the top of `<style>` (`--accent` terracotta, `--right` green for correct answers, `--gold`, `--glass`), light/dark via `data-theme` on `<html>`. Appearance choice (Follow device / Light / Dark) is per device in localStorage `exersez-appearance` (`lookMode()`, `applyLook()`, `appearanceHTML()`, header button `data-act="appearance"`). Glass only on the header, tab bar, session bar and sheets. Tab bar: Today / Practice / Talk / Progress (Rules sits under Practice). Screens: `dailyHTML()` (hero card with ring, block bar, folk ornament), `practiceHTML()` (drill tiles, topics weakest first), `progressHTML()` (calendar, totals, `topicBarsHTML()`, badges, `nextGoal()`), `dailyDoneHTML()` (ring with tricolour burst). Mockups: https://claude.ai/artifact/GAmSNgt1mb41obo4vn8AYU.
 - **Talk report (roadmap item 3):** `TALK_MODE` / `CHAT.mode` (`fluency` default for every new chat, `accuracy`); `finishChat()` → `pickReportErrors()` (top 3–5 by rule), `addMistake()` (returns the entry), `P.talkQueue` → warm-up slots `{nb, talk:true}` in `buildDailyPlan()`; `talkTarget()` (today if the set hasn't started, else tomorrow); `coachNote()`, `reportHTML()`. Spec: `docs/specs/talk-report.md`.
 - **Read aloud (roadmap item 4):** story player `playerHTML()`, `audPlay()`/`audNext()`/`audStop()`, sentences `STORY.data.sents` from `splitSentences()`, speed ladder `LADDER` (0.7/1/1.15) unlocked by `stepOpen()`, `P.listenFirst` (text hidden until the questions are answered), `P.reading.listens`. Spec: `docs/specs/read-aloud.md`.
+- **Save words with their sentence (roadmap item 5):** tap sheet `openTap()`/`tapHTML()`/`tapLookup()`/`tapSave()` (`TAP`, phrase grown with `tapGrow`), Read via `tapStoryWord()`, Talk via `tapAt()` (caret position, so bubbles and corrections keep their markup). `saveWord()` stores `P.words[lemma].ctx {s, f, src, at}` + `ctxUsed`; `ctxCard()` = first review as a gap in that sentence (word sessions and daily `words` slots), later reviews fresh with `ctxLine()` context. Spec: `docs/specs/save-words.md`.
 - **Audio:** device text-to-speech only (`speak()`, `roVoices`, voice choice per device in localStorage `exersez-voice`, speed in `P.voiceRate`).
 
 ## Rules agreed with Chris (don't change without asking)
@@ -41,6 +42,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 - A wrong typed answer gets **one more try** with a hint about the kind of mistake (never the answer); right on the second try = correct, half points, review box unchanged.
 - **Never wipe what he's typing.** Generation finishing, sync, toasts or verdicts must not redraw the current exercise's input.
 - **Never lose progress.** Errors keep the daily plan; failures offer retry/skip/built-in fallback.
+- Tapping a word only looks it up; saving to review is explicit ("Save with this sentence").
 - Talk: every new conversation starts in **Fluency** (corrections only in the end-of-chat report); only the reported top errors go into the notebook and the next daily set's warm-up.
 - Enter does not submit in textareas. "I wasn't finished, let me try again" takes back one wrong answer.
 - No listening exercises when audio is off.
@@ -67,7 +69,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 2. ~~Structured minimal-edit feedback~~ — built (edits with category and rule, diff highlighting, retry before reveal, Talk mode). Later: verifier for generated exercises, "right meaning, wrong form" verdict.
 3. ~~Talk mode "End and summarise" report feeding the mistake notebook and daily set; fluency/accuracy switch~~ — built (fluency by default, top errors + coach note, reported errors into the notebook and the next daily set's warm-up).
 4. ~~Audio-first Read mode with a slow → natural speed ladder~~ — built (sentence highlighting, Slow/Natural/Fast ladder, "Listen first").
-5. Save words and phrases with their sentence from Read and Talk into review.
+5. ~~Save words and phrases with their sentence from Read and Talk into review~~ — built (explicit save, phrases grown from the tapped word, first review as a gap in the saved sentence).
 6. FSRS scheduling for words and rules, plus interleaved contrast sets.
 7. Record-and-compare speaking practice (microphone), then test browser speech recognition for ro-RO.
 
