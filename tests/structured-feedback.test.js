@@ -98,7 +98,7 @@ const { chromium, APP, OUT } = require('./helpers');
   console.log('second try', JSON.stringify({...r2, fb:r2.fb.replace(/\s+/g,' ').slice(0,90)}));
   assert.strictEqual(r2.res,true); assert.ok(/Second try/.test(r2.fb)); assert.strictEqual(r2.box,2); assert.strictEqual(r2.seen,6); assert.strictEqual(r2.correct,4); assert.strictEqual(r2.xp,3);
 
-  // 5. Gap: wrong twice → wrong, full feedback with the letters that differ; box resets; no extra take-back.
+  // 5. Gap: wrong twice → wrong, full feedback with the letters that differ; memory drops (FSRS lapse); no extra take-back.
   const gap={type:'gap',instruction:'Fill in the gap.',prompt:'Culoarea ___ e frumoasă.',ro:'Culoarea casei e frumoasă.',answers:['casei'],rules:['case-gd-f']};
   await p.evaluate(it=>{P.rules['case-gd-f']={seen:4,correct:4,box:3,due:0}; S=null; startSession({items:[it,{...it},{...it}]}); S.genDone=true},gap);
   await p.fill('#ans','casa'); await p.press('#ans','Enter'); await p.waitForTimeout(40);
@@ -107,7 +107,7 @@ const { chromium, APP, OUT } = require('./helpers');
   assert.ok(/Ending/.test(g1.fb)&&!g1.fb.includes('casei')); assert.strictEqual(g1.mine,'cas<mark class="dx">a</mark>');
   await p.press('#ans','Enter'); await p.waitForTimeout(40);
   const g2=await p.evaluate(()=>({fb:document.querySelector('#fb').innerHTML, res:S.results[0], box:P.rules['case-gd-f'].box, undo:!!document.querySelector('[data-act="retryItem"]')}));
-  assert.strictEqual(g2.res,false); assert.strictEqual(g2.box,0); assert.ok(g2.fb.includes('cas<ins class="dx">ei</ins>')); assert.ok(!g2.undo,'the retry replaced the take-back');
+  assert.strictEqual(g2.res,false); assert.ok(g2.box<3,'lower memory level after a lapse'); assert.ok(g2.fb.includes('cas<ins class="dx">ei</ins>')); assert.ok(!g2.undo,'the retry replaced the take-back');
   await p.locator('#fb').scrollIntoViewIfNeeded(); await p.screenshot({path:OUT+'/fb-gap-wrong.png'});
   // "Show answer" on the retry card
   await p.click('[data-act="next"]'); await p.fill('#ans','casa'); await p.click('#checkBtn'); await p.click('[data-act="showAnswer"]'); await p.waitForTimeout(30);

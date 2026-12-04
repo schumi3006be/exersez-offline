@@ -63,7 +63,7 @@ const LOOK={'dor':{lemma:'dor',en:'longing',info:'n., pl. doruri'},'Îi este dor
     await p.screenshot({path:`${OUT}/save-card-${scheme}.png`});
     await p.fill('#ans','Îi este dor de'); await p.click('[data-act="check"]'); await p.waitForTimeout(80);
     const after=await p.evaluate(()=>({used:P.words['a-i fi dor de'].ctxUsed, box:P.words['a-i fi dor de'].box, mamaUsed:P.words['mamă'].ctxUsed, again:!!ctxCard('a-i fi dor de')}));
-    assert.deepStrictEqual(after,{used:true, box:1, mamaUsed:false, again:false});
+    assert.deepStrictEqual(after,{used:true, box:2, mamaUsed:false, again:false});   // FSRS: a first Good gives about 3 days, box 2
     // Fresh review prompts carry the saved sentence as context.
     assert.ok(/met in: "Duminica o sună pe mama/.test(await p.evaluate(()=>buildVocabPrompt('',['mamă'],5,[],[]))));
 
