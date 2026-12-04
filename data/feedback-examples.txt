@@ -1,0 +1,256 @@
+# Example corrections for the grader (roadmap item 2, structured feedback).
+#
+# Built into app/exersez.html by:  node scripts/build-examples.js
+# Most are drafted from real answers in Chris's mistake notebook; the rest are common A2–B1 patterns.
+# A few of them are put into each grading prompt (the ones that share a rule with the exercise,
+# plus one "correct as written" and one "slips only" example), so the grader copies their style:
+# change as little as possible, name each change, never "correct" something that is fine.
+#
+# Format: blocks separated by a blank line.
+#   rules:  rule keys from RULES (optional)
+#   en:     the English sentence (or "talk" for a Talk-mode message)
+#   wrote:  what the learner wrote
+#   fixed:  the minimal correction, or "=" when it is correct as written
+#   - from -> to | category | rule | why
+#     from may be empty (missing word), to may be empty (extra word).
+#     category: article, case, agreement, verb-form, tense-mood, pronoun, preposition, conjunction,
+#               order, word, slip (slip = typo or diacritic, not counted as an error)
+
+rules: cond-clitic, subj-forms
+en: I would tell him to come with us to the lake.
+wrote: L-aș spune să vine cu noi la lac.
+fixed: I-aș spune să vină cu noi la lac.
+- L-aș -> I-aș | pronoun | cond-clitic | "Tell him" takes the dative: i-aș spune. L- is the accusative ("him" as a direct object).
+- vine -> vină | tense-mood | subj-forms | After să, a veni takes the subjunctive: să vină.
+
+rules: subj-forms
+en: We want to drink water, and she wants to eat soup.
+wrote: Noi vrem sa bem apă iar ea vrea să mănâncă ciorba
+fixed: Noi vrem să bem apă, iar ea vrea să mănânce ciorbă.
+- sa -> să | slip | | Missing diacritic.
+- mănâncă -> mănânce | tense-mood | subj-forms | After să, the 3rd person ends in -e: să mănânce.
+- ciorba -> ciorbă | article | case-def | Soup in general has no article. Ciorba means "the soup".
+
+rules: refl-past
+en: Yesterday my sister bought herself a new coat.
+wrote: Ieri sora mea s-a cumpărat un palton nou.
+fixed: Ieri sora mea și-a cumpărat un palton nou.
+- s-a -> și-a | pronoun | refl-past | "Bought herself" is a dative reflexive: și-a cumpărat. S-a is the accusative one (s-a spălat, she washed herself).
+
+rules: refl-past
+en: Yesterday at the restaurant I remembered that I had forgotten my wallet.
+wrote: Ieri la restaurant am amintit că am uitat portofelul meu.
+fixed: Ieri la restaurant mi-am amintit că am uitat portofelul meu.
+- am amintit -> mi-am amintit | pronoun | refl-past | A-și aminti is reflexive: mi-am amintit.
+
+rules: past-imperf
+en: When I was a child, we went to my grandmother's village every Easter.
+wrote: Când am fost copil noi am mers la satul bunicii fiecare Paște
+fixed: Când eram copil, noi mergeam la satul bunicii în fiecare Paște.
+- am fost -> eram | tense-mood | past-imperf | A state in the past ("when I was a child") takes the imperfect: eram.
+- am mers -> mergeam | tense-mood | past-imperf | A repeated habit takes the imperfect: mergeam.
+-  -> în | preposition | | "Every Easter" is în fiecare Paște.
+
+rules: subj-forms, pres-stem
+en: I want you to see my sister.
+wrote: Vreau să vezi sora mea.
+fixed: Vreau să o vezi pe sora mea.
+-  -> o | pronoun | pp-doubling | A person as direct object is doubled by a short pronoun: s-o vezi / să o vezi.
+-  -> pe | preposition | case-pe | A person as direct object takes pe: pe sora mea.
+
+rules: case-al
+en: The waiter's recommendation was a good soup.
+wrote: Recomandarea al chelnerului a fost o ciorbă bună.
+fixed: Recomandarea chelnerului a fost o ciorbă bună.
+- al ->  | article | case-al | Straight after a noun with the definite article, the genitive needs no al / a / ai / ale.
+
+rules: case-al
+en: The doctor's phone number is on the paper.
+wrote: Numărul de telefon a doctorului este pe hârtie.
+fixed: Numărul de telefon al doctorului este pe hârtie.
+- a -> al | article | case-al | Al / a / ai / ale agrees with the thing owned: numărul is masculine singular, so al.
+
+rules: conj-result
+en: It was raining, so I stayed home.
+wrote: A plouat, deci am rămas acasă.
+fixed: Ploua, deci am rămas acasă.
+- A plouat -> Ploua | tense-mood | past-imperf | Background weather takes the imperfect: ploua. (Deci is fine; așa că works too.)
+
+rules: conj-result
+en: The restaurant was full, so we ate at a small place near the station.
+wrote: Restaurantul a fost plin, deci am mâncat la un loc mic aproape de la gara
+fixed: Restaurantul era plin, deci am mâncat la un loc mic aproape de gară.
+- a fost -> era | tense-mood | past-imperf | A state in the past takes the imperfect: era plin.
+- la ->  | preposition | | "Near" is aproape de, without la.
+- gara -> gară | article | prep-article | After a preposition, a noun without an adjective normally has no article: de gară.
+
+rules: subj-forms
+en: The priest wants the children to sing carols on Christmas Eve.
+wrote: Preotul vreau ca copiii să cânte colinde în ajunul Crăciunului.
+fixed: Preotul vrea ca copiii să cânte colinde în ajunul Crăciunului.
+- vreau -> vrea | verb-form | pres-irregular | The priest is 3rd person: vrea. Vreau is "I want".
+
+rules: imp-pos
+en: Come in and sit at the table by the window, please!
+wrote: Întrați și așezați-vă la masa de lângă fereastra vă rog
+fixed: Intrați și așezați-vă la masa de lângă fereastră, vă rog!
+- Întrați -> Intrați | slip | | Spelling: a intra starts with i-.
+- fereastra -> fereastră | article | prep-article | After de lângă, the noun has no article: fereastră. Fereastra is "the window".
+
+en: She takes a scarf out of the drawer.
+wrote: Ia scoată e eșarfă din sertar
+fixed: Ea scoate o eșarfă din sertar.
+- Ia -> Ea | word | | Ea is "she". Ia means "takes" or "her".
+- scoată -> scoate | verb-form | pres-stem | Present tense, 3rd person: ea scoate. Scoată is the subjunctive (să scoată).
+- e -> o | article | | Eșarfă is feminine, so "a scarf" is o eșarfă.
+
+rules: cond-polite
+en: Could you help my grandmother with the bags, please?
+wrote: Ai putea să o ajuți bunicii mele cu pungile te rog
+fixed: Ai putea să o ajuți pe bunica mea cu pungile, te rog?
+- bunicii mele -> pe bunica mea | case | case-pe | A ajuta takes a direct object (pe bunica mea), not the dative. (The informal ai putea / te rog is a valid choice.)
+
+rules: subj-forms
+en: I want the taxi to go to the airport, not to the station.
+wrote: Vreau ca taxi să meargă la aeroportul nu la gara
+fixed: Vreau ca taxiul să meargă la aeroport, nu la gară.
+- taxi -> taxiul | article | case-def | A particular taxi needs the definite article: taxiul.
+- aeroportul -> aeroport | article | prep-article | After la, no article: la aeroport.
+- gara -> gară | article | prep-article | The same after la: la gară.
+
+rules: cond-clitic
+en: I would show you the old town if you had time.
+wrote: Ți-aș arată orașul vechi dacă ai avea timp
+fixed: Ți-aș arăta orașul vechi dacă ai avea timp.
+- arată -> arăta | verb-form | cond-forms | The conditional uses the infinitive: aș arăta. Arată is the present ("shows").
+
+rules: cond-clitic, pres-stem
+en: If you can come on Sunday, I would show you the snow that I see from my window.
+wrote: Dacă poți sa vii duminica, ți-aș arăta zăpada care vad de la fereastra mea
+fixed: Dacă poți să vii duminică, ți-aș arăta zăpada pe care o văd de la fereastra mea.
+- sa -> să | slip | | Missing diacritic.
+- duminica -> duminică | word | | Duminică is "on Sunday" (this one). Duminica means "on Sundays".
+- care -> pe care o | pronoun | rel-care | Care is the object of văd, so it takes pe and the short pronoun o: pe care o văd.
+- vad -> văd | slip | | Missing diacritic.
+
+rules: subj-forms
+en: I hope the sun comes out tomorrow.
+wrote: Sper ca soarele să iese mâine.
+fixed: Sper ca soarele să iasă mâine.
+- iese -> iasă | tense-mood | subj-forms | The subjunctive of a ieși is să iasă.
+
+rules: cond-clitic
+en: This red scarf would please your sister a lot.
+wrote: Această eșarfă roșie ar plăcea mult surorii tale.
+fixed: Această eșarfă roșie i-ar plăcea mult surorii tale.
+- ar -> i-ar | pronoun | cond-clitic | A plăcea needs the dative pronoun even when the person is named: i-ar plăcea surorii tale.
+
+rules: case-gd-pl
+en: The seller tells the customers the prices of the coats.
+wrote: Vânzătorul spune clienții prețurile paltoanelor.
+fixed: Vânzătorul spune clienților prețurile paltoanelor.
+- clienții -> clienților | case | case-gd-pl | The customers receive the information: dative plural clienților.
+
+rules: case-gd-m
+en: The sleeve of my brother's jacket is too long.
+wrote: Mâneca gecii fratelui meu este prea lunga
+fixed: Mâneca gecii fratelui meu este prea lungă.
+- lunga -> lungă | article | | Lungă is "long". Lunga is "the long one": the final -ă / -a changes the meaning.
+
+rules: imp-clitic
+en: Tell me where the trail is.
+wrote: Îmi spune unde este poteca.
+fixed: Spune-mi unde este poteca.
+- Îmi spune -> Spune-mi | order | imp-clitic | In a positive command the pronoun comes after the verb: spune-mi. Îmi spune means "he tells me".
+
+rules: neg-niciun
+en: I don't have a single white shirt.
+wrote: Nu am niciun cămașă albă.
+fixed: Nu am nicio cămașă albă.
+- niciun -> nicio | agreement | neg-niciun | Cămașă is feminine: nicio.
+
+rules: dem-same
+en: My sister and I always order the same soup.
+wrote: Eu și sora mea comandăm mereu același supă.
+fixed: Eu și sora mea comandăm mereu aceeași supă.
+- același -> aceeași | agreement | dem-same | Supă is feminine singular: aceeași.
+
+rules: conj-ca-sa
+en: I am going to the bank to change some euros.
+wrote: Merg la bancă că schimb niște euro.
+fixed: Merg la bancă ca să schimb niște euro.
+- că -> ca să | conjunction | conj-ca-sa | Că means "that" or "because". A purpose ("in order to") is ca să.
+
+rules: conj-and-but
+en: We don't eat sarmale at Easter, but at Christmas.
+wrote: Nu mâncăm sarmale de Paște, dar de Crăciun.
+fixed: Nu mâncăm sarmale de Paște, ci de Crăciun.
+- dar -> ci | conjunction | conj-and-but | After a negative, "but (rather)" is ci.
+
+rules: prep-article
+en: My brother goes to work by bus.
+wrote: Fratele meu merge la serviciu cu autobuz.
+fixed: Fratele meu merge la serviciu cu autobuzul.
+- autobuz -> autobuzul | article | prep-article | After cu, means of transport take the article: cu autobuzul.
+
+rules: num-de
+en: The doctor's visit costs two hundred lei.
+wrote: Consultația costă două sute lei.
+fixed: Consultația costă două sute de lei.
+-  -> de | preposition | num-de | From 20 upwards, numbers take de before the noun: două sute de lei.
+
+rules: pres-irregular
+en: We want to go to the mountains.
+wrote: Noi vreau să mergem la munte.
+fixed: Noi vrem să mergem la munte.
+- vreau -> vrem | verb-form | pres-irregular | A vrea for noi is vrem.
+
+rules: case-gd-f
+en: I gave the ticket to the girl at the station.
+wrote: Am dat biletul la fata de la gară.
+fixed: Am dat biletul fetei de la gară.
+- la fata -> fetei | case | case-gd-f | The person who receives takes the dative: fetei.
+
+en: talk
+wrote: Factura, vă rog.
+fixed: Nota, vă rog.
+- Factura -> Nota | word | ff-en | In a restaurant the bill is nota (de plată). Factura is an invoice.
+
+en: talk
+wrote: Mulțumesc pentru recomandarea!
+fixed: Mulțumesc pentru recomandare!
+- recomandarea -> recomandare | article | prep-article | After pentru, a noun without an adjective has no article.
+
+# Correct as written: different from the reference, but valid. No changes.
+rules: conj-result
+en: It was raining, so I put on my coat.
+wrote: Ploua, așa că mi-am pus geaca.
+fixed: =
+
+rules: refl-past
+en: Yesterday my sister bought herself a new coat.
+wrote: Sora mea și-a cumpărat ieri un palton nou.
+fixed: =
+
+rules: pres-stem
+en: You can see the red scarf, but you wear the blue one.
+wrote: Poți să vezi eșarfa roșie, dar porți pe cea albastră.
+fixed: =
+
+en: talk
+wrote: Bună ziua! Aș vrea o masă pentru două persoane.
+fixed: =
+
+# Slips only: correct, the slips are named but not counted.
+rules: past-clitic
+en: The cat was hungry, so I gave her milk.
+wrote: Pisica era flamanda, asa ca i-am dat lapte.
+fixed: Pisica era flămândă, așa că i-am dat lapte.
+- flamanda -> flămândă | slip | | Missing diacritics (no other letters typed with diacritics, so the -a is a slip too).
+- asa -> așa | slip | | Missing diacritic.
+
+rules: subj-forms
+en: The landlord wants the tenant to pay the rent on time.
+wrote: Propietarul vrea ca chiriașul să plătească chiria la timp.
+fixed: Proprietarul vrea ca chiriașul să plătească chiria la timp.
+- Propietarul -> Proprietarul | slip | | One missing letter.

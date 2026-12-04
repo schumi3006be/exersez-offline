@@ -151,6 +151,22 @@ textarea.answer{min-height:5.5em; resize:vertical}
 .fb.bad{background:var(--red-soft); border-color:var(--red)}
 .verdict{font-weight:700; font-size:1.05rem}
 .fb.ok .verdict{color:var(--ok)} .fb.bad .verdict{color:var(--red)}
+.fb.try{background:var(--warn-soft); border-color:var(--warn)} .fb.try .verdict{color:var(--warn)}
+.dl{display:block; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:2px}
+.diff{display:flex; flex-direction:column; gap:8px}
+.diff .ro,.mine .ro{font-family:var(--ro); font-size:1.05rem; line-height:1.7; overflow-wrap:anywhere}
+del.dx{color:var(--red); text-decoration:line-through; text-decoration-thickness:2px; background:none}
+ins.dx{color:var(--ok); text-decoration:none; font-weight:700; background:var(--ok-soft); border-radius:4px; padding:0 2px}
+mark.dx{background:none; color:inherit; text-decoration:underline wavy var(--warn); text-decoration-thickness:2px; text-underline-offset:5px; font-weight:700}
+.dgap{display:inline-block; width:3px; height:1.05em; border-radius:2px; background:var(--warn); vertical-align:-2px; margin:0 1px}
+.fb.bad .dgap{background:var(--red)}
+.edits,.hints{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px}
+.edits li{background:var(--surface); border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:4px; align-items:flex-start}
+.edits .ech{font-family:var(--ro); font-size:1.02rem}
+.edits .cat,.hints b{font-family:var(--ui); font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.edits .cat{margin-left:8px}
+.edits .why{font-size:.92rem}
+.hints li{font-size:.95rem} .hints b{margin-right:4px}
 .full{font-family:var(--ro); font-size:1.15rem; display:flex; gap:8px; align-items:flex-start}
 .full span{flex:1; min-width:0}
 .speak{flex:none; border:1px solid var(--line); background:var(--surface); border-radius:999px; width:44px; height:44px; display:grid; place-items:center}
@@ -1548,6 +1564,7 @@ function osa(a,b){ // optimal string alignment distance, capped at 2
 }
 function isTypo(u,a){ // u, a folded words; one slip, not in the ending (the last two letters carry the grammar)
   if(a.length<4||u.length<3)return false;
+  if(a.includes('-')||u.includes('-'))return false;   // pronoun clusters (s-a / și-a, l-aș / i-aș): one letter is the grammar
   if(osa(u,a)!==1)return false;
   return u.slice(-2)===a.slice(-2);
 }
@@ -1603,13 +1620,14 @@ function barClass(acc){return acc==null?'':acc>=.8?'ok':acc>=.6?'mid':'low'}
 function bump(o,ok,now){ o.seen=(o.seen||0)+1; o.correct=(o.correct||0)+(ok?1:0); o.box=ok?Math.min(5,(o.box||0)+1):0; o.due=now+INTERVALS[o.box]; o.last=now; return o }
 function preStats(item){ const r={}, w={}; for(const k of item.rules||[]) if(P.rules[k])r[k]={box:P.rules[k].box||0,due:P.rules[k].due||0}; for(const x of item.words||[]) if(x&&x.ro&&P.words[x.ro.trim()]){const o=P.words[x.ro.trim()]; w[x.ro.trim()]={box:o.box||0,due:o.due||0}} return {rules:r,words:w} }
 function topsOf(item){ const tops=[...new Set((item.rules||[]).filter(k=>RULES[k]).map(k=>RULES[k].t))]; if(item.theme||(item.words&&item.words.length))tops.push('words'); return tops }
-function record(item,ok){
-  const now=Date.now();
-  for(const k of item.rules||[]){ if(RULES[k]){ P.rules[k]=bump(Object.assign({seen:0,correct:0,box:0,due:0},P.rules[k]),ok,now); if(isStuck(k))P.wasStuck[k]=1 } }
+function holdBox(o,now){ o.seen=(o.seen||0)+1; o.correct=(o.correct||0)+1; o.due=now+INTERVALS[o.box||0]; o.last=now; return o }
+function record(item,ok,hold){
+  const now=Date.now(), step=o=>hold?holdBox(o,now):bump(o,ok,now);
+  for(const k of item.rules||[]){ if(RULES[k]){ P.rules[k]=step(Object.assign({seen:0,correct:0,box:0,due:0},P.rules[k])); if(isStuck(k))P.wasStuck[k]=1 } }
   if(item.theme){ const v=Object.assign({seen:0,correct:0},P.vocab[item.theme]); v.seen++; if(ok)v.correct++; P.vocab[item.theme]=v }
   for(const w of item.words||[]){ if(!w||!w.ro)continue; const key=w.ro.trim();
     const cur=Object.assign({seen:0,correct:0,box:0,due:0},P.words[key]); cur.en=w.en||cur.en||''; cur.info=w.info||cur.info||''; cur.theme=item.theme||cur.theme||'';
-    P.words[key]=bump(cur,ok,now) }
+    P.words[key]=step(cur) }
   pruneWords();
   P.answered++; if(ok)P.correct++;
   const tops=[...new Set((item.rules||[]).filter(k=>RULES[k]).map(k=>RULES[k].t))];
@@ -2507,20 +2525,22 @@ function renderSession(){
     if(keep.focus){const f2=document.getElementById(keep.focus); if(f2)f2.focus({preventScroll:true})}
   }
   S.renderedIdx=S.idx;
+  if(S.retry&&S.retry.idx===S.idx)renderRetry(false);
 }
 function isEnglishText(t){ t=String(t); return !/[ăâîșțşţ]/i.test(t)&&/\b(the|an?|is|are|was|were|I|you|he|she|it|we|they|to|of|in|and|will|my|at|on|for|with|this|that|have|has|do|does)\b/.test(t) }
 function shuffleOnce(item,key,arr){ if(!item[key])item[key]=shuffle(arr); return item[key] }
 
+const RETRY_TYPES=['gap','word','translate','fix','listen','nform','ngap'];   // typed answers get one more try before the reveal
 async function doCheck(choiceIdx){
   if(S.answered)return;
   const item=S.items[S.idx]; let res, given='';
   if(item.type==='conj') return checkConj(item);
   if(item.type==='ntable') return checkNounTable(item);
+  const R=S.retry&&S.retry.idx===S.idx?S.retry:null;
   if(item.type==='nform'||item.type==='ngap'){
     given=($('#ans').value||'').trim(); if(!given){$('#ans').focus(); return}
-    return finishItem(item,nounCheck(item.noun.l,item.noun.cell,given),given);
-  }
-  if(item.type==='mc'||item.type==='nal'){
+    res=nounCheck(item.noun.l,item.noun.cell,given);
+  } else if(item.type==='mc'||item.type==='nal'){
     const mcAns=[item.answers[0]];
     given=item._opts[choiceIdx]; res=compare(given,mcAns);
     document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true; const o=item._opts[i];
@@ -2531,26 +2551,93 @@ async function doCheck(choiceIdx){
     res=compare(given,item.answers);
   } else {
     given=($('#ans').value||'').trim(); if(!given){$('#ans').focus(); return}
-    res=compare(given,item.answers);
+    // On the second try, the correction Claude made of the first try is accepted too (no new call needed).
+    res=compare(given,R&&R.res.graded&&R.res.correct?item.answers.concat(R.res.correct):item.answers);
     if(!res.ok && item.type==='word' && item.words[0] && fold(given).includes(fold(item.words[0].ro).slice(0,Math.max(3,fold(item.words[0].ro).length-2))))
       res.near='Right word. Check the article or the ending.';
     if(!res.ok && (item.type==='translate'||item.type==='fix') && sampleFn){
-      S.answered=true; $('#act').innerHTML=`<div class="card loading" style="flex-direction:row;align-items:center"><div class="spinner"></div><p>Checking your translation…</p></div>`;
+      S.answered=true; $('#act').innerHTML=`<div class="card loading" style="flex-direction:row;align-items:center"><div class="spinner"></div><p>Checking your ${item.type==='fix'?'sentence':'translation'}…</p></div>`;
       res=await gradeWithClaude(item,given);
+      if(!S||S.items[S.idx]!==item)return;
+      S.answered=false;
     }
   }
+  if(!res.ok&&RETRY_TYPES.includes(item.type)&&!(S.retryUsed&&S.retryUsed[S.idx]))return startRetry(item,res,given);
+  if(R)res.second=true;
   finishItem(item,res,given);
 }
+function startRetry(item,res,given){
+  S.retryUsed=S.retryUsed||{}; S.retryUsed[S.idx]=true;
+  S.retry={idx:S.idx, given, res};
+  S.answered=false;
+  renderRetry(true);
+  const a=$('#ans'); if(a){a.disabled=false; a.focus({preventScroll:true})}
+}
+function renderRetry(scroll){
+  const R=S&&S.retry, item=S&&S.items[S.idx]; if(!R||R.idx!==S.idx||!item||!$('#fb'))return;
+  $('#fb').innerHTML=retryHTML(item,R.res,R.given);
+  $('#act').innerHTML=`<div class="row"><button class="btn primary" id="checkBtn" data-act="check" style="text-align:center;flex:1">Check again</button><button class="btn secondary" data-act="showAnswer" style="text-align:center;flex:1">Show answer</button></div>`;
+  if(scroll)$('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+// What the retry card says: where the problem is and what kind it is, never the answer itself.
+function retryHints(item,res,given){
+  const hints=[]; let marked='';
+  const add=(label,text)=>{ if(text&&!hints.some(h=>h.text===text))hints.push({label,text}) };
+  const errs=(res.edits||[]).filter(e=>e.cat!=='slip');
+  if(errs.length){
+    marked=markSpans(given,errs.map(e=>e.from).filter(Boolean));
+    for(const e of errs) add(FB_CATS[e.cat].label+(e.rule?' · '+RULES[e.rule].label:''), (e.from?'':'Something is missing. ')+(e.hint||FB_CATS[e.cat].hint));
+    return {marked,hints};
+  }
+  if(item.noun&&res.other) add('Another form',`“${given}” is the form for “${NCELL[res.other].cue}”. Here you need “${NCELL[item.noun.cell].cue}”.`);
+  else if(item.noun&&res.hint&&!(res.correct&&fold(res.hint).includes(fold(res.correct)))) add('Hint',res.hint);
+  if(res.article) add('Article','Check the ending -ă / -a: casă is “a house”, casa is “the house”.');
+  if(res.near) add('Close',res.near);
+  const target=item.noun?res.correct:closestAnswer(given,item.answers);
+  if(target&&!res.graded){
+    const d=diffHTML(given,target);
+    if(!d.noisy){
+      marked=d.mine.replace(/<del class="dx">/g,'<mark class="dx">').replace(/<\/del>/g,'</mark>');
+      if(!hints.length){
+        const segs=diffWords(given,target).filter(x=>x.op!=='eq');
+        if(segs.some(x=>x.op==='ins'))add('Missing','Something is missing where the mark is.');
+        if(segs.some(x=>x.op==='del'))add('Extra','A marked word doesn\'t belong here.');
+        const subs=segs.filter(x=>x.op==='sub');
+        if(subs.length&&subs.every(x=>x.a.length===1&&x.b.length===1&&fold(x.a[0].t).slice(0,3)===fold(x.b[0].t).slice(0,3)))add('Ending','Right word, check the marked letters (the ending).');
+        else if(subs.length)add('Word',fbToks(given).length===1?'Not this word. Think again, or use the hint.':'Look at the marked words again.');
+      }
+    }
+  }
+  if(!hints.length)add('Hint',res.graded?'Read it through once more: something isn\'t right yet.':'Not quite yet. Look at it once more.');
+  return {marked,hints};
+}
+function retryHTML(item,res,given){
+  const {marked,hints}=retryHints(item,res,given);
+  return `<div class="fb try"><p class="verdict">Not quite. Try once more</p>
+    ${marked?`<p class="mine"><span class="dl">Your answer</span><span class="ro">${marked}</span></p>`:''}
+    <ul class="hints">${hints.map(h=>`<li><b>${esc(h.label)}:</b> ${esc(h.text)}</li>`).join('')}</ul>
+    <p class="tmeta">Change your answer above. Right on the second try counts, with half points.</p>
+    ${!(S.undone||[]).includes(S.idx)?`<button class="rulelink" data-act="notFinished">I wasn't finished (doesn't use up your second try)</button>`:''}
+  </div>`;
+}
+function editsHTML(edits){
+  const errs=(edits||[]).filter(e=>e.cat!=='slip'&&(e.why||e.rule));
+  if(!errs.length)return '';
+  return `<ul class="edits">${errs.map(e=>`<li><span class="ech">${e.from?`<del class="dx">${esc(e.from)}</del>`:'<i>add</i>'} → ${e.to?`<ins class="dx">${esc(e.to)}</ins>`:'<i>leave out</i>'}<span class="cat">${esc(FB_CATS[e.cat].label)}</span></span>${e.why?`<span class="why">${esc(e.why)}</span>`:''}${e.rule?`<button class="rulelink" data-act="rulesFromEx" data-t="${RULES[e.rule].t}">Rule: ${esc(RULES[e.rule].label)} →</button>`:''}</li>`).join('')}</ul>`;
+}
 function finishItem(item,res,given){
-  S.undoSnap=(item.type!=='mc'&&!res.ok&&!(S.undone||[]).includes(S.idx))?JSON.stringify(P):null; S.undoIdx=S.idx;
+  S.retry=null;
+  S.undoSnap=(item.type!=='mc'&&!res.ok&&!(S.undone||[]).includes(S.idx)&&!(S.retryUsed&&S.retryUsed[S.idx]))?JSON.stringify(P):null; S.undoIdx=S.idx;
   S.answered=true;
   if($('#ans'))$('#ans').disabled=true;
   document.querySelectorAll('.tile, #conjtbl input').forEach(b=>b.disabled=true);
   S.results[S.idx]=!!res.ok;
   if(S.kind==='daily'&&P.daily){P.daily.results[S.idx]=!!res.ok; P.daily.idx=S.idx}
-  S.ans=S.ans||{}; S.ans[S.idx]={given:String(given||''), ok:!!res.ok, fb:res.claude||'', pre:preStats(item), day:todayKey()};
-  record(item,!!res.ok);
-  if(item._nb){ const e=P.mistakes.find(m=>m.id===item._nb); if(e){ if(res.ok){e.right=(e.right||0)+1; if(e.right>=2)e.learned=true} else {e.right=0; e.given=given; e.at=Date.now()} } }
+  S.ans=S.ans||{}; S.ans[S.idx]={given:String(given||''), ok:!!res.ok, fb:res.claude||'', pre:preStats(item), day:todayKey(), second:!!res.second};
+  const hold=!!(res.ok&&res.second);   // right on the second try: counts, but the boxes don't move
+  record(item,!!res.ok,hold);
+  if(!res.ok&&res.edits) for(const k of new Set(res.edits.filter(e=>e.cat!=='slip'&&e.rule&&!(item.rules||[]).includes(e.rule)).map(e=>e.rule))) missRule(k);
+  if(item._nb){ const e=P.mistakes.find(m=>m.id===item._nb); if(e&&!hold){ if(res.ok){e.right=(e.right||0)+1; if(e.right>=2)e.learned=true} else {e.right=0; e.given=given; e.at=Date.now()} } }
   else if(!res.ok) addMistake(item,given);
   if(item.ro){P.recent.push(item.ro); P.recent=P.recent.slice(-40)}
   if(item.type==='conj'){P.drillRecent.push(item.verb+'/'+item.tense); P.drillRecent=P.drillRecent.slice(-40)}
@@ -2575,20 +2662,213 @@ function checkConj(item){
   const ok=right===inputs.length;
   finishItem(item,{ok, diac:ok&&diac, score:`${right} of ${inputs.length} correct`},inputs.map(i=>i.value.trim()||'–').join(' · '));
 }
-async function gradeWithClaude(item,given){
-  const prompt=(item.type==='fix'?`A Romanian learner (level A2–B1) was asked to correct their own earlier sentence.
+/* ---------------- Structured feedback: edits, diff, retry (docs/specs/structured-feedback.md) ---------------- */
+/* FBEX:BEGIN — generated by scripts/build-examples.js from data/feedback-examples.txt; do not edit by hand. */
+const FB_EXAMPLES=[{"rules":["cond-clitic","subj-forms"],"en":"I would tell him to come with us to the lake.","wrote":"L-aș spune să vine cu noi la lac.","fixed":"I-aș spune să vină cu noi la lac.","edits":[{"from":"L-aș","to":"I-aș","cat":"pronoun","rule":"cond-clitic","why":"\"Tell him\" takes the dative: i-aș spune. L- is the accusative (\"him\" as a direct object)."},{"from":"vine","to":"vină","cat":"tense-mood","rule":"subj-forms","why":"After să, a veni takes the subjunctive: să vină."}]},
+{"rules":["subj-forms"],"en":"We want to drink water, and she wants to eat soup.","wrote":"Noi vrem sa bem apă iar ea vrea să mănâncă ciorba","fixed":"Noi vrem să bem apă, iar ea vrea să mănânce ciorbă.","edits":[{"from":"sa","to":"să","cat":"slip","rule":"","why":"Missing diacritic."},{"from":"mănâncă","to":"mănânce","cat":"tense-mood","rule":"subj-forms","why":"After să, the 3rd person ends in -e: să mănânce."},{"from":"ciorba","to":"ciorbă","cat":"article","rule":"case-def","why":"Soup in general has no article. Ciorba means \"the soup\"."}]},
+{"rules":["refl-past"],"en":"Yesterday my sister bought herself a new coat.","wrote":"Ieri sora mea s-a cumpărat un palton nou.","fixed":"Ieri sora mea și-a cumpărat un palton nou.","edits":[{"from":"s-a","to":"și-a","cat":"pronoun","rule":"refl-past","why":"\"Bought herself\" is a dative reflexive: și-a cumpărat. S-a is the accusative one (s-a spălat, she washed herself)."}]},
+{"rules":["refl-past"],"en":"Yesterday at the restaurant I remembered that I had forgotten my wallet.","wrote":"Ieri la restaurant am amintit că am uitat portofelul meu.","fixed":"Ieri la restaurant mi-am amintit că am uitat portofelul meu.","edits":[{"from":"am amintit","to":"mi-am amintit","cat":"pronoun","rule":"refl-past","why":"A-și aminti is reflexive: mi-am amintit."}]},
+{"rules":["past-imperf"],"en":"When I was a child, we went to my grandmother's village every Easter.","wrote":"Când am fost copil noi am mers la satul bunicii fiecare Paște","fixed":"Când eram copil, noi mergeam la satul bunicii în fiecare Paște.","edits":[{"from":"am fost","to":"eram","cat":"tense-mood","rule":"past-imperf","why":"A state in the past (\"when I was a child\") takes the imperfect: eram."},{"from":"am mers","to":"mergeam","cat":"tense-mood","rule":"past-imperf","why":"A repeated habit takes the imperfect: mergeam."},{"from":"","to":"în","cat":"preposition","rule":"","why":"\"Every Easter\" is în fiecare Paște."}]},
+{"rules":["subj-forms","pres-stem"],"en":"I want you to see my sister.","wrote":"Vreau să vezi sora mea.","fixed":"Vreau să o vezi pe sora mea.","edits":[{"from":"","to":"o","cat":"pronoun","rule":"pp-doubling","why":"A person as direct object is doubled by a short pronoun: s-o vezi / să o vezi."},{"from":"","to":"pe","cat":"preposition","rule":"case-pe","why":"A person as direct object takes pe: pe sora mea."}]},
+{"rules":["case-al"],"en":"The waiter's recommendation was a good soup.","wrote":"Recomandarea al chelnerului a fost o ciorbă bună.","fixed":"Recomandarea chelnerului a fost o ciorbă bună.","edits":[{"from":"al","to":"","cat":"article","rule":"case-al","why":"Straight after a noun with the definite article, the genitive needs no al / a / ai / ale."}]},
+{"rules":["case-al"],"en":"The doctor's phone number is on the paper.","wrote":"Numărul de telefon a doctorului este pe hârtie.","fixed":"Numărul de telefon al doctorului este pe hârtie.","edits":[{"from":"a","to":"al","cat":"article","rule":"case-al","why":"Al / a / ai / ale agrees with the thing owned: numărul is masculine singular, so al."}]},
+{"rules":["conj-result"],"en":"It was raining, so I stayed home.","wrote":"A plouat, deci am rămas acasă.","fixed":"Ploua, deci am rămas acasă.","edits":[{"from":"A plouat","to":"Ploua","cat":"tense-mood","rule":"past-imperf","why":"Background weather takes the imperfect: ploua. (Deci is fine; așa că works too.)"}]},
+{"rules":["conj-result"],"en":"The restaurant was full, so we ate at a small place near the station.","wrote":"Restaurantul a fost plin, deci am mâncat la un loc mic aproape de la gara","fixed":"Restaurantul era plin, deci am mâncat la un loc mic aproape de gară.","edits":[{"from":"a fost","to":"era","cat":"tense-mood","rule":"past-imperf","why":"A state in the past takes the imperfect: era plin."},{"from":"la","to":"","cat":"preposition","rule":"","why":"\"Near\" is aproape de, without la."},{"from":"gara","to":"gară","cat":"article","rule":"prep-article","why":"After a preposition, a noun without an adjective normally has no article: de gară."}]},
+{"rules":["subj-forms"],"en":"The priest wants the children to sing carols on Christmas Eve.","wrote":"Preotul vreau ca copiii să cânte colinde în ajunul Crăciunului.","fixed":"Preotul vrea ca copiii să cânte colinde în ajunul Crăciunului.","edits":[{"from":"vreau","to":"vrea","cat":"verb-form","rule":"pres-irregular","why":"The priest is 3rd person: vrea. Vreau is \"I want\"."}]},
+{"rules":["imp-pos"],"en":"Come in and sit at the table by the window, please!","wrote":"Întrați și așezați-vă la masa de lângă fereastra vă rog","fixed":"Intrați și așezați-vă la masa de lângă fereastră, vă rog!","edits":[{"from":"Întrați","to":"Intrați","cat":"slip","rule":"","why":"Spelling: a intra starts with i-."},{"from":"fereastra","to":"fereastră","cat":"article","rule":"prep-article","why":"After de lângă, the noun has no article: fereastră. Fereastra is \"the window\"."}]},
+{"rules":[],"en":"She takes a scarf out of the drawer.","wrote":"Ia scoată e eșarfă din sertar","fixed":"Ea scoate o eșarfă din sertar.","edits":[{"from":"Ia","to":"Ea","cat":"word","rule":"","why":"Ea is \"she\". Ia means \"takes\" or \"her\"."},{"from":"scoată","to":"scoate","cat":"verb-form","rule":"pres-stem","why":"Present tense, 3rd person: ea scoate. Scoată is the subjunctive (să scoată)."},{"from":"e","to":"o","cat":"article","rule":"","why":"Eșarfă is feminine, so \"a scarf\" is o eșarfă."}]},
+{"rules":["cond-polite"],"en":"Could you help my grandmother with the bags, please?","wrote":"Ai putea să o ajuți bunicii mele cu pungile te rog","fixed":"Ai putea să o ajuți pe bunica mea cu pungile, te rog?","edits":[{"from":"bunicii mele","to":"pe bunica mea","cat":"case","rule":"case-pe","why":"A ajuta takes a direct object (pe bunica mea), not the dative. (The informal ai putea / te rog is a valid choice.)"}]},
+{"rules":["subj-forms"],"en":"I want the taxi to go to the airport, not to the station.","wrote":"Vreau ca taxi să meargă la aeroportul nu la gara","fixed":"Vreau ca taxiul să meargă la aeroport, nu la gară.","edits":[{"from":"taxi","to":"taxiul","cat":"article","rule":"case-def","why":"A particular taxi needs the definite article: taxiul."},{"from":"aeroportul","to":"aeroport","cat":"article","rule":"prep-article","why":"After la, no article: la aeroport."},{"from":"gara","to":"gară","cat":"article","rule":"prep-article","why":"The same after la: la gară."}]},
+{"rules":["cond-clitic"],"en":"I would show you the old town if you had time.","wrote":"Ți-aș arată orașul vechi dacă ai avea timp","fixed":"Ți-aș arăta orașul vechi dacă ai avea timp.","edits":[{"from":"arată","to":"arăta","cat":"verb-form","rule":"cond-forms","why":"The conditional uses the infinitive: aș arăta. Arată is the present (\"shows\")."}]},
+{"rules":["cond-clitic","pres-stem"],"en":"If you can come on Sunday, I would show you the snow that I see from my window.","wrote":"Dacă poți sa vii duminica, ți-aș arăta zăpada care vad de la fereastra mea","fixed":"Dacă poți să vii duminică, ți-aș arăta zăpada pe care o văd de la fereastra mea.","edits":[{"from":"sa","to":"să","cat":"slip","rule":"","why":"Missing diacritic."},{"from":"duminica","to":"duminică","cat":"word","rule":"","why":"Duminică is \"on Sunday\" (this one). Duminica means \"on Sundays\"."},{"from":"care","to":"pe care o","cat":"pronoun","rule":"rel-care","why":"Care is the object of văd, so it takes pe and the short pronoun o: pe care o văd."},{"from":"vad","to":"văd","cat":"slip","rule":"","why":"Missing diacritic."}]},
+{"rules":["subj-forms"],"en":"I hope the sun comes out tomorrow.","wrote":"Sper ca soarele să iese mâine.","fixed":"Sper ca soarele să iasă mâine.","edits":[{"from":"iese","to":"iasă","cat":"tense-mood","rule":"subj-forms","why":"The subjunctive of a ieși is să iasă."}]},
+{"rules":["cond-clitic"],"en":"This red scarf would please your sister a lot.","wrote":"Această eșarfă roșie ar plăcea mult surorii tale.","fixed":"Această eșarfă roșie i-ar plăcea mult surorii tale.","edits":[{"from":"ar","to":"i-ar","cat":"pronoun","rule":"cond-clitic","why":"A plăcea needs the dative pronoun even when the person is named: i-ar plăcea surorii tale."}]},
+{"rules":["case-gd-pl"],"en":"The seller tells the customers the prices of the coats.","wrote":"Vânzătorul spune clienții prețurile paltoanelor.","fixed":"Vânzătorul spune clienților prețurile paltoanelor.","edits":[{"from":"clienții","to":"clienților","cat":"case","rule":"case-gd-pl","why":"The customers receive the information: dative plural clienților."}]},
+{"rules":["case-gd-m"],"en":"The sleeve of my brother's jacket is too long.","wrote":"Mâneca gecii fratelui meu este prea lunga","fixed":"Mâneca gecii fratelui meu este prea lungă.","edits":[{"from":"lunga","to":"lungă","cat":"article","rule":"","why":"Lungă is \"long\". Lunga is \"the long one\": the final -ă / -a changes the meaning."}]},
+{"rules":["imp-clitic"],"en":"Tell me where the trail is.","wrote":"Îmi spune unde este poteca.","fixed":"Spune-mi unde este poteca.","edits":[{"from":"Îmi spune","to":"Spune-mi","cat":"order","rule":"imp-clitic","why":"In a positive command the pronoun comes after the verb: spune-mi. Îmi spune means \"he tells me\"."}]},
+{"rules":["neg-niciun"],"en":"I don't have a single white shirt.","wrote":"Nu am niciun cămașă albă.","fixed":"Nu am nicio cămașă albă.","edits":[{"from":"niciun","to":"nicio","cat":"agreement","rule":"neg-niciun","why":"Cămașă is feminine: nicio."}]},
+{"rules":["dem-same"],"en":"My sister and I always order the same soup.","wrote":"Eu și sora mea comandăm mereu același supă.","fixed":"Eu și sora mea comandăm mereu aceeași supă.","edits":[{"from":"același","to":"aceeași","cat":"agreement","rule":"dem-same","why":"Supă is feminine singular: aceeași."}]},
+{"rules":["conj-ca-sa"],"en":"I am going to the bank to change some euros.","wrote":"Merg la bancă că schimb niște euro.","fixed":"Merg la bancă ca să schimb niște euro.","edits":[{"from":"că","to":"ca să","cat":"conjunction","rule":"conj-ca-sa","why":"Că means \"that\" or \"because\". A purpose (\"in order to\") is ca să."}]},
+{"rules":["conj-and-but"],"en":"We don't eat sarmale at Easter, but at Christmas.","wrote":"Nu mâncăm sarmale de Paște, dar de Crăciun.","fixed":"Nu mâncăm sarmale de Paște, ci de Crăciun.","edits":[{"from":"dar","to":"ci","cat":"conjunction","rule":"conj-and-but","why":"After a negative, \"but (rather)\" is ci."}]},
+{"rules":["prep-article"],"en":"My brother goes to work by bus.","wrote":"Fratele meu merge la serviciu cu autobuz.","fixed":"Fratele meu merge la serviciu cu autobuzul.","edits":[{"from":"autobuz","to":"autobuzul","cat":"article","rule":"prep-article","why":"After cu, means of transport take the article: cu autobuzul."}]},
+{"rules":["num-de"],"en":"The doctor's visit costs two hundred lei.","wrote":"Consultația costă două sute lei.","fixed":"Consultația costă două sute de lei.","edits":[{"from":"","to":"de","cat":"preposition","rule":"num-de","why":"From 20 upwards, numbers take de before the noun: două sute de lei."}]},
+{"rules":["pres-irregular"],"en":"We want to go to the mountains.","wrote":"Noi vreau să mergem la munte.","fixed":"Noi vrem să mergem la munte.","edits":[{"from":"vreau","to":"vrem","cat":"verb-form","rule":"pres-irregular","why":"A vrea for noi is vrem."}]},
+{"rules":["case-gd-f"],"en":"I gave the ticket to the girl at the station.","wrote":"Am dat biletul la fata de la gară.","fixed":"Am dat biletul fetei de la gară.","edits":[{"from":"la fata","to":"fetei","cat":"case","rule":"case-gd-f","why":"The person who receives takes the dative: fetei."}]},
+{"rules":[],"en":"talk","wrote":"Factura, vă rog.","fixed":"Nota, vă rog.","edits":[{"from":"Factura","to":"Nota","cat":"word","rule":"ff-en","why":"In a restaurant the bill is nota (de plată). Factura is an invoice."}]},
+{"rules":[],"en":"talk","wrote":"Mulțumesc pentru recomandarea!","fixed":"Mulțumesc pentru recomandare!","edits":[{"from":"recomandarea","to":"recomandare","cat":"article","rule":"prep-article","why":"After pentru, a noun without an adjective has no article."}]},
+{"rules":["conj-result"],"en":"It was raining, so I put on my coat.","wrote":"Ploua, așa că mi-am pus geaca.","fixed":"Ploua, așa că mi-am pus geaca.","edits":[]},
+{"rules":["refl-past"],"en":"Yesterday my sister bought herself a new coat.","wrote":"Sora mea și-a cumpărat ieri un palton nou.","fixed":"Sora mea și-a cumpărat ieri un palton nou.","edits":[]},
+{"rules":["pres-stem"],"en":"You can see the red scarf, but you wear the blue one.","wrote":"Poți să vezi eșarfa roșie, dar porți pe cea albastră.","fixed":"Poți să vezi eșarfa roșie, dar porți pe cea albastră.","edits":[]},
+{"rules":[],"en":"talk","wrote":"Bună ziua! Aș vrea o masă pentru două persoane.","fixed":"Bună ziua! Aș vrea o masă pentru două persoane.","edits":[]},
+{"rules":["past-clitic"],"en":"The cat was hungry, so I gave her milk.","wrote":"Pisica era flamanda, asa ca i-am dat lapte.","fixed":"Pisica era flămândă, așa că i-am dat lapte.","edits":[{"from":"flamanda","to":"flămândă","cat":"slip","rule":"","why":"Missing diacritics (no other letters typed with diacritics, so the -a is a slip too)."},{"from":"asa","to":"așa","cat":"slip","rule":"","why":"Missing diacritic."}]},
+{"rules":["subj-forms"],"en":"The landlord wants the tenant to pay the rent on time.","wrote":"Propietarul vrea ca chiriașul să plătească chiria la timp.","fixed":"Proprietarul vrea ca chiriașul să plătească chiria la timp.","edits":[{"from":"Propietarul","to":"Proprietarul","cat":"slip","rule":"","why":"One missing letter."}]}];
+/* FBEX:END */
+const FB_CATS={
+  article:{label:'Article',hint:'Check the article or the noun ending (a / the, -ă / -a, al / a / ai / ale).'},
+  case:{label:'Case',hint:'Check the case: who does it, who receives it, whose it is.'},
+  agreement:{label:'Agreement',hint:'Check that it agrees in gender and number.'},
+  'verb-form':{label:'Verb form',hint:'Check the verb form: person, number or stem.'},
+  'tense-mood':{label:'Tense or mood',hint:'Check the tense or mood (present, imperfect, să + subjunctive, conditional).'},
+  pronoun:{label:'Pronoun',hint:'Check the pronoun: short form, dative or accusative, reflexive.'},
+  preposition:{label:'Preposition',hint:'Check the preposition.'},
+  conjunction:{label:'Linking word',hint:'Check the linking word (că / să / ca să, dar / ci …).'},
+  order:{label:'Word order',hint:'Check the word order.'},
+  word:{label:'Word choice',hint:'One word doesn\'t mean what you want here.'},
+  slip:{label:'Spelling slip',hint:''},
+  other:{label:'Change',hint:'Look at the marked words again.'}
+};
+// Words of a sentence, keeping the original spelling for display; key = normalised (no punctuation or capitals).
+function fbToks(s){ return String(s||'').trim().split(/\s+/).filter(Boolean).map(t=>({t, k:norm(t)})).filter(x=>x.k) }
+function fbHas(text,part){
+  const t=fbToks(text).map(x=>x.k), p=fbToks(part).map(x=>x.k); if(!p.length)return true;
+  for(let i=0;i+p.length<=t.length;i++) if(p.every((w,j)=>t[i+j]===w))return true;
+  return false;
+}
+// Word diff (LCS on normalised words). Segments: {op:'eq'|'sub'|'del'|'ins', a:[tokens], b:[tokens]}.
+function diffWords(a,b){
+  const A=fbToks(a), B=fbToks(b), n=A.length, m=B.length;
+  const L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i].k===B[j].k?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const segs=[]; let i=0,j=0, cur=null;
+  const flush=()=>{ if(cur){cur.op=!cur.a.length?'ins':!cur.b.length?'del':'sub'; segs.push(cur); cur=null} };
+  while(i<n||j<m){
+    if(i<n&&j<m&&A[i].k===B[j].k){ flush(); const last=segs[segs.length-1]; if(last&&last.op==='eq'){last.a.push(A[i]);last.b.push(B[j])} else segs.push({op:'eq',a:[A[i]],b:[B[j]]}); i++; j++; continue }
+    cur=cur||{a:[],b:[]};
+    if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){cur.b.push(B[j]); j++} else {cur.a.push(A[i]); i++}
+  }
+  flush();
+  return segs;
+}
+function diffCost(segs){ return segs.filter(s=>s.op!=='eq').reduce((n,s)=>n+Math.max(s.a.length,s.b.length),0) }
+// One word against another: mark only the letters that differ (casa → cas[ei]).
+function charMark(w,other,tag){
+  const x=[...w], y=[...other]; let p=0; while(p<x.length&&p<y.length&&x[p].toLowerCase()===y[p].toLowerCase())p++;
+  let q=0; while(q<x.length-p&&q<y.length-p&&x[x.length-1-q].toLowerCase()===y[y.length-1-q].toLowerCase())q++;
+  if(p+q<Math.max(1,Math.ceil(Math.min(x.length,y.length)/2))||p+q>=x.length&&x.length===y.length)return `<${tag} class="dx">${esc(w)}</${tag}>`;   // little in common: mark the whole word
+  const mid=x.slice(p,x.length-q).join('');
+  return esc(x.slice(0,p).join(''))+(mid?`<${tag} class="dx">${esc(mid)}</${tag}>`:`<span class="dgap" title="something missing"></span>`)+esc(x.slice(x.length-q).join(''));
+}
+// HTML for the learner's text (wrong words marked) and the target (new words marked).
+function diffHTML(given,target){
+  const segs=diffWords(given,target); const mine=[], fixed=[];
+  for(const s of segs){
+    const at=s.a.map(x=>x.t).join(' '), bt=s.b.map(x=>x.t).join(' ');
+    if(s.op==='eq'){mine.push(esc(at)); fixed.push(esc(bt)); continue}
+    if(s.op==='ins'){mine.push('<span class="dgap" title="something missing"></span>'); fixed.push(`<ins class="dx">${esc(bt)}</ins>`); continue}
+    if(s.op==='del'){mine.push(`<del class="dx">${esc(at)}</del>`); continue}
+    if(s.a.length===1&&s.b.length===1){mine.push(charMark(at,bt,'del')); fixed.push(charMark(bt,at,'ins'))}
+    else {mine.push(`<del class="dx">${esc(at)}</del>`); fixed.push(`<ins class="dx">${esc(bt)}</ins>`)}
+  }
+  const changed=diffCost(segs), total=Math.max(fbToks(given).length,fbToks(target).length,1);
+  return {mine:mine.join(' '), fixed:fixed.join(' '), changed, noisy:changed>Math.max(3,total*.6)};
+}
+// The learner's text with only the given spans marked (for the retry hint: shows where, not what).
+function markSpans(given,froms){
+  const T=fbToks(given), hit=new Array(T.length).fill(false);
+  for(const f of froms){ const p=fbToks(f).map(x=>x.k); if(!p.length)continue;
+    for(let i=0;i+p.length<=T.length;i++) if(p.every((w,j)=>T[i+j].k===w)){ for(let j=0;j<p.length;j++)hit[i+j]=true; break } }
+  return T.map((x,i)=>hit[i]?`<mark class="dx">${esc(x.t)}</mark>`:esc(x.t)).join(' ');
+}
+// Is this change only a forgiven slip? Same rules as matchOne(): diacritics, or one typo outside the ending;
+// a final -ă / -a is the feminine article and counts.
+function slipKind(from,to,usesDiac){
+  const fw=norm(from).split(' '), tw=norm(to).split(' ');
+  if(!from||!to||fw.length!==tw.length)return '';
+  let kind='slip';
+  for(let i=0;i<fw.length;i++){ const u=fw[i], a=tw[i]; if(u===a)continue;
+    if(fold(u)===fold(a)){ if(articleSlip(u,a,usesDiac))kind='article'; continue }
+    if(isTypo(fold(u),fold(a)))continue;
+    return '' }
+  return kind;
+}
+function cleanEdits(given,corrected,edits){
+  const usesDiac=DIAC_RE.test(given), out=[];
+  for(const e of Array.isArray(edits)?edits:[]){
+    if(!e||typeof e!=='object')continue;
+    const from=String(e.from||'').trim(), to=String(e.to||'').trim();
+    if(!from&&!to)continue;
+    if(norm(from)===norm(to))continue;                                  // changes nothing
+    if(!fbHas(given,from)||!fbHas(corrected,to))continue;               // not in his text / not in the correction
+    if(out.some(x=>norm(x.from)===norm(from)&&norm(x.to)===norm(to)))continue;
+    let cat=FB_CATS[e.cat]?e.cat:'other';
+    const sk=slipKind(from,to,usesDiac);
+    if(sk==='article')cat='article';
+    else if(sk==='slip'&&fold(from)===fold(to))cat='slip';              // diacritics only: always a slip (a one-letter change may be another word: l-/i-)
+    else if(cat==='slip'&&!sk)cat='other';                              // called a slip, but it changes the word
+    let hint=String(e.hint||'').trim(); if(to&&fold(hint).includes(fold(to)))hint='';   // a hint must not give the answer
+    out.push({from, to, cat, rule:RULES[e.rule]?e.rule:'', why:String(e.why||'').trim(), hint});
+  }
+  return out;
+}
+function editsFromDiff(given,target){
+  const usesDiac=DIAC_RE.test(given);
+  return diffWords(given,target).filter(s=>s.op!=='eq').map(s=>{
+    const from=s.a.map(x=>x.t).join(' '), to=s.b.map(x=>x.t).join(' ');
+    const sk=slipKind(from,to,usesDiac);
+    return {from, to, cat:sk||'other', rule:'', why:'', hint:''};
+  });
+}
+// The accepted answer closest to what he wrote (for diffs of locally checked answers).
+function closestAnswer(given,answers){
+  let best=null, bc=1e9;
+  for(const a of answers||[]){ const c=diffCost(diffWords(given,a)); if(c<bc){bc=c; best=a} }
+  return best;
+}
+function fbExamplesFor(rules,talk){
+  const pool=FB_EXAMPLES.filter(x=>talk?x.en==='talk':x.en!=='talk');
+  const errs=pool.filter(x=>x.edits.some(e=>e.cat!=='slip')), fine=pool.filter(x=>!x.edits.length), slips=pool.filter(x=>x.edits.length&&x.edits.every(e=>e.cat==='slip'));
+  const overlap=x=>x.rules.concat(x.edits.map(e=>e.rule)).filter(k=>(rules||[]).includes(k)).length;
+  const pick=(arr,n)=>shuffle(arr).sort((a,b)=>overlap(b)-overlap(a)).slice(0,n);
+  const out=pick(errs,talk?2:4); if(fine.length)out.push(pick(fine,1)[0]); if(slips.length&&!talk)out.push(pick(slips,1)[0]);
+  if(talk&&out.length<3)out.push(...pick(FB_EXAMPLES.filter(x=>x.en!=='talk'&&x.edits.some(e=>e.cat!=='slip')),3-out.length));
+  return out;
+}
+function fbExampleText(x){
+  const r={verdict:x.edits.some(e=>e.cat!=='slip')?'wrong':'correct', corrected:x.fixed,
+    edits:x.edits.map(e=>({from:e.from,to:e.to,cat:e.cat,rule:e.rule,why:e.why,hint:e.cat==='slip'?'':FB_CATS[e.cat].hint})), feedback:''};
+  return `${x.en==='talk'?'Message':'English: '+x.en+'\nLearner wrote'}: ${x.wrote}\n→ ${JSON.stringify(r)}`;
+}
+const FB_EDIT_SPEC=`List every change between the learner's sentence and "corrected" as an edit, and change as little as possible: keep the learner's own words, word order and choices wherever they are correct Romanian, even if a reference says it differently. Never list an edit that changes nothing, and never call something wrong that is fine.
+Each edit: "from" = the exact words from the learner's sentence ("" if a word is missing), "to" = the words that replace them, exactly as in "corrected" ("" if they must go), "cat" = one of article, case, agreement, verb-form, tense-mood, pronoun, preposition, conjunction, order, word, slip ("slip" only for forgiven typos and diacritics), "rule" = the best-fitting key from the rule list or "", "why" = one short English sentence with the rule, "hint" = a few English words saying what to look at, without giving the answer.`;
+function gradePrompt(item,given,again){
+  return (item.type==='fix'?`A Romanian learner (level A2–B1) was asked to correct their own earlier sentence.
 Their earlier sentence: ${item.prompt}
 Reference correction: ${item.answers.join(' | ')}`:`A Romanian learner (level A2–B1) translated an English sentence into Romanian.
 English: ${item.prompt}
 Reference translations: ${item.answers.join(' | ')}`)+`
 Learner wrote: ${given}
 
-Decide whether the learner's sentence is correct Romanian with the same meaning. Other word orders, synonyms and dropped subject pronouns are fine. Typos (one wrong, missing, extra or swapped letter in a word) and missing or wrong diacritics do not make it wrong: set "slips" to true and name them in the feedback. Exception: a slip that changes the feminine article (for example casă vs casa, fată vs fata, o carte vs cartea) or a grammatical ending (case, person, number, tense) is a real mistake and makes it wrong.
-Reply with only this JSON: {"verdict":"correct"|"wrong","slips":true|false,"corrected":"the learner's sentence with minimal corrections and full diacritics","feedback":"one or two short English sentences: what was wrong, the slips you forgave, or that it is a valid alternative"}`;
+Decide whether the learner's sentence is correct Romanian with the same meaning. Other word orders, synonyms and dropped subject pronouns are fine. Typos (one wrong, missing, extra or swapped letter in a word) and missing or wrong diacritics do not make it wrong: list them as "slip" edits. Exception: a slip that changes the feminine article (for example casă vs casa, fată vs fata, o carte vs cartea) or a grammatical ending (case, person, number, tense) is a real mistake and makes it wrong.
+"corrected" is the learner's sentence with minimal corrections and full diacritics (the learner's sentence itself if nothing needs changing).
+${FB_EDIT_SPEC}
+Rule keys: ${RULE_KEYS_TEXT()}
+
+Examples:
+${fbExamplesFor(item.rules,false).map(fbExampleText).join('\n\n')}
+${again?`\nImportant: a previous check said "wrong" but gave a "corrected" identical to the learner's sentence. If it is wrong, "corrected" must differ and the edits must show how. If you cannot name a change, the verdict is "correct".\n`:''}
+Reply with only this JSON: {"verdict":"correct"|"wrong","corrected":"…","edits":[{"from":"…","to":"…","cat":"…","rule":"…","why":"…","hint":"…"}],"feedback":"one short English sentence overall, e.g. that it is a valid alternative, or \\"\\""}`;
+}
+// Turns Claude's reply into a result. {unchanged:true} = "wrong" without any change (ask again).
+function readGrade(given,r){
+  if(!r||typeof r!=='object')return {ok:false};
+  const corrected=String(r.corrected||'').trim()||given, wrong=r.verdict!=='correct';
+  let edits=cleanEdits(given,corrected,r.edits);
+  if(wrong&&norm(corrected)===norm(given))return {unchanged:true, claude:String(r.feedback||'')};
+  if(norm(corrected)!==norm(given)&&!edits.some(e=>e.cat!=='slip')){
+    const extra=editsFromDiff(given,corrected).filter(x=>!edits.some(y=>fbHas(x.from,y.from)&&fbHas(x.to,y.to)));
+    if(wrong||extra.some(e=>e.cat!=='slip'))edits=edits.concat(extra);
+  }
+  const errs=edits.filter(e=>e.cat!=='slip'), slips=edits.filter(e=>e.cat==='slip'), ok=!errs.length;
+  return {ok, claudeSlips:ok&&slips.length>0, correct:corrected, edits, claude:String(r.feedback||'').trim(), graded:true};
+}
+async function gradeWithClaude(item,given){
   try{
-    const r=await sampleFn.json(prompt,{cache:false,modelTier:'quick'});
-    if(r&&r.verdict==='correct')return {ok:true, claudeSlips:!!(r.slips||r.diacritics), correct:(r.slips||r.diacritics)?(r.corrected||''):'', claude:r.feedback||''};
-    return {ok:false, correct:r&&r.corrected||'', claude:r&&r.feedback||''};
+    let res=readGrade(given,await sampleFn.json(gradePrompt(item,given,false),{cache:false,modelTier:'quick'}));
+    if(res.unchanged){
+      res=readGrade(given,await sampleFn.json(gradePrompt(item,given,true),{cache:false,modelTier:'quick'}));
+      if(res.unchanged)return {ok:true, edits:[], graded:true, claude:'The checker found nothing to change, so this counts as correct.'};
+    }
+    return res;
   }catch(e){ return {ok:false} }
 }
 function showFeedback(item,res,given){
@@ -2603,14 +2883,23 @@ function showFeedback(item,res,given){
   if(res.badges&&res.badges.length) html+=res.badges.map(b=>`<div class="badge on"><span class="medal">★</span><div><b>New badge: ${esc(b.ro)}</b><span>${esc(b.en)}</span></div></div>`).join('');
   if(res.ok&&res.typo&&res.typos) html+=`<p class="note"><b>Typo${res.typos.length>1?'s':''}:</b> ${res.typos.map(([u,a])=>`<span class="ex">${esc(u)}</span> → <span class="ex">${esc(a)}</span>`).join(', ')}. Not counted as an error.</p>`;
   if(res.ok&&res.diac&&res.correct) html+=`<p class="note"><b>Diacritics:</b> it's spelled <span class="ex">${esc(res.correct)}</span>. Not counted as an error.</p>`;
-  if(res.ok&&res.claudeSlips) html+=`<p class="note"><b>Small slips:</b> typos or diacritics, not counted as errors.</p>`;
+  if(res.ok&&res.second) html+=`<p class="note"><b>Second try:</b> counts as correct with half points. This ${item.rules&&item.rules.length?'rule':'item'} keeps its review level for now.</p>`;
+  const slipEd=(res.edits||[]).filter(e=>e.cat==='slip');
+  if(slipEd.length) html+=`<p class="note"><b>Small slips (not counted):</b> ${slipEd.map(e=>`<span class="ex">${esc(e.from)}</span> → <span class="ex">${esc(e.to)}</span>`).join(', ')}</p>`;
+  else if(res.ok&&res.claudeSlips) html+=`<p class="note"><b>Small slips:</b> typos or diacritics, not counted as errors.</p>`;
   if(res.article&&res.arts) html+=`<p class="note"><b>Feminine article:</b> ${res.arts.map(([u,a])=>`you wrote <span class="ex">${esc(u)}</span>, correct is <span class="ex">${esc(a)}</span>`).join('; ')}. The ending -ă / -a changes the meaning (casă = a house, casa = the house), so this counts as an error.</p>`;
   if(res.near) html+=`<p class="note"><b>Close:</b> ${esc(res.near)}</p>`;
   if(!res.ok&&item.type!=='conj'&&item.type!=='ntable'&&!(item.noun&&res.other)){
-    if(given)html+=`<p>You wrote: <span class="ex">${esc(given)}</span></p>`;
-    if(!['translate','tiles','listen','fix'].includes(item.type)) html+=`<p>Correct: <b class="ex">${esc(item.answers[0])}</b></p>`;
-    if(res.correct&&norm(res.correct)!==norm(full)&&!item.noun) html+=`<p>Corrected: <span class="ex">${esc(res.correct)}</span></p>`;
-    else if(res.article&&['translate','tiles','listen','fix'].includes(item.type)&&res.correct) html+=`<p>Correct: <b class="ex">${esc(res.correct)}</b></p>`;
+    const tgt=(!item.noun&&given&&!['mc','nal'].includes(item.type))?(res.graded&&res.correct?res.correct:closestAnswer(given,item.answers)):'';
+    const d=tgt?diffHTML(given,tgt):null;
+    if(d&&!d.noisy&&d.changed) html+=`<div class="diff"><p><span class="dl">You wrote</span><span class="ro">${d.mine}</span></p><p><span class="dl">${res.graded?'Corrected':'Correct'}</span><span class="ro">${d.fixed}</span></p></div>`;
+    else {
+      if(given)html+=`<p>You wrote: <span class="ex">${esc(given)}</span></p>`;
+      if(!['translate','tiles','listen','fix'].includes(item.type)) html+=`<p>Correct: <b class="ex">${esc(item.answers[0])}</b></p>`;
+      if(res.correct&&norm(res.correct)!==norm(full)&&!item.noun) html+=`<p>Corrected: <span class="ex">${esc(res.correct)}</span></p>`;
+      else if(res.article&&['translate','tiles','listen','fix'].includes(item.type)&&res.correct) html+=`<p>Correct: <b class="ex">${esc(res.correct)}</b></p>`;
+    }
+    html+=editsHTML(res.edits);
   }
   if(res.claude) html+=`<p>${esc(res.claude)}</p>`;
   if(item.noun&&NOUNS[item.noun.l]) html+=nounFeedbackHTML(item,res,given);
@@ -2690,11 +2979,17 @@ ${chatTranscript(userMsg?n-1:n)}
 
 ${userMsg?`The learner just wrote: "${userMsg}"
 
-First check the learner's message for grammar, spelling, word choice and diacritics. Ignore capital letters and punctuation. Typos (one wrong, missing, extra or swapped letter) and missing or wrong diacritics are not mistakes: if those are the only problems, set ok to true and give the cleaned-up version as "corrected". Exception: a slip that changes the feminine article (casă vs casa, fată vs fata) or a grammatical ending counts as a mistake. Otherwise set ok to false, give a minimally corrected version, and one short English note per mistake, each with the best-fitting rule key from this list (or "" if none fits): ${RULE_KEYS_TEXT()}.
+First check the learner's message for grammar, spelling, word choice and diacritics. Ignore capital letters and punctuation. Typos (one wrong, missing, extra or swapped letter) and missing or wrong diacritics are not mistakes: if those are the only problems, set ok to true, give the cleaned-up version as "corrected" and list them as "slip" edits. Exception: a slip that changes the feminine article (casă vs casa, fată vs fata) or a grammatical ending counts as a mistake. Otherwise set ok to false and give a minimally corrected version. If nothing needs changing, ok is true, "corrected" is the message itself and "edits" is empty.
+${FB_EDIT_SPEC}
+Rule keys: ${RULE_KEYS_TEXT()}
+
+Examples of checks:
+${fbExamplesFor(chatRules(),true).map(fbExampleText).join('\n\n')}
+
 Then reply in role.
 
 Reply with only this JSON:
-{"check":{"ok":true,"corrected":"…","notes":[{"note":"…","rule":"…"}]},"reply":"…","reply_en":"English translation of your reply","done":false}`
+{"check":{"ok":true,"corrected":"…","edits":[{"from":"…","to":"…","cat":"…","rule":"…","why":"…","hint":"…"}]},"reply":"…","reply_en":"English translation of your reply","done":false}`
 :`Open the conversation in role with a greeting and a first question.
 
 Reply with only this JSON:
@@ -2717,9 +3012,18 @@ async function chatCall(userMsg){
     if(CHAT!==chat||chat.done)return;
     if(!r||typeof r.reply!=='string'||!r.reply.trim())throw {code:'invalid_json'};
     if(me){
-      const c=r.check||{};
-      me.check={ok:!!c.ok, corrected:String(c.corrected||''), notes:(Array.isArray(c.notes)?c.notes:[]).filter(x=>x&&x.note).map(x=>({note:String(x.note), rule:RULES[x.rule]?x.rule:''}))};
-      if(!me.check.ok&&!me.check.notes.length&&fold(me.check.corrected)===fold(me.text)) me.check.ok=true;
+      const c=r.check||{}, corrected=String(c.corrected||'').trim()||me.text;
+      let edits=cleanEdits(me.text,corrected,c.edits);
+      if(norm(corrected)!==norm(me.text)&&!edits.some(e=>e.cat!=='slip')){
+        const extra=editsFromDiff(me.text,corrected).filter(x=>!edits.some(y=>fbHas(x.from,y.from)&&fbHas(x.to,y.to)));
+        if(!c.ok||extra.some(e=>e.cat!=='slip'))edits=edits.concat(extra);
+      }
+      // Older replies may still use notes; keep them as reasons.
+      const oldNotes=(Array.isArray(c.notes)?c.notes:[]).filter(x=>x&&x.note).map(x=>({note:String(x.note), rule:RULES[x.rule]?x.rule:''}));
+      const errs=edits.filter(e=>e.cat!=='slip');
+      // A correction that changes nothing (or only slips) is no correction: the message counts as clean.
+      me.check={ok:!errs.length&&!(oldNotes.length&&norm(corrected)!==norm(me.text)), corrected, edits,
+        notes:errs.length?errs.filter(e=>e.why||e.rule).map(e=>({note:e.why||FB_CATS[e.cat].label, rule:e.rule})):oldNotes};
       P.talk.messages=(P.talk.messages||0)+1;
       P.xp=(P.xp||0)+(me.check.ok?5:2); me.gain=me.check.ok?5:2;
       if(me.check.ok) P.talk.clean=(P.talk.clean||0)+1;
@@ -2770,6 +3074,8 @@ function renderChat(scrollDown=true){
     let h=`<div class="bubble me"><span class="ro">${esc(t.text)}</span></div>`;
     if(t.check){
       if(t.check.ok) h+= (t.check.corrected&&norm(t.check.corrected)!==norm(t.text))?`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}. Small slips fixed (not counted):</span><span class="ro">${esc(t.check.corrected)}</span></div>`:`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}</span></div>`;
+      else if(t.check.edits){ const d=diffHTML(t.text,t.check.corrected), sl=t.check.edits.filter(e=>e.cat==='slip');
+        h+=`<div class="corr"><span>Better:</span><span class="ro">${d.noisy?esc(t.check.corrected):d.fixed}</span>${editsHTML(t.check.edits)}${sl.length?`<span class="tmeta">Small slips (not counted): ${sl.map(e=>esc(e.from)+' → '+esc(e.to)).join(', ')}</span>`:''}</div>` }
       else h+=`<div class="corr"><span>Better:</span><span class="ro">${esc(t.check.corrected)}</span>${t.check.notes.map(x=>`<span>${esc(x.note)}</span>${x.rule?`<button data-act="rulesFromEx" data-t="${RULES[x.rule].t}">Rule: ${esc(RULES[x.rule].label)} →</button>`:''}`).join('')}</div>`;
     }
     return h;
@@ -3329,11 +3635,11 @@ function scoreAnswer(item,res){
     P.articleRun=(res.ok&&!res.article)?(P.articleRun||0)+1:0;
     P.bestArticleRun=Math.max(P.bestArticleRun||0,P.articleRun);
   }
-  if(S.kind!=='daily'||!P.daily){ if(res.ok){P.xp=(P.xp||0)+5; res.gain=5} return }
+  if(S.kind!=='daily'||!P.daily){ if(res.ok){const g=res.second?3:5; P.xp=(P.xp||0)+g; res.gain=g} return }
   const D=P.daily;
   if(res.ok){
     D.combo=(D.combo||0)+1; const mult=D.combo>=6?3:D.combo>=3?2:1;
-    const gain=(item.block==='challenge'?20:10)*mult;
+    const gain=Math.ceil((item.block==='challenge'?20:10)*mult/(res.second?2:1));
     D.points=(D.points||0)+gain; P.xp=(P.xp||0)+gain;
     D.maxCombo=Math.max(D.maxCombo||0,D.combo); P.bestCombo=Math.max(P.bestCombo||0,D.maxCombo);
     res.gain=gain; res.mult=mult; res.combo=D.combo;
@@ -3839,7 +4145,11 @@ document.addEventListener('click',e=>{
   else if(a==='apDetails')openAppealSheet(b.dataset.id);
   else if(a==='apClose'){const x=$('#apSheet'); if(x)x.remove()}
   else if(a==='apRetry'){const x=(P.appeals||[]).find(y=>y.id===b.dataset.id); if(x){x.status='pending'; x.tries=0; save(); render(); runAppeals()}}
-  else if(a==='next'){ S.idx++; S.answered=false; S.autoplay=true; if(S.kind==='daily'&&P.daily){P.daily.idx=S.idx; save()} render(); window.scrollTo(0,0) }
+  else if(a==='showAnswer'){ if(S&&S.retry&&S.retry.idx===S.idx&&!S.answered){const R=S.retry; finishItem(S.items[S.idx],R.res,R.given)} }
+  else if(a==='notFinished'){ if(S&&S.retry&&S.retry.idx===S.idx&&!S.answered&&!(S.undone||[]).includes(S.idx)){
+      S.undone=(S.undone||[]).concat(S.idx); S.retryUsed[S.idx]=false; S.retry=null; $('#fb').innerHTML='';
+      $('#act').innerHTML=`<button class="btn primary" id="checkBtn" data-act="check" style="text-align:center">Check</button>`; const x=$('#ans'); if(x)x.focus({preventScroll:true}) } }
+  else if(a==='next'){ S.retry=null; S.idx++; S.answered=false; S.autoplay=true; if(S.kind==='daily'&&P.daily){P.daily.idx=S.idx; save()} render(); window.scrollTo(0,0) }
   else if(a==='done')endSession();
   else if(a==='quit'){ if(needsQuitConfirm())showQuitConfirm(); else endSession() }
   else if(a==='quitYes')endSession();

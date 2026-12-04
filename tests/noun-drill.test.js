@@ -78,6 +78,13 @@ const { chromium, APP, OUT } = require('./helpers');
     else if(it.type==='ntable'){ for(let c=0;c<it.answers.length;c++) await p.fill('#c'+c, wrong&&c===1?'xx':it.answers[c]); await p.click('#checkBtn') }
     else { await p.fill('#ans', wrong?(await p.evaluate(l=>nounForms(l,'def')[0]==S.items[S.idx].answers[0]?nounForms(l,'sg')[0]:nounForms(l,'def')[0],it.noun.l)):it.answers[0]); if(!shots[it.type+(wrong?'-q':'')]){shots[it.type+(wrong?'-q':'')]=1; await p.screenshot({path:OUT+`/noun-${it.type}-question.png`})} await p.click('#checkBtn') }
     await p.waitForTimeout(30);
+    if(wrong&&it.type!=='nal'&&it.type!=='ntable'){
+      // A typed wrong answer first gets one more try: the card names the kind of form, not the answer.
+      const tr=await p.textContent('#fb'); assert.ok(/Try once more/.test(tr)&&/is the form for/.test(tr),'retry card: '+tr.slice(0,160));
+      assert.ok(!tr.includes(it.answers[0]),'retry card must not give the answer');
+      if(!shots[it.type+'-retry']){shots[it.type+'-retry']=1; await p.locator('#fb').scrollIntoViewIfNeeded(); await p.screenshot({path:OUT+`/noun-${it.type}-retry.png`})}
+      await p.click('[data-act="showAnswer"]'); await p.waitForTimeout(30);
+    }
     const fb=await p.textContent('#fb');
     if(!shots[it.type]){shots[it.type]=1; await p.locator('#fb').scrollIntoViewIfNeeded(); await p.screenshot({path:OUT+`/noun-${it.type}${wrong?'-wrong':''}.png`})}
     if(wrong&&it.type!=='nal'&&it.type!=='ntable') assert.ok(/is “/.test(fb),'wrong answer names the other form: '+fb.slice(0,120));
@@ -107,6 +114,7 @@ const { chromium, APP, OUT } = require('./helpers');
   const gi=await q.evaluate(()=>{const i=S.items.findIndex(x=>x.type==='ngap'&&x.src==='ai'); S.idx=i; S.answered=false; render(); return i});
   await q.screenshot({path:OUT+'/noun-ngap-ai-dark.png'});
   await q.fill('#ans','x'); await q.click('#checkBtn'); await q.waitForTimeout(30);
+  await q.click('[data-act="showAnswer"]'); await q.waitForTimeout(30);
   await q.locator('#fb').scrollIntoViewIfNeeded(); await q.screenshot({path:OUT+'/noun-feedback-dark.png'});
 
   // 8. Daily set: a "Noun forms" block of three items, ready without the AI.
