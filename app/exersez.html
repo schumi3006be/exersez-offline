@@ -618,6 +618,7 @@ input.answer, textarea.answer, .opt, .tline{background:var(--surface); border-ra
 .modeline{font-size:.86rem; display:block; margin-top:2px}
 .modeline .rulelink{padding:6px 0; min-height:36px; font-size:.86rem}
 .report{gap:12px}
+.leftover .ro{font-family:var(--ro); font-size:1.05rem; overflow-wrap:anywhere; user-select:text}
 .coach{display:flex; flex-direction:column; gap:8px; background:var(--accent-soft); border-radius:16px; padding:12px 14px; font-size:.95rem}
 .keep{display:flex; flex-direction:column; gap:2px}
 ol.rep{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; counter-reset:rep}
@@ -1811,13 +1812,16 @@ try{const raw=localStorage.getItem(LS); if(raw)P=normalize(JSON.parse(raw))}catc
 
 let db=null, uid=null, sampleFn=null, saving=false, dirty=false, flushTimer=null, remoteReady=false, saveState='local';
 function docRef(){return db.doc('data/users/'+uid+'/progress')}
+// Until the saved progress has loaded (remoteReady), changes don't count as newer: otherwise a device opened with an
+// old local copy (a new day's plan is saved on opening) would win against the other device's newer answers.
+let preSync=false;
 function save(){
-  P.updatedAt=Date.now();
+  if(remoteReady)P.updatedAt=Date.now(); else preSync=true;
   try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}
   dirty=true; clearTimeout(flushTimer); flushTimer=setTimeout(flush,700);
 }
 async function flush(){
-  if(!db||!uid||saving||!dirty)return;
+  if(!db||!uid||saving||!dirty||!remoteReady)return;
   saving=true; dirty=false;
   try{await docRef().set(JSON.parse(JSON.stringify(P))); saveState='synced'}
   catch(e){ saveState='error'; if(e&&['invalid_argument','revoked','not_granted','capability_disabled','capability_removed'].includes(e.code)) db=null; else dirty=true; }
@@ -1829,8 +1833,30 @@ async function flush(){
 function flushNow(){ if(dirty&&db&&!saving){clearTimeout(flushTimer); flush()} }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden')flushNow() });
 window.addEventListener('pagehide',flushNow);
+// The saved progress has loaded (or there is none to load): changes made before now get a fresh time stamp,
+// and a tap that was waiting for it runs.
+function syncDone(){
+  if(remoteReady)return;
+  remoteReady=true;
+  if(preSync){preSync=false; P.updatedAt=Date.now(); try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){} dirty=true}
+  if(dirty){clearTimeout(flushTimer); flushTimer=setTimeout(flush,700)}
+  const w=SYNC_WAIT; SYNC_WAIT=null; if(w)w.go();
+}
+// Taps that change progress wait (briefly) for the saved progress; moving between tabs and sheets doesn't.
+const SYNC_FREE=new Set(['tab','appearance','closeSheet','freezeInfo']);
+let SYNC_WAIT=null;
+function waitForSync(b){
+  const sel=!b.nodeType?'':'[data-act="'+b.dataset.act+'"]'+Object.entries(b.dataset).filter(([k])=>k!=='act').map(([k,v])=>`[data-${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
+  if(SYNC_WAIT)clearTimeout(SYNC_WAIT.timer);
+  const w={go(){ clearTimeout(w.timer); const t=document.getElementById('toast'); if(t&&t.dataset.sync)t.remove();
+    const el=b.isConnected||!b.nodeType?b:document.querySelector(sel); if(el)el.click() }};
+  w.slow=setTimeout(()=>{ if(SYNC_WAIT===w){toast('Loading your progress…'); const t=document.getElementById('toast'); if(t)t.dataset.sync='1'} },350);
+  // the database doesn't answer: go ahead with what this device has rather than block him
+  w.timer=setTimeout(()=>{ if(SYNC_WAIT===w)syncDone() },8000);
+  SYNC_WAIT=w;
+}
 async function initRuntime(){
-  try{ await initRuntimeInner() } finally { remoteReady=true }
+  try{ await initRuntimeInner() } finally { syncDone() }
 }
 function userIsTyping(){ return [...document.querySelectorAll('#view input, #view textarea')].some(el=>!el.disabled&&(el===document.activeElement||el.value.trim())) }
 async function initRuntimeInner(){
@@ -1845,9 +1871,9 @@ async function initRuntimeInner(){
     const snap=await docRef().get(); saveState='synced';
     if(snap.exists){
       const remote=normalize(JSON.parse(JSON.stringify(snap.data())));
-      if((remote.updatedAt||0)>=(P.updatedAt||0)){P=remote; try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){} applyAudioUI(); remoteReady=true; if(view!=='session'&&view!=='chat'&&!userIsTyping())render(); runAppeals()}
-      else {dirty=true; flush()}
-    } else if(P.updatedAt){dirty=true; flush()}
+      if((remote.updatedAt||0)>=(P.updatedAt||0)){P=remote; preSync=false; dirty=false; try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){} applyAudioUI(); if(view!=='session'&&view!=='chat'&&!userIsTyping())render(); syncDone(); runAppeals()}
+      else {syncDone(); dirty=true; flush()}
+    } else if(P.updatedAt||preSync){syncDone(); dirty=true; flush()}
   }catch(e){db=null}
 }
 
@@ -2012,7 +2038,8 @@ const AUDIO_ON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6
 const AUDIO_OFF_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
 function applyAudioUI(){const b=$('#audioBtn'); b.setAttribute('aria-pressed',P.audio?'true':'false'); $('#audioLabel').textContent=P.audio?'Audio on':'Audio off'; $('#audioIcon').innerHTML=P.audio?AUDIO_ON_SVG:AUDIO_OFF_SVG; const sh=document.querySelector('#wordSheet .switchrow[data-act="audioToggle"]'); if(sh)sh.setAttribute('aria-checked',P.audio?'true':'false')}
 function lookOpen(){return !!document.querySelector('#wordSheet .themes')}
-function toggleAudio(){P.audio=!P.audio; applyAudioUI(); save(); if(!P.audio&&'speechSynthesis' in window)speechSynthesis.cancel(); if(!P.audio&&AUD)audStop(); const lk=lookOpen(); if(view==='home'||view==='words'||view==='daily'||view==='read')render(); else if(view==='story'){const y=window.scrollY; render(); window.scrollTo(0,y)} else if(view==='session'&&S&&!S.answered&&S.items[S.idx]&&S.items[S.idx].type==='listen')render(); if(lk&&!lookOpen())openAppearance()}
+function toggleAudio(){ if(!remoteReady){waitForSync({dataset:{act:'audioToggleBtn'}, isConnected:false, click:toggleAudio}); return}
+  P.audio=!P.audio; applyAudioUI(); save(); if(!P.audio&&'speechSynthesis' in window)speechSynthesis.cancel(); if(!P.audio&&AUD)audStop(); const lk=lookOpen(); if(view==='home'||view==='words'||view==='daily'||view==='read')render(); else if(view==='story'){const y=window.scrollY; render(); window.scrollTo(0,y)} else if(view==='session'&&S&&!S.answered&&S.items[S.idx]&&S.items[S.idx].type==='listen')render(); if(lk&&!lookOpen())openAppearance()}
 $('#audioBtn').addEventListener('click',toggleAudio);
 /* Appearance: follow the device, or always light / dark. Kept per device, like the voice. */
 const LOOK_KEY='exersez-appearance';
@@ -3555,7 +3582,9 @@ function renderChat(scrollDown=true){
     return h;
   }).join('');
   const err=CHAT.error?`<div class="banner">${CHAT.error==='not_available'?'Conversations need Claude, which isn\'t available on this page right now.':esc(errorCopy(CHAT.error))} ${CHAT.error!=='not_available'?'<button class="rulelink" data-act="chatRetry">Try again</button>':''}</div>`:'';
-  const composer=CHAT.done?reportHTML()
+  // The chat ended (by him or the partner) while he was still writing: keep that text below the report.
+  const left=CHAT.done&&(CHAT.draft||'').trim()?`<section class="card leftover"><p class="label">You were still writing</p><p class="ro" lang="ro">${esc(CHAT.draft.trim())}</p><div class="row"><button class="btn small secondary" data-act="copyDraft">Copy</button><span class="tmeta" id="copyMsg"></span></div></section>`:'';
+  const composer=CHAT.done?reportHTML()+left
     :`<div class="composer">
       ${CHAT.sugg==='loading'?'<p class="typing">Thinking of a reply…</p>':CHAT.sugg?`<button class="sugg" data-act="useSugg">${esc(CHAT.sugg.ro)}<small>${esc(CHAT.sugg.en)} · tap to use</small></button>`:''}
       <textarea id="chatIn" lang="ro" spellcheck="false" autocapitalize="sentences" placeholder="Write in Romanian…" ${CHAT.busy?'':''}>${esc(CHAT.draft||'')}</textarea>
@@ -5205,6 +5234,9 @@ function handleExtra(a,b){
     case 'talkCustom': {const el=$('#customSc'); const t=(el&&el.value||'').trim(); if(!t){if(el)el.focus(); return true}
       startChat({id:'custom',en:'Your situation',ro:'',you:t,ai:'the most natural conversation partner for this situation',goal:'Handle this situation in Romanian: '+t}); return true}
     case 'chatSend': sendChat(); return true;
+    case 'copyDraft': {const txt=(CHAT&&CHAT.draft||'').trim(), m=$('#copyMsg'), ok=()=>{if(m)m.textContent='Copied'};
+      const sel=()=>{const p=document.querySelector('.leftover .ro'); if(p){const r=document.createRange(); r.selectNodeContents(p); const g=getSelection(); g.removeAllRanges(); g.addRange(r); if(m)m.textContent='Selected: copy it from the menu'}};
+      try{ navigator.clipboard.writeText(txt).then(ok,sel) }catch(e){ sel() } return true}
     case 'corrToggle': {const t=CHAT&&CHAT.turns[+b.dataset.i]; if(t){const el=b.closest('.corr'); t.open=!(el&&el.classList.contains('open')); renderChat(false)} return true}
     case 'chatHelp': suggestReply(); return true;
     case 'useSugg': {const el=$('#chatIn'); if(el&&CHAT&&CHAT.sugg&&CHAT.sugg.ro){el.value=CHAT.sugg.ro; el.focus()} return true}
@@ -5281,6 +5313,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   LAST_EV=e; const b=e.target.closest('[data-act]'); if(!b)return;
   const a=b.dataset.act, t=b.dataset.t;
+  if(!remoteReady&&!SYNC_FREE.has(a)){e.preventDefault(); waitForSync(b); return}
   if(a==='tab'){view=b.dataset.v; render(); window.scrollTo(0,0)}
   else if(a==='smart')startSession({});
   else if(a==='mixed')startSession({mixed:true});
@@ -5343,7 +5376,7 @@ document.addEventListener('click',e=>{
   else if(a==='resetNo'){render()}
 });
 document.addEventListener('keydown',e=>{
-  if(view==='chat'&&e.target.id==='chatIn'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault(); sendChat(); return}
+  // Talk box: Enter is a new line like in every textarea (agreed rule); sending is the Send button.
   if(view!=='session'||!S||e.key!=='Enter'||e.shiftKey)return;
   if(S.answered){const n=document.querySelector('[data-act="next"]'); if(n){e.preventDefault(); n.click()} return}
   if(e.target.tagName==='TEXTAREA'){ e.preventDefault(); if(e.ctrlKey||e.metaKey)doCheck(); return }
