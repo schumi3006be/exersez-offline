@@ -1,0 +1,498 @@
+# Core A2–B1 nouns for the noun drill.  Format: lemma | English gloss | theme
+# The gloss names the meaning we want (it picks the right Wiktionary entry when a word has several)
+# and is shown in the drill. Lines starting with # are ignored; theme "-" marks a line kept as a note but
+# skipped by the build (multi-word terms, plural-only words, days of the week, duplicates).
+
+# family
+om | person, man | family
+femeie | woman | family
+bărbat | man | family
+copil | child | family
+mamă | mother | family
+tată | father | family
+frate | brother | family
+soră | sister | family
+fiu | son | family
+fiică | daughter | family
+bunic | grandfather | family
+bunică | grandmother | family
+unchi | uncle | family
+mătușă | aunt | family
+văr | cousin (male) | family
+verișoară | cousin (female) | family
+nepot | nephew, grandson | family
+nepoată | niece, granddaughter | family
+soț | husband | family
+soție | wife | family
+părinte | parent | family
+familie | family | family
+prieten | friend (male) | family
+prietenă | friend (female) | family
+vecin | neighbour (male) | family
+vecină | neighbour (female) | family
+băiat | boy | family
+fată | girl | family
+nuntă | wedding | family
+naștere | birth | family
+zi de naștere | birthday | -
+iubit | boyfriend | family
+iubită | girlfriend | family
+socru | father-in-law | family
+soacră | mother-in-law | family
+bebeluș | baby | family
+domn | gentleman, Mr | family
+doamnă | lady, Mrs | family
+
+# food
+mâncare | food | food
+pâine | bread | food
+apă | water | food
+vin | wine | food
+bere | beer | food
+cafea | coffee | food
+ceai | tea | food
+lapte | milk | food
+brânză | cheese | food
+ou | egg | food
+carne | meat | food
+pui | chicken | food
+pește | fish | food
+supă | soup | food
+ciorbă | sour soup | food
+salată | salad | food
+legumă | vegetable | food
+fruct | fruit | food
+măr | apple | food
+pară | pear | food
+portocală | orange | food
+banană | banana | food
+roșie | tomato | food
+cartof | potato | food
+ceapă | onion | food
+usturoi | garlic | food
+morcov | carrot | food
+castravete | cucumber | food
+ardei | pepper | food
+orez | rice | food
+zahăr | sugar | food
+sare | salt | food
+ulei | oil | food
+unt | butter | food
+prăjitură | cake | food
+tort | cake (layered) | food
+ciocolată | chocolate | food
+mic dejun | breakfast | -
+prânz | lunch | food
+cină | dinner | food
+masă | table, meal | food
+restaurant | restaurant | food
+chelner | waiter | food
+meniu | menu | food
+farfurie | plate | food
+pahar | glass | food
+ceașcă | cup | food
+lingură | spoon | food
+furculiță | fork | food
+cuțit | knife | food
+sticlă | bottle | food
+rețetă | recipe | food
+bucătar | cook | food
+gust | taste | food
+sarma | stuffed cabbage roll | food
+mămăligă | polenta | food
+
+# shopping
+magazin | shop | shopping
+piață | market | shopping
+bani | money | -
+leu | leu (currency) | shopping
+ban | ban (coin) | shopping
+preț | price | shopping
+bon | receipt | shopping
+casă de marcat | till | -
+coș | basket | shopping
+pungă | bag (plastic) | shopping
+sacoșă | shopping bag | shopping
+reducere | discount | shopping
+ofertă | offer | shopping
+card | card | shopping
+cont | account | shopping
+bancă | bank | shopping
+vânzător | shop assistant (male) | shopping
+vânzătoare | shop assistant (female) | shopping
+client | customer | shopping
+cumpărătură | purchase | shopping
+produs | product | shopping
+cadou | present, gift | shopping
+mărime | size | shopping
+cutie | box | shopping
+kilogram | kilogram | shopping
+bucată | piece | shopping
+chitanță | receipt | shopping
+factură | invoice, bill | shopping
+
+# clothes
+haină | coat, garment | clothes
+cămașă | shirt | clothes
+bluză | blouse | clothes
+pantalon | trousers | clothes
+fustă | skirt | clothes
+rochie | dress | clothes
+pantof | shoe | clothes
+gheată | boot | clothes
+șosetă | sock | clothes
+pulover | sweater | clothes
+geacă | jacket | clothes
+palton | overcoat | clothes
+pălărie | hat | clothes
+căciulă | winter cap | clothes
+mănușă | glove | clothes
+fular | scarf | clothes
+cravată | tie | clothes
+curea | belt | clothes
+geantă | bag, handbag | clothes
+buzunar | pocket | clothes
+nasture | button | clothes
+costum | suit | clothes
+tricou | T-shirt | clothes
+ochelari | glasses | -
+ceas | watch, clock | clothes
+inel | ring | clothes
+
+# home
+casă | house | home
+apartament | flat, apartment | home
+bloc | block of flats | home
+cameră | room | home
+bucătărie | kitchen | home
+baie | bathroom | home
+dormitor | bedroom | home
+sufragerie | living room | home
+balcon | balcony | home
+ușă | door | home
+fereastră | window | home
+geam | window pane | home
+perete | wall | home
+podea | floor | home
+tavan | ceiling | home
+scară | staircase, ladder | home
+etaj | floor, storey | home
+lift | lift | home
+cheie | key | home
+pat | bed | home
+scaun | chair | home
+fotoliu | armchair | home
+canapea | sofa | home
+dulap | wardrobe, cupboard | home
+raft | shelf | home
+lampă | lamp | home
+oglindă | mirror | home
+frigider | fridge | home
+aragaz | cooker | home
+mașină de spălat | washing machine | -
+chirie | rent | home
+proprietar | landlord, owner | home
+chiriaș | tenant | home
+contract | contract | home
+grădină | garden | home
+curte | yard | home
+acoperiș | roof | home
+încălzire | heating | home
+lumină | light | home
+covor | carpet | home
+perdea | curtain | home
+pernă | pillow | home
+plapumă | duvet | home
+prosop | towel | home
+săpun | soap | home
+
+# town
+oraș | town, city | town
+sat | village | town
+stradă | street | town
+bulevard | boulevard | town
+piață | square | -
+parc | park | town
+pod | bridge | town
+colț | corner | town
+intersecție | crossroads | town
+semafor | traffic light | town
+trotuar | pavement | town
+clădire | building | town
+biserică | church | town
+muzeu | museum | town
+teatru | theatre | town
+cinema | cinema | town
+bibliotecă | library | town
+școală | school | town
+spital | hospital | town
+farmacie | pharmacy | town
+poștă | post office | town
+primărie | town hall | town
+poliție | police | town
+hotel | hotel | town
+cafenea | café | town
+centru | centre | town
+cartier | neighbourhood | town
+adresă | address | town
+hartă | map | town
+direcție | direction | town
+drum | road, way | town
+stânga | left | -
+dreapta | right | -
+monument | monument | town
+statuie | statue | town
+
+# travel
+călătorie | journey, trip | travel
+tren | train | travel
+gară | railway station | travel
+autobuz | bus | travel
+tramvai | tram | travel
+metrou | underground | travel
+mașină | car | travel
+taxi | taxi | travel
+avion | plane | travel
+aeroport | airport | travel
+bilet | ticket | travel
+peron | platform | travel
+vagon | carriage | travel
+loc | seat, place | travel
+bagaj | luggage | travel
+valiză | suitcase | travel
+rucsac | rucksack | travel
+pașaport | passport | travel
+buletin | identity card | travel
+graniță | border | travel
+vacanță | holiday | travel
+excursie | trip, excursion | travel
+turist | tourist | travel
+ghid | guide | travel
+cameră de hotel | hotel room | -
+rezervare | booking | travel
+plecare | departure | travel
+sosire | arrival | travel
+întârziere | delay | travel
+stație | stop (bus, tram) | travel
+șofer | driver | travel
+bicicletă | bicycle | travel
+munte | mountain | travel
+mare | sea | travel
+plajă | beach | travel
+râu | river | travel
+lac | lake | travel
+pădure | forest | travel
+țară | country | travel
+străinătate | abroad | travel
+
+# health
+sănătate | health | health
+doctor | doctor | health
+medic | doctor | health
+asistentă | nurse | health
+boală | illness | health
+durere | pain | health
+febră | fever | health
+răceală | cold | health
+tuse | cough | health
+medicament | medicine | health
+pastilă | pill | health
+rețetă | prescription | -
+programare | appointment | health
+cap | head | health
+gât | neck, throat | health
+ochi | eye | health
+ureche | ear | health
+nas | nose | health
+gură | mouth | health
+dinte | tooth | health
+mână | hand | health
+braț | arm | health
+deget | finger | health
+picior | leg, foot | health
+genunchi | knee | health
+spate | back | health
+burtă | belly | health
+stomac | stomach | health
+inimă | heart | health
+corp | body | health
+sânge | blood | health
+dentist | dentist | health
+analiză | test (medical) | health
+asigurare | insurance | health
+urgență | emergency | health
+ambulanță | ambulance | health
+
+# weather
+vreme | weather | weather
+soare | sun | weather
+ploaie | rain | weather
+zăpadă | snow | weather
+vânt | wind | weather
+nor | cloud | weather
+furtună | storm | weather
+ceață | fog | weather
+cer | sky | weather
+grad | degree | weather
+temperatură | temperature | weather
+anotimp | season | weather
+primăvară | spring | weather
+vară | summer | weather
+toamnă | autumn | weather
+iarnă | winter | weather
+frig | cold | weather
+căldură | heat | weather
+umbrelă | umbrella | weather
+stea | star | weather
+lună | moon, month | weather
+
+# time
+timp | time | time
+oră | hour | time
+minut | minute | time
+secundă | second | time
+zi | day | time
+noapte | night | time
+dimineață | morning | time
+seară | evening | time
+după-amiază | afternoon | time
+săptămână | week | time
+an | year | time
+dată | date | time
+calendar | calendar | time
+termen | deadline | time
+întâlnire | meeting | time
+weekend | weekend | time
+sfârșit | end | time
+început | beginning | time
+moment | moment | time
+pauză | break | time
+luni | Monday | -
+duminică | Sunday | time
+sâmbătă | Saturday | time
+vineri | Friday | -
+
+# work
+muncă | work | work
+serviciu | job | work
+slujbă | job | work
+birou | office, desk | work
+firmă | company | work
+companie | company | work
+șef | boss (male) | work
+șefă | boss (female) | work
+coleg | colleague (male) | work
+colegă | colleague (female) | work
+angajat | employee | work
+salariu | salary | work
+ședință | meeting | work
+proiect | project | work
+sarcină | task | work
+raport | report | work
+document | document | work
+dosar | file, folder | work
+calculator | computer | work
+telefon | phone | work
+mesaj | message | work
+scrisoare | letter | work
+e-mail | e-mail | work
+problemă | problem | work
+soluție | solution | work
+întrebare | question | work
+răspuns | answer | work
+idee | idea | work
+decizie | decision | work
+experiență | experience | work
+meserie | trade, profession | work
+profesor | teacher (male) | work
+profesoară | teacher (female) | work
+inginer | engineer | work
+avocat | lawyer | work
+interviu | interview | work
+concediu | leave | work
+program | schedule, working hours | work
+clientă | customer (female) | work
+
+# hobbies
+hobby | hobby | hobbies
+sport | sport | hobbies
+fotbal | football | hobbies
+meci | match | hobbies
+echipă | team | hobbies
+joc | game | hobbies
+carte | book | hobbies
+roman | novel | hobbies
+film | film | hobbies
+muzică | music | hobbies
+cântec | song | hobbies
+concert | concert | hobbies
+chitară | guitar | hobbies
+pian | piano | hobbies
+pictură | painting | hobbies
+fotografie | photo | hobbies
+plimbare | walk | hobbies
+alergare | running | hobbies
+înot | swimming | hobbies
+schi | skiing | hobbies
+drumeție | hike | hobbies
+cort | tent | hobbies
+pescuit | fishing | hobbies
+grădinărit | gardening | hobbies
+bucătărie | cuisine | -
+petrecere | party | hobbies
+dans | dance | hobbies
+câine | dog | hobbies
+pisică | cat | hobbies
+cal | horse | hobbies
+pasăre | bird | hobbies
+floare | flower | hobbies
+copac | tree | hobbies
+
+# culture
+sărbătoare | holiday, celebration | culture
+Crăciun | Christmas | -
+Paște | Easter | -
+tradiție | tradition | culture
+obicei | custom | culture
+limbă | language | culture
+cuvânt | word | culture
+istorie | history | culture
+poveste | story | culture
+poezie | poem | culture
+artă | art | culture
+cultură | culture | culture
+popor | people, nation | culture
+țăran | peasant | culture
+regiune | region | culture
+capitală | capital | culture
+castel | castle | culture
+mănăstire | monastery | culture
+costum popular | folk costume | -
+mărțișor | March token | culture
+colind | carol | culture
+cozonac | sweet bread | culture
+ou roșu | red egg | -
+vin fiert | mulled wine | -
+nume | name | culture
+lucru | thing | culture
+viață | life | culture
+lume | world, people | culture
+dragoste | love | culture
+prietenie | friendship | culture
+noroc | luck | culture
+dor | longing | culture
+vis | dream | culture
+gând | thought | culture
+sfat | advice | culture
+grijă | care, worry | culture
+bucurie | joy | culture
+greșeală | mistake | culture
+exemplu | example | culture
+parte | part | culture
+număr | number | culture
+lecție | lesson | culture
+exercițiu | exercise | culture
+student | student | culture
+elev | pupil | culture
+clasă | class | culture
+examen | exam | culture
