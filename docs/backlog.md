@@ -4,7 +4,7 @@ Items agreed with Chris that aren't in the research roadmap (`docs/feature-roadm
 
 ## UI rework
 
-Status: first pass built 4 Dec 2026 (palette, theme switch, glass bars, tab bar, Today, Practice, Progress, finish screen). Second pass 4 Dec 2026: ideas 5 and 8 and the feedback length. Ideas 3, 6, 7 and 9 below are still open. Added 3 Dec 2026.
+Status: first pass built 4 Dec 2026 (palette, theme switch, glass bars, tab bar, Today, Practice, Progress, finish screen). Second pass 4 Dec 2026: ideas 5 and 8 and the feedback length. Third pass 4 Dec 2026: ideas 3, 6, 7 and 9 (test: `tests/ui-second-pass.test.js`). All nine ideas are built. Added 3 Dec 2026.
 
 Rework the app's look and layout.
 
@@ -31,16 +31,22 @@ Practice, Progress, daily set finished). Chris liked them, **with the tab bar**.
    weakest first with a ring each. *Built.*
 2. **Progress tab:** calendar, totals, right answers per topic, badge shelf, next badge, streak freezes. *Built*
    (the month calendar keeps its score colours).
-3. **Talk tab:** scenario cards, corrections folded under each message, "End and summarise" (roadmap item 3).
+3. **Talk tab:** scenario cards, corrections folded under each message, "End and summarise" (roadmap item 3). *Built*
+   (cards with an icon, the Romanian title and how often each was done; in Accuracy each correction is one line,
+   "✓ Correct · +5" or "✎ 2 things to fix · +2", the newest open, older ones a tap away).
 4. **Finishing the daily set:** a full ring with a small tricolour burst, the day's numbers, streak and next
    badge. *Built* (with "Done"; the rules to review stay listed below).
 5. **Short vibration** on Android for right / wrong (`navigator.vibrate`), with a switch to turn it off. *Built*
    (short tap right, double tap wrong and on the retry hint; on by default; switch in Appearance, per device).
-6. **Springy motion** for sheets and the ring, switched off when the phone asks for reduced motion.
-7. **Tablet layout:** side rail instead of the tab bar; exercise and feedback side by side.
+6. **Springy motion** for sheets and the ring, switched off when the phone asks for reduced motion. *Built* (sheets
+   spring up, feedback and new chat messages pop in, the Today ring grows when its value changes).
+7. **Tablet layout:** side rail instead of the tab bar; exercise and feedback side by side. *Built* for screens
+   900 px and wider (landscape tablet); portrait tablets keep the bottom bar and one column. The exercise is one
+   column until answered, then the feedback and Next sit on the right.
 8. **Text size slider** and a **"less glass"** switch (solid bars) for readability. *Built* as four steps
    (Small / Normal / Large / Larger, easier to hit than a slider) and a "Solid bars" switch, both in Appearance, per device.
-9. **Streak-freeze shields** shown on Home next to the streak.
+9. **Streak-freeze shields** shown on Home next to the streak. *Built* (two slots, filled for each freeze held;
+   tapping the streak explains freezes and shows progress to the next one).
 
 Observations from the 360×740 screenshots (Dec 2026), as starting points only:
 
