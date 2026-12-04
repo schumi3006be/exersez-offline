@@ -1824,6 +1824,11 @@ async function flush(){
   saving=false;
   if(dirty&&db){clearTimeout(flushTimer); flushTimer=setTimeout(flush,2000)}
 }
+// Leaving the app (home button, app switch, closing the tab): send the last answers now, not after the debounce,
+// so the other device doesn't start from older progress and overwrite them.
+function flushNow(){ if(dirty&&db&&!saving){clearTimeout(flushTimer); flush()} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden')flushNow() });
+window.addEventListener('pagehide',flushNow);
 async function initRuntime(){
   try{ await initRuntimeInner() } finally { remoteReady=true }
 }
@@ -2214,7 +2219,11 @@ function validVocab(o,theme){
 // A saved word's first review: a gap in the sentence it was saved from, asking for the form it had there.
 function ctxCard(key){
   const w=P.words[key]; if(!w||!w.ctx||w.ctxUsed||!w.ctx.s||!w.ctx.f)return null;
-  const {s,f}=w.ctx, at=s.indexOf(f); if(at<0)return null;
+  const {s,f}=w.ctx; let at=-1;
+  // where it was tapped; else the form as a whole word (a plain indexOf could land inside an earlier word: "pe" in "speră")
+  if(typeof w.ctx.a==='number'&&s.substr(w.ctx.a,f.length)===f)at=w.ctx.a;
+  else { const m=new RegExp('(^|[^\\p{L}])'+f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','u').exec(s); if(m)at=m.index+m[1].length }
+  if(at<0)return null;
   const same=norm(f)===norm(key);
   const it=validVocab({type:'gap', theme:w.theme||'', words:[{ro:key,en:w.en||'',info:w.info||''}],
     instruction:w.ctx.src==='talk'?'Fill the gap in a sentence from your conversation':w.ctx.src==='journey'?'Fill the gap in a sentence from your journey':'Fill the gap in a sentence from your story',
@@ -2912,9 +2921,18 @@ async function doCheck(choiceIdx){
       res.near='Right word. Check the article or the ending.';
     if(!res.ok && (item.type==='translate'||item.type==='fix') && sampleFn){
       S.answered=true; $('#act').innerHTML=`<div class="card loading" style="flex-direction:row;align-items:center"><div class="spinner"></div><p>Checking your ${item.type==='fix'?'sentence':'translation'}…</p></div>`;
+      const fr=$('#flagrow'); if(fr)fr.innerHTML='';   // no second opinion on an answer that is still being checked
       res=await gradeWithClaude(item,given);
       if(!S||S.items[S.idx]!==item)return;
       S.answered=false;
+      if(fr&&fr.isConnected)fr.innerHTML=flagRowHTML();
+      // Claude didn't answer: that is no verdict on his answer. Let him check again (once); after that the local check decides.
+      if(res.gradeError&&!((S.gradeFails=S.gradeFails||{})[S.idx]>=1)){
+        S.gradeFails[S.idx]=(S.gradeFails[S.idx]||0)+1;
+        if(R)renderRetry(false); else $('#act').innerHTML=`<button class="btn primary" id="checkBtn" data-act="check" style="text-align:center">Check</button>`;
+        toast('Your answer couldn\'t be checked just now. Tap Check to try again.');
+        return;
+      }
     }
   }
   if(!res.ok&&RETRY_TYPES.includes(item.type)&&!(S.retryUsed&&S.retryUsed[S.idx]))return startRetry(item,res,given);
@@ -3208,7 +3226,7 @@ Reply with only this JSON: {"verdict":"correct"|"wrong","corrected":"…","edits
 }
 // Turns Claude's reply into a result. {unchanged:true} = "wrong" without any change (ask again).
 function readGrade(given,r){
-  if(!r||typeof r!=='object')return {ok:false};
+  if(!r||typeof r!=='object')return {ok:false, gradeError:true};   // no usable reply: not a verdict on his answer
   const corrected=String(r.corrected||'').trim()||given, wrong=r.verdict!=='correct';
   let edits=cleanEdits(given,corrected,r.edits);
   if(wrong&&norm(corrected)===norm(given))return {unchanged:true, claude:String(r.feedback||'')};
@@ -3227,7 +3245,7 @@ async function gradeWithClaude(item,given){
       if(res.unchanged)return {ok:true, edits:[], graded:true, claude:'The checker found nothing to change, so this counts as correct.'};
     }
     return res;
-  }catch(e){ return {ok:false} }
+  }catch(e){ return {ok:false, gradeError:true} }
 }
 function inFull(full,ans,mark){
   if(!full||!ans)return '';
@@ -3478,7 +3496,12 @@ function finishChat(chat){
   if(ids.length){
     P.talkQueue=(P.talkQueue||[]).filter(q=>!ids.includes(q.id)).concat(ids.map(id=>({id, at:Date.now()})));
     const tg=talkTarget();
-    if(tg==='today-rebuild'){P.daily.plan=buildDailyPlan(); P.daily.items=[]}
+    if(tg==='today-rebuild'){
+      // the plan being replaced already took earlier reported errors off the queue: put them back first
+      const prev=P.daily.plan.filter(sl=>sl.talk&&sl.nb&&!ids.includes(sl.nb)&&!P.talkQueue.some(q=>q.id===sl.nb)).map(sl=>({id:sl.nb, at:Date.now()}));
+      P.talkQueue=prev.concat(P.talkQueue);
+      P.daily.plan=buildDailyPlan(); P.daily.items=[]
+    }
     where=tg==='tomorrow'?'tomorrow':'today';
   }
   chat.report={picks:picks.map(({t,g})=>({i:chat.turns.indexOf(t), n:g.n})), sent:mine.length, fixed:mine.filter(t=>!t.check.ok).length, where, note:sampleFn&&mine.length?'loading':null};
@@ -3520,6 +3543,7 @@ function reportHTML(){
 function renderChat(scrollDown=true){
   if(view!=='chat'||!CHAT)return;
   const old=$('#chatIn'); if(old)CHAT.draft=old.value;
+  const typing=!!old&&old===document.activeElement, sel=typing?[old.selectionStart,old.selectionEnd]:null;
   const sc=CHAT.sc;
   // Only bubbles added since the last draw get the pop-in animation.
   const seen=CHAT.seen||0, pop=i=>i>=seen?' pop':'';
@@ -3544,6 +3568,8 @@ function renderChat(scrollDown=true){
     <div class="chat">${bubbles}${CHAT.busy?'<p class="typing">Writing…</p>':''}</div>
     ${err}${composer}</div>`;
   CHAT.seen=CHAT.turns.length;
+  // a reply arriving while he types must not close the keyboard or move the caret
+  if(typing){const el=$('#chatIn'); if(el){el.focus({preventScroll:true}); try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   if(scrollDown)window.scrollTo(0,document.body.scrollHeight);
 }
 // The correction under one of his messages, folded to one line. The newest one starts open (accuracy mode);
@@ -3781,15 +3807,16 @@ Give its dictionary form and its meaning in this context. Reply with only this J
   if(!g){ t.err='The meaning couldn\'t be looked up just now. Close and tap the word again to retry.'; return tapDraw() }
   t.g=g; tapDraw();
 }
-function saveWord(g,form,sentence,src,theme){
+function saveWord(g,form,sentence,src,theme,pos){
   const now=Date.now(), w=P.words[g.lemma], ctx={s:sentence.trim(), f:form, src, at:now};
+  if(typeof pos==='number'){ const a=pos-(sentence.length-sentence.trimStart().length); if(a>=0&&ctx.s.substr(a,form.length)===form)ctx.a=a }   // where the form sits in ctx.s
   if(w){ if(w.s){w.s=Math.max(.4,w.s*.6); w.box=boxOf(w.s)} w.due=now; w.en=w.en||g.en; w.info=w.info||g.info; w.ctx=ctx; w.ctxUsed=false }
   else P.words[g.lemma]={en:g.en,info:g.info,theme:theme||'',seen:0,correct:0,box:0,due:now,last:0,ctx,ctxUsed:false};
   pruneWords(); save();
 }
 function tapSave(){
   const t=TAP; if(!t||!t.g)return;
-  saveWord(t.g,tapPhrase(),t.sentence,t.src,t.theme); t.saved=true;
+  saveWord(t.g,tapPhrase(),t.sentence,t.src,t.theme,t.toks[t.i].a); t.saved=true;
   if(t.src==='read'&&STORY&&STORY.data){ const st=STORY; if(!st.tapped.includes(t.g.lemma))st.tapped.push(t.g.lemma);
     // a single word is marked wherever it appears; a phrase only where it was saved
     if(t.i===t.j)st.forms.add(norm(t.toks[t.i].t)); else for(let n=t.i;n<=t.j;n++)st.marks.add(t.sk+':'+n);
@@ -4361,7 +4388,9 @@ async function generateDaily(sess,D,miss){
       line=line.trim().replace(/,$/,''); if(!line||line.startsWith('```'))return;
       try{const o=JSON.parse(line); const i=+o.slot; if(!slots.includes(i)||sess.items[i])return;
         const it=validDailyItem(o,D.plan[i]); if(!it)return;
-        sess.items[i]=it; D.items[i]=cleanItem(it); save();
+        // P may have been replaced meanwhile (undo, import, sync): store into today's set as it is now
+        const LD=P.daily&&P.daily.date===D.date&&P.daily.plan.length===D.plan.length?P.daily:D;
+        sess.items[i]=it; LD.items[i]=cleanItem(it); save();
         if(S===sess){ if(i===sess.idx&&!sess.answered)render(); else updateSessionBar() }
       }catch(e){}
     };
@@ -4920,7 +4949,7 @@ Word: "${word}"
 ${ctx?`It appears in: "${ctx}"`:''}
 If the word is English, give the Romanian word for the meaning used here; if it is Romanian, give the English meaning. Give the dictionary form only: nouns in the nominative singular without article plus gender, verbs as the infinitive with "a". Do not translate the rest of the sentence and do not give the inflected form the exercise needs.
 Reply with only this JSON: {"from":"en"|"ro","translation":"e.g. bucătărie or a închiria","gender":"m.|f.|n.| (nouns only)","info":"plural for nouns, or a short usage note","alt":"one synonym, or empty","example":"one short simple Romanian example sentence that is different from the exercise"}`,{modelTier:'quick'});
-      LOOKUP_CACHE.set(key,r);
+      if(r&&r.translation)LOOKUP_CACHE.set(key,r);   // a failed answer isn't kept, so "Try again" asks again
     }
     if(!r||!r.translation)throw {code:'invalid_json'};
     const tr=String(r.translation), info=[r.gender,r.info].filter(Boolean).join(' · ');
@@ -5286,6 +5315,7 @@ document.addEventListener('click',e=>{
   else if(a==='speak'){const it=S&&S.items[S.idx]; if(it)speak(it.type==='conj'?it.forms.join(', '):it.ro)}
   else if(a==='retryItem'){ if(S&&S.undoSnap&&S.undoIdx===S.idx){ if('speechSynthesis' in window)speechSynthesis.cancel();
       P=normalize(JSON.parse(S.undoSnap)); S.undone=(S.undone||[]).concat(S.idx); S.undoSnap=null; S.results[S.idx]=undefined; S.answered=false; S.renderedIdx=-1;
+      if(S.kind==='daily'&&P.daily&&P.daily.plan.length===S.items.length)S.items.forEach((x,i)=>{ if(x&&!P.daily.items[i])P.daily.items[i]=cleanItem(x) });   // exercises written since the snapshot
       const it=S.items[S.idx]; if(it){delete it._opts; delete it._tiles} save(); render(); window.scrollTo(0,0) } }
   else if(a==='flag'){ const r=$('#flagrow'); if(r)r.innerHTML=flagBoxHTML(); const n=$('#flagNote'); if(n)n.focus({preventScroll:true}) }
   else if(a==='flagCancel'){ const r=$('#flagrow'); if(r)r.innerHTML=flagRowHTML() }
