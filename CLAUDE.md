@@ -9,7 +9,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
   - `window.claude.use('sample')` → `sampleFn(prompt, opts)` (streaming, `onText({delta})`) and `sampleFn.json(prompt, opts)`. `modelTier:'quick'` is used for cheap calls (word look-up, grading). This is the only AI and the only reachable network service.
   - `window.claude.use('db')` + `use('user')` → progress document at `data/users/<uid>/progress`. Each artifact has its **own** database, so a new artifact URL starts with empty progress.
   - `window.claude.use('downloads')` → `save({filename, data})` for "Save file" (page-started downloads are blocked in the artifact viewer).
-  - Capabilities declared at publish: `sample`, `db`, `user`, `downloads` (both artifacts).
+  - Capabilities declared at publish: `sample`, `db`, `user`, `downloads` (both artifacts); `dictation` too on dev (Speak's recognition check).
 - **Artifacts:**
   - Stable app (what Chris uses daily): https://claude.ai/artifact/VhaxWajsAf3Q4XEVpDoSYJ — Version 17 = the first commit of this repo; Version 19 = progress export/import (PR #2). Version 20 (4 Dec 2026) = the dev build after PR #5: noun drill, structured feedback and the redesign.
   - Development builds go to a **separate** artifact so the stable one keeps working: https://claude.ai/artifact/Gtc7LXcqyqeiCnMixisKXv ("Exersez Română (dev)"). Don't publish to the stable URL unless Chris asks.
@@ -34,6 +34,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 - **Talk report (roadmap item 3):** `TALK_MODE` / `CHAT.mode` (`fluency` default for every new chat, `accuracy`); `finishChat()` → `pickReportErrors()` (top 3–5 by rule), `addMistake()` (returns the entry), `P.talkQueue` → warm-up slots `{nb, talk:true}` in `buildDailyPlan()`; `talkTarget()` (today if the set hasn't started, else tomorrow); `coachNote()`, `reportHTML()`. Spec: `docs/specs/talk-report.md`.
 - **Read aloud (roadmap item 4):** story player `playerHTML()`, `audPlay()`/`audNext()`/`audStop()`, sentences `STORY.data.sents` from `splitSentences()`, speed ladder `LADDER` (0.7/1/1.15) unlocked by `stepOpen()`, `P.listenFirst` (text hidden until the questions are answered), `P.reading.listens`. Spec: `docs/specs/read-aloud.md`.
 - **Save words with their sentence (roadmap item 5):** tap sheet `openTap()`/`tapHTML()`/`tapLookup()`/`tapSave()` (`TAP`, phrase grown with `tapGrow`), Read via `tapStoryWord()`, Talk via `tapAt()` (caret position, so bubbles and corrections keep their markup). `saveWord()` stores `P.words[lemma].ctx {s, f, src, at}` + `ctxUsed`; `ctxCard()` = first review as a gap in that sentence (word sessions and daily `words` slots), later reviews fresh with `ctxLine()` context. Spec: `docs/specs/save-words.md`.
+- **Speak (roadmap item 7):** view `speak` (`speakHTML()`, round `SPK` from `speakPool()`, `speakRate()`), recorder `REC` (`recStart`/`recStop`/`recPlay`/`recCommit`, `recHTML()`, sheet `recOpen()` from exercise feedback and the tap sheet), `MIC_STATUS` when recording is blocked, journal in IndexedDB `exersez-audio` (`journalAdd()`/`journalLoad()`, last 50, never uploaded), experimental recognition card `asrHTML()` (`dictation` capability via `dictLoad()`, else browser ro-RO). `P.speak` `{said, good, sessions, again}`. Spec: `docs/specs/speaking.md`.
 - **Audio:** device text-to-speech only (`speak()`, `roVoices`, voice choice per device in localStorage `exersez-voice`, speed in `P.voiceRate`).
 
 ## Rules agreed with Chris (don't change without asking)
@@ -72,7 +73,7 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 4. ~~Audio-first Read mode with a slow → natural speed ladder~~ — built (sentence highlighting, Slow/Natural/Fast ladder, "Listen first").
 5. ~~Save words and phrases with their sentence from Read and Talk into review~~ — built (explicit save, phrases grown from the tapped word, first review as a gap in the saved sentence).
 6. ~~FSRS scheduling for words and rules, plus interleaved contrast sets~~ — built (FSRS-5, target recall 90% adjustable, forecast + at-risk + recall per rule, 8 contrast pairs in the daily set and on a Contrasts screen).
-7. Record-and-compare speaking practice (microphone), then test browser speech recognition for ro-RO.
+7. ~~Record-and-compare speaking practice (microphone), then test browser speech recognition for ro-RO~~ — built (Speak screen, mic buttons in feedback and the tap sheet, on-device journal, self-rating, experimental "Check what it heard"). Still to find out on his phone: whether the viewer allows the microphone, and how well ro-RO recognition works.
 
 Other agreed items, outside the research report, are in `docs/backlog.md` (the UI rework's first pass is built; its remaining ideas are listed there).
 
