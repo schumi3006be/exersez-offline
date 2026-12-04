@@ -13,8 +13,9 @@ Built December 2026. Test: `tests/journey.test.js`. Data: `data/journey/`, built
   - a fact line: known for, a local dish, a word;
   - a longer text in easy Romanian.
 - Texts and facts are **written into the app and checked**, not generated.
-- Pictures: **real, credited photos** from Wikimedia Commons. Not done yet: this session's network can't reach
-  Wikimedia. Until the photos exist, the picture slot shows a small map with the place marked.
+- Pictures: **real, credited photos** from Wikimedia Commons, one per stop (40, all CC BY, CC BY-SA, CC0 or public
+  domain), with author, licence and a link to the Commons page under each. A stop without a photo shows a small map
+  with the place marked.
 
 ## Route and laps
 
@@ -81,12 +82,15 @@ One block per stop, in route order, in `data/journey/NN-*.txt`:
 matching paragraph counts and comma diacritics. It then writes between `JOURNEY:BEGIN` and `JOURNEY:END`.
 `--check` only validates.
 
-### Adding the photos (to do)
+### Photos
 
-1. Allow commons.wikimedia.org and upload.wikimedia.org for the session.
-2. For each stop, pick a freely licensed photo (CC BY, CC BY-SA, CC0 or public domain; prefer Commons "Quality
-   images").
-3. Save it as `app/places/<id>.webp`, about 720 px wide at 3:2, around 60 KB.
-4. Add a line to `data/journey/photos.txt`: `id | places/<id>.webp | author | licence | File:… title`.
-5. Rebuild, then publish `index.html` together with `places/*.webp`. The page loads them by relative path, which
+`app/places/<id>.webp`: 720×480 (3:2), WebP quality 74, about 70 KB each, 2.7 MB in all. Credits are in
+`data/journey/photos.txt`, one line per stop: `id | places/<id>.webp | author | licence | File:… title`.
+
+To change a photo:
+1. Pick a freely licensed file on Wikimedia Commons (CC BY, CC BY-SA, CC0 or public domain). Use upload.wikimedia.org
+   for thumbnails; the session proxy blocks thumb.wikimedia.org.
+2. Crop it to 3:2 and save it as `app/places/<id>.webp` at 720 px wide.
+3. Update its line in `photos.txt` (author as Commons gives it, the licence short name, the file title).
+4. Rebuild, then publish `index.html` together with `places/*.webp`. The page loads them by relative path, which
    the artifact viewer allows for an artifact's own files.

@@ -46,7 +46,7 @@ const { chromium, APP, OUT } = require('./helpers');
     await tapStop(30); assert.strictEqual(await p.evaluate(()=>view),'journey');
     await tapStop(6);
     const pl=await p.evaluate(()=>({view, i:PLACE.i, h:document.querySelector('.place .h2').textContent, facts:document.querySelectorAll('.facts dt').length,
-      paras:document.querySelectorAll('.ptext p.ro').length, pic:!!document.querySelector('.place .pic svg'), back:document.querySelector('[data-act="placeBack"]').textContent}));
+      paras:document.querySelectorAll('.ptext p.ro').length, pic:!!document.querySelector('.place .pic img'), back:document.querySelector('[data-act="placeBack"]').textContent}));
     console.log(scheme,'place',JSON.stringify(pl));
     assert.deepStrictEqual(pl,{view:'place',i:6,h:'Brașov',facts:3,paras:4,pic:true,back:'‹ Journey'});
     await p.screenshot({path:`${OUT}/journey-place-${scheme}.png`});
