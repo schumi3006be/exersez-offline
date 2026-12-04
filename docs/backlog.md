@@ -4,7 +4,7 @@ Items agreed with Chris that aren't in the research roadmap (`docs/feature-roadm
 
 ## UI rework
 
-Status: first pass built 4 Dec 2026 (palette, theme switch, glass bars, tab bar, Today, Practice, Progress, finish screen). Ideas 3 and 5–9 below are still open. Added 3 Dec 2026.
+Status: first pass built 4 Dec 2026 (palette, theme switch, glass bars, tab bar, Today, Practice, Progress, finish screen). Second pass 4 Dec 2026: ideas 5 and 8 and the feedback length. Ideas 3, 6, 7 and 9 below are still open. Added 3 Dec 2026.
 
 Rework the app's look and layout.
 
@@ -34,14 +34,19 @@ Practice, Progress, daily set finished). Chris liked them, **with the tab bar**.
 3. **Talk tab:** scenario cards, corrections folded under each message, "End and summarise" (roadmap item 3).
 4. **Finishing the daily set:** a full ring with a small tricolour burst, the day's numbers, streak and next
    badge. *Built* (with "Done"; the rules to review stay listed below).
-5. **Short vibration** on Android for right / wrong (`navigator.vibrate`), with a switch to turn it off.
+5. **Short vibration** on Android for right / wrong (`navigator.vibrate`), with a switch to turn it off. *Built*
+   (short tap right, double tap wrong and on the retry hint; on by default; switch in Appearance, per device).
 6. **Springy motion** for sheets and the ring, switched off when the phone asks for reduced motion.
 7. **Tablet layout:** side rail instead of the tab bar; exercise and feedback side by side.
-8. **Text size slider** and a **"less glass"** switch (solid bars) for readability.
+8. **Text size slider** and a **"less glass"** switch (solid bars) for readability. *Built* as four steps
+   (Small / Normal / Large / Larger, easier to hit than a slider) and a "Solid bars" switch, both in Appearance, per device.
 9. **Streak-freeze shields** shown on Home next to the streak.
 
 Observations from the 360×740 screenshots (Dec 2026), as starting points only:
 
+- *Addressed (second pass):* the correct answer is marked inside the full sentence instead of a separate
+  "Correct" row, points sit as a pill next to the verdict, "I wasn't finished" is a one-line link at the end, the
+  hint and look-up buttons disappear once answered, and chips stay on one line.
 - **Feedback is long on a phone.** After an answer, the verdict, explanation, table, audio line and "I wasn't
   finished" button often push **Next** to the bottom edge, and the exercise itself scrolls out of view.
 - **Repeated information.** Feedback can say the same thing twice (e.g. "Correct: …" plus a full-sentence line).
