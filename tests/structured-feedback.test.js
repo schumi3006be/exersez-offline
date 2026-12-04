@@ -133,17 +133,17 @@ const { chromium, APP, OUT } = require('./helpers');
   console.log('daily gains', dp); assert.deepStrictEqual(dp,[5,20,2]);
   await p.evaluate(()=>{S=null; view='home'; render()});
 
-  // 8. Talk mode: edits shown with categories; invented and no-op edits dropped; a no-change "correction" is clean.
-  await p.evaluate(()=>{ __q.push({check:null,reply:'Bună seara! Ce doriți?',reply_en:'Good evening! What would you like?'}); startChat(SCENARIOS.find(s=>s.id==='restaurant')) });
+  // 8. Talk mode (accuracy): edits shown with categories; invented and no-op edits dropped; a no-change "correction" is clean.
+  await p.evaluate(()=>{ __q.push({check:null,reply:'Bună seara! Ce doriți?',reply_en:'Good evening! What would you like?'}); TALK_MODE='accuracy'; startChat(SCENARIOS.find(s=>s.id==='restaurant')) });
   await p.waitForTimeout(60);
   await p.evaluate(()=>__q.push({check:{ok:false,corrected:'Aș vrea o ciorbă și nota, vă rog.',edits:[
     {from:'Vreau',to:'Aș vrea',cat:'word',rule:'cond-polite',why:'Aș vrea is the polite way to ask.'},
     {from:'factura',to:'nota',cat:'word',rule:'ff-en',why:'In a restaurant the bill is nota.'},
     {from:'ciorbă',to:'ciorbă',cat:'article',why:'no-op'},{from:'apă',to:'apa',cat:'article',why:'invented'}]},reply:'Imediat!',reply_en:'Right away!'}));
   await p.fill('#chatIn','Vreau o ciorbă și factura, vă rog.'); await p.press('#chatIn','Enter'); await p.waitForTimeout(80);
-  const tk=await p.evaluate(()=>({corr:document.querySelector('.corr').innerText, items:document.querySelectorAll('.corr .edits li').length, ins:document.querySelectorAll('.corr ins.dx').length, mist:P.mistakes[P.mistakes.length-1].item.explain}));
+  const tk=await p.evaluate(()=>({corr:document.querySelector('.corr').innerText, items:document.querySelectorAll('.corr .edits li').length, ins:document.querySelectorAll('.corr ins.dx').length, mist:P.mistakes.filter(m=>m.item.src==='talk').length}));
   console.log('talk', JSON.stringify(tk));
-  assert.strictEqual(tk.items,2); assert.ok(/WORD CHOICE|Word choice/.test(tk.corr)); assert.ok(tk.ins>=2); assert.ok(/polite/.test(tk.mist));
+  assert.strictEqual(tk.items,2); assert.ok(/WORD CHOICE|Word choice/.test(tk.corr)); assert.ok(tk.ins>=2); assert.strictEqual(tk.mist,0);   // the notebook only gets errors picked for the end-of-chat report
   await p.screenshot({path:OUT+'/fb-talk.png'});
   await p.evaluate(()=>__q.push({check:{ok:false,corrected:'Mulțumesc frumos!',edits:[]},reply:'Cu plăcere!',reply_en:'You are welcome!'}));
   await p.fill('#chatIn','Mulțumesc frumos!'); await p.press('#chatIn','Enter'); await p.waitForTimeout(80);

@@ -509,6 +509,16 @@ input.answer, textarea.answer, .opt, .tline{background:var(--surface); border-ra
 .done-title h1{font-family:var(--ro); font-weight:600; font-size:1.9rem}
 .done-title p{color:var(--muted)} .done-title .tri{margin-top:6px}
 .dayplan.card{padding:14px 16px}
+.modeline{font-size:.86rem; display:block; margin-top:2px}
+.modeline .rulelink{padding:6px 0; min-height:36px; font-size:.86rem}
+.report{gap:12px}
+.coach{display:flex; flex-direction:column; gap:8px; background:var(--accent-soft); border-radius:16px; padding:12px 14px; font-size:.95rem}
+.keep{display:flex; flex-direction:column; gap:2px}
+ol.rep{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; counter-reset:rep}
+ol.rep > li{display:flex; flex-direction:column; gap:3px; border-top:1px solid var(--line); padding-top:12px}
+ol.rep > li:first-child{border-top:0; padding-top:0}
+ol.rep .ro{font-family:var(--ro); font-size:1.05rem; line-height:1.6; overflow-wrap:anywhere}
+ol.rep .edits{margin-top:6px}
 /* Tablet */
 @media (min-width:720px){
   main, header .inner, nav.tabs .inner{max-width:760px}
@@ -1612,12 +1622,12 @@ const THEMES = ['food and cooking','travel by train','family','work and the offi
 /* ---------------- State & storage ---------------- */
 const LS='exersez-progress-v1';
 const DAY=86400000, INTERVALS=[10*60000, DAY, 3*DAY, 7*DAY, 14*DAY, 30*DAY];
-function freshProgress(){return {v:3, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', historySince:'', updatedAt:0}}
+function freshProgress(){return {v:3, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', historySince:'', updatedAt:0}}
 function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   for(const k of ['rules','vocab','words','history','lessons','reading','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
   else { if(!Array.isArray(p.daily.items))p.daily.items=[]; if(!Array.isArray(p.daily.results))p.daily.results=[]; }
-  for(const k of ['days','recent','drillRecent','storyTitles','mistakes','appeals']) if(!Array.isArray(p[k]))p[k]=[];
+  for(const k of ['days','recent','drillRecent','storyTitles','mistakes','appeals','talkQueue']) if(!Array.isArray(p[k]))p[k]=[];
   if(p.daily&&!Array.isArray(p.daily.skip))p.daily.skip=[];
   if(typeof p.theme!=='string')p.theme=''; if(p.storyLevel!=='B1')p.storyLevel='A2';
   for(const k of ['badges','wasStuck']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
@@ -3063,6 +3073,9 @@ const SCENARIOS = [
   {id:'hotel', en:'Hotel check-in', ro:'La hotel', you:'You arrive at a small hotel in Sibiu.', ai:'a hotel receptionist', goal:'Check in and ask about breakfast, Wi-Fi and what to visit.'},
 ];
 let CHAT=null;
+// Fluency: corrections stay hidden until the end-of-chat report. Accuracy: corrections after every message.
+// Every new conversation starts in fluency mode (agreed with Chris); the Talk page toggle changes it for the next one.
+let TALK_MODE='fluency';
 const RULE_KEYS_TEXT=()=>Object.keys(RULES).map(k=>`${k} (${RULES[k].label})`).join(', ');
 function chatTranscript(upto){return CHAT.turns.slice(0,upto).map(t=>t.role==='ai'?`Partner: ${t.ro}`:`Learner: ${t.text}`).join('\n')||'(nothing yet)'}
 function chatPrompt(userMsg){
@@ -3095,7 +3108,8 @@ Reply with only this JSON:
 }
 function startChat(sc){
   if(!sc)return;
-  CHAT={sc, turns:[], busy:false, done:false, error:null, sugg:null, draft:''};
+  CHAT={sc, turns:[], busy:false, done:false, error:null, sugg:null, draft:'', mode:TALK_MODE, report:null};
+  TALK_MODE='fluency';
   P.talk.sessions=(P.talk.sessions||0)+1; save();
   view='chat'; render(); window.scrollTo(0,0);
   if(!sampleFn){CHAT.error='not_available'; renderChat(); return}
@@ -3125,15 +3139,12 @@ async function chatCall(userMsg){
       P.talk.messages=(P.talk.messages||0)+1;
       P.xp=(P.xp||0)+(me.check.ok?5:2); me.gain=me.check.ok?5:2;
       if(me.check.ok) P.talk.clean=(P.talk.clean||0)+1;
-      else {
-        me.check.notes.forEach(x=>missRule(x.rule));
-        addMistake({type:'fix',instruction:'Correct this sentence',prompt:me.text,ro:me.check.corrected,answers:[me.check.corrected],explain:me.check.notes.map(x=>x.note).join(' '),rules:[...new Set(me.check.notes.map(x=>x.rule).filter(Boolean))],en:''},me.text);
-      }
+      else me.check.notes.forEach(x=>missRule(x.rule));   // the notebook only gets the errors picked for the end-of-chat report
       markDay(); save();
     }
     chat.turns.push({role:'ai', ro:r.reply.trim(), en:String(r.reply_en||'')});
-    if(r.done)chat.done=true;
-    chat.busy=false; renderChat();
+    chat.busy=false;
+    if(r.done)finishChat(chat); else renderChat();
     if(P.audio)speak(r.reply);
   }catch(e){
     if(e&&e.code==='cancelled')return; if(CHAT!==chat)return;
@@ -3163,6 +3174,86 @@ Suggest one natural, simple reply the learner could send next: Romanian, at most
   renderChat(false);
 }
 function chatRules(){const s=new Set(); CHAT.turns.forEach(t=>{if(t.check&&!t.check.ok)t.check.notes.forEach(x=>{if(x.rule)s.add(x.rule)})}); return [...s].slice(0,6)}
+/* ---------------- End-of-chat report ---------------- */
+// The errors of one message that count (slips never do).
+function chatErrs(t){
+  const c=t.check; if(!c||c.ok)return [];
+  const e=(c.edits||[]).filter(x=>x.cat!=='slip');
+  return e.length?e:(c.notes||[]).map(x=>({from:'',to:'',cat:'other',rule:x.rule||'',why:x.note,hint:''}));
+}
+// Top 3–5 errors: group by rule (or by kind when there is no rule), most frequent first; one message per group,
+// topped up to 3 with other corrected messages when there are fewer groups.
+function pickReportErrors(chat){
+  const groups=new Map();
+  chat.turns.forEach(t=>{ if(t.role!=='me')return; chatErrs(t).forEach(e=>{const k=e.rule||'cat:'+e.cat; if(!groups.has(k))groups.set(k,{key:k, rule:e.rule, cat:e.cat, n:0, msgs:[]}); const g=groups.get(k); g.n++; if(!g.msgs.includes(t))g.msgs.push(t)}) });
+  const ranked=[...groups.values()].sort((a,b)=>b.n-a.n);
+  const picks=[], usedMsg=new Set();
+  for(const g of ranked){ if(picks.length>=5)break; const t=g.msgs.find(m=>!usedMsg.has(m)); if(!t)continue; usedMsg.add(t); picks.push({t, g}) }
+  if(picks.length<3) for(const g of ranked) for(const t of g.msgs){ if(picks.length>=3)break; if(!usedMsg.has(t)){usedMsg.add(t); picks.push({t, g})} }
+  return picks;
+}
+// Where the reported errors go: today's set if it hasn't started yet, otherwise the next one.
+function talkTarget(){
+  const D=P.daily, today=todayKey();
+  if(!D||D.date!==today)return 'today';
+  if(!D.done&&D.results.every(r=>r==null)&&!(D.skip||[]).length&&!(D.items||[]).some(Boolean))return 'today-rebuild';
+  return 'tomorrow';
+}
+function finishChat(chat){
+  if(!chat||chat.report)return;
+  if(chat.busy&&chat.ctl)try{chat.ctl.abort()}catch(e){}
+  chat.busy=false; chat.done=true;
+  const mine=chat.turns.filter(t=>t.role==='me'&&t.check);
+  const picks=pickReportErrors(chat);
+  const ids=[];
+  picks.forEach(({t})=>{
+    const errs=chatErrs(t);
+    const m=addMistake({type:'fix',instruction:'Correct this sentence',prompt:t.text,ro:t.check.corrected,answers:[t.check.corrected],explain:errs.map(e=>e.why).filter(Boolean).join(' '),rules:[...new Set(errs.map(e=>e.rule).filter(Boolean))],en:'',src:'talk'},t.text);
+    if(m&&!ids.includes(m.id))ids.push(m.id);
+  });
+  let where='';
+  if(ids.length){
+    P.talkQueue=(P.talkQueue||[]).filter(q=>!ids.includes(q.id)).concat(ids.map(id=>({id, at:Date.now()})));
+    const tg=talkTarget();
+    if(tg==='today-rebuild'){P.daily.plan=buildDailyPlan(); P.daily.items=[]}
+    where=tg==='tomorrow'?'tomorrow':'today';
+  }
+  chat.report={picks:picks.map(({t,g})=>({i:chat.turns.indexOf(t), n:g.n})), sent:mine.length, fixed:mine.filter(t=>!t.check.ok).length, where, note:sampleFn&&mine.length?'loading':null};
+  save(); renderChat();
+  if(chat.report.note==='loading')coachNote(chat);
+}
+async function coachNote(chat){
+  const errs=chat.report.picks.map(p=>{const t=chat.turns[p.i]; return `- "${t.text}" → "${t.check.corrected}"`}).join('\n')||'(no corrections)';
+  try{
+    const r=await sampleFn.json(`An adult learner of Romanian (level A2–B1, speaks English and German) just finished a role-play conversation. Scenario: ${chat.sc.en}. Their goal: ${chat.sc.goal}
+Conversation:
+${chatTranscript(chat.turns.length)}
+
+The errors picked for review:
+${errs}
+
+Write a short, warm, honest coach note in English. Reply with only this JSON:
+{"well":"one sentence on what went well (be specific)","keep":{"ro":"one useful Romanian phrase from this conversation worth remembering, correct, with diacritics","en":"its English meaning"},"next":"one sentence on what to focus on next time"}`,{cache:false,effort:'low'});
+    if(CHAT!==chat)return;
+    chat.report.note=r&&r.well?{well:String(r.well), keep:r.keep&&r.keep.ro?{ro:String(r.keep.ro), en:String(r.keep.en||'')}:null, next:String(r.next||'')}:null;
+  }catch(e){ if(CHAT!==chat)return; chat.report.note=null }
+  renderChat(false);
+}
+function reportHTML(){
+  const R=CHAT.report; if(!R)return '';
+  const note=R.note==='loading'?`<p class="typing">Writing your coach note…</p>`:R.note?`<div class="coach"><p>${esc(R.note.well)}</p>
+    ${R.note.keep?`<div class="keep"><span class="dl">A phrase to keep</span><div class="full"><span lang="ro">${esc(R.note.keep.ro)}</span><button class="speak" data-act="sayText" data-text="${esc(R.note.keep.ro)}" aria-label="Listen">${SPEAK_SVG}</button></div>${R.note.keep.en?`<span class="tmeta">${esc(R.note.keep.en)}</span>`:''}</div>`:''}
+    ${R.note.next?`<p><b>Next time:</b> ${esc(R.note.next)}</p>`:''}</div>`:'';
+  const items=R.picks.map(p=>{const t=CHAT.turns[p.i]; if(!t||!t.check)return ''; const errs=chatErrs(t); const d=diffHTML(t.text,t.check.corrected);
+    return `<li><span class="dl">You wrote</span><span class="ro">${esc(t.text)}</span><span class="dl">Better</span><span class="ro">${d.noisy?esc(t.check.corrected):d.fixed}</span>${p.n>1?`<span class="tmeta">This kind of mistake came up ${p.n} times.</span>`:''}${t.check.edits?editsHTML(errs):''}</li>`}).join('');
+  return `<section class="card report"><p class="label">Conversation report</p>
+    <p>${R.sent} message${R.sent===1?'':'s'} · ${R.sent-R.fixed} without corrections${R.fixed?` · ${R.fixed} corrected`:''}</p>
+    ${note}
+    ${R.picks.length?`<h2 class="cardh">Worth fixing</h2><ol class="rep">${items}</ol>
+      <p class="tmeta">${R.picks.length===1?'This sentence is':'These sentences are'} now in your mistake notebook and in the warm-up of ${R.where==='today'?'today\'s':'tomorrow\'s'} daily set.</p>`
+    :R.sent?`<p class="muted">Every message was correct. Nothing to add to your review.</p>`:''}
+    <div class="row">${chatRules().length?'<button class="btn small primary" data-act="chatPractise">Practise these rules</button>':''}<button class="btn small secondary" data-act="chatNew">New conversation</button></div></section>`;
+}
 function renderChat(scrollDown=true){
   if(view!=='chat'||!CHAT)return;
   const old=$('#chatIn'); if(old)CHAT.draft=old.value;
@@ -3170,7 +3261,7 @@ function renderChat(scrollDown=true){
   const bubbles=CHAT.turns.map((t,i)=>{
     if(t.role==='ai') return `<div class="bubble ai"><span class="ro">${esc(t.ro)}</span><div class="tools"><button data-act="say" data-i="${i}">Listen</button>${t.en?`<button data-act="tr" data-i="${i}">${t.showEn?'Hide translation':'Translate'}</button>`:''}</div>${t.showEn?`<span class="entr">${esc(t.en)}</span>`:''}</div>`;
     let h=`<div class="bubble me"><span class="ro">${esc(t.text)}</span></div>`;
-    if(t.check){
+    if(t.check&&(CHAT.mode==='accuracy'||CHAT.done)){
       if(t.check.ok) h+= (t.check.corrected&&norm(t.check.corrected)!==norm(t.text))?`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}. Small slips fixed (not counted):</span><span class="ro">${esc(t.check.corrected)}</span></div>`:`<div class="corr ok"><span>Correct${t.gain?' · +'+t.gain+' points':''}</span></div>`;
       else if(t.check.edits){ const d=diffHTML(t.text,t.check.corrected), sl=t.check.edits.filter(e=>e.cat==='slip');
         h+=`<div class="corr"><span>Better:</span><span class="ro">${d.noisy?esc(t.check.corrected):d.fixed}</span>${editsHTML(t.check.edits)}${sl.length?`<span class="tmeta">Small slips (not counted): ${sl.map(e=>esc(e.from)+' → '+esc(e.to)).join(', ')}</span>`:''}</div>` }
@@ -3178,20 +3269,17 @@ function renderChat(scrollDown=true){
     }
     return h;
   }).join('');
-  const mine=CHAT.turns.filter(t=>t.role==='me'&&t.check); const fixed=mine.filter(t=>!t.check.ok).length; const rules=chatRules();
   const err=CHAT.error?`<div class="banner">${CHAT.error==='not_available'?'Conversations need Claude, which isn\'t available on this page right now.':esc(errorCopy(CHAT.error))} ${CHAT.error!=='not_available'?'<button class="rulelink" data-act="chatRetry">Try again</button>':''}</div>`:'';
-  const composer=CHAT.done?`<div class="card"><p class="label">Conversation finished</p>
-      <p>${mine.length} message${mine.length===1?'':'s'} sent · ${mine.length-fixed} without corrections${fixed?` · ${fixed} corrected`:''}</p>
-      ${rules.length?`<p class="muted">Rules that came up: ${rules.map(k=>esc(RULES[k].label)).join(', ')}</p>`:''}
-      <div class="row">${rules.length?'<button class="btn small primary" data-act="chatPractise">Practise these rules</button>':''}<button class="btn small secondary" data-act="chatNew">New conversation</button></div></div>`
+  const composer=CHAT.done?reportHTML()
     :`<div class="composer">
       ${CHAT.sugg==='loading'?'<p class="typing">Thinking of a reply…</p>':CHAT.sugg?`<button class="sugg" data-act="useSugg">${esc(CHAT.sugg.ro)}<small>${esc(CHAT.sugg.en)} · tap to use</small></button>`:''}
       <textarea id="chatIn" lang="ro" spellcheck="false" autocapitalize="sentences" placeholder="Write in Romanian…" ${CHAT.busy?'':''}>${esc(CHAT.draft||'')}</textarea>
       <div class="row"><button class="btn small secondary" data-act="chatHelp"${CHAT.busy||!CHAT.turns.length?' disabled':''}>Help me reply</button><button class="btn small secondary" data-act="lookupOpen">Look up</button><span class="spacer"></span><button class="btn small primary" data-act="chatSend"${CHAT.busy?' disabled':''}>Send</button></div>
     </div>`;
   $('#view').innerHTML=`<div class="stack">
-    <div class="sbar"><button class="quit" data-act="chatEnd">${CHAT.done?'Close':'Finish'}</button><span class="count">${esc(sc.en)}</span></div>
-    <div class="goal"><b>${esc(sc.ro||sc.en)}</b><span>${esc(sc.you)}</span><span><b>Your goal:</b> ${esc(sc.goal)}</span></div>
+    <div class="sbar"><button class="quit" data-act="chatEnd">${CHAT.done||!CHAT.turns.some(t=>t.role==='me')?'Close':'End and summarise'}</button><span class="count">${esc(sc.en)}</span></div>
+    <div class="goal"><b>${esc(sc.ro||sc.en)}</b><span>${esc(sc.you)}</span><span><b>Your goal:</b> ${esc(sc.goal)}</span>
+      ${CHAT.done?'':`<span class="modeline">${CHAT.mode==='accuracy'?'<b>Accuracy:</b> corrections after each message.':'<b>Fluency:</b> just talk. Corrections come in the report at the end.'} <button class="rulelink" data-act="chatMode">${CHAT.mode==='accuracy'?'Save them for the end':'Show them as I go'}</button></span>`}</div>
     <div class="chat">${bubbles}${CHAT.busy?'<p class="typing">Writing…</p>':''}</div>
     ${err}${composer}</div>`;
   if(scrollDown)window.scrollTo(0,document.body.scrollHeight);
@@ -3199,7 +3287,9 @@ function renderChat(scrollDown=true){
 function talkHTML(){
   const t=P.talk||{};
   return `<div class="stack"><h2 class="h2">Talk</h2>
-  <p class="muted">Have a conversation in Romanian. After each message you see a correction and the rule behind it.</p>
+  <p class="muted">Have a conversation in Romanian. At the end you get a short report: what went well and the mistakes worth fixing, which go into your review.</p>
+  <div class="field"><span class="label">Corrections</span><div class="seg vrate" role="group" aria-label="Corrections"><button data-act="talkMode" data-m="fluency" aria-pressed="${TALK_MODE==='fluency'}">Fluency</button><button data-act="talkMode" data-m="accuracy" aria-pressed="${TALK_MODE==='accuracy'}">Accuracy</button></div>
+    <p class="tmeta">${TALK_MODE==='accuracy'?'Accuracy: a correction after each message, with the rule behind it.':'Fluency: no interruptions. Corrections wait for the report at the end.'} Every new conversation starts in Fluency.</p></div>
   ${!sampleFn?'<p class="banner">Conversations need Claude, which isn\'t available on this page right now.</p>':''}
   <div class="chooser">${SCENARIOS.map(s=>`<button class="choice" data-act="talkStart" data-s="${s.id}"><b>${esc(s.en)}</b><span>${esc(s.ro)}</span></button>`).join('')}</div>
   <div class="field"><label for="customSc">Or describe your own situation</label><textarea class="sel" id="customSc" placeholder="e.g. Returning a broken phone to a shop in Iași"></textarea></div>
@@ -3386,9 +3476,11 @@ function addMistake(item,given){
   const c={}; for(const k of keep) if(item[k]!==undefined) c[k]=JSON.parse(JSON.stringify(item[k]));
   const key=c.type==='conj'?c.verb+'/'+c.tense:(c.ro||c.prompt||'');
   const ex=P.mistakes.find(m=>!m.learned&&m.key===key);
-  if(ex){ex.at=Date.now(); ex.given=String(given||''); ex.right=0; ex.item=c; return}
-  P.mistakes.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), key, at:Date.now(), item:c, given:String(given||''), right:0, learned:false});
+  if(ex){ex.at=Date.now(); ex.given=String(given||''); ex.right=0; ex.item=c; return ex}
+  const m={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), key, at:Date.now(), item:c, given:String(given||''), right:0, learned:false};
+  P.mistakes.push(m);
   while(P.mistakes.length>120){ const i=P.mistakes.findIndex(m=>m.learned); P.mistakes.splice(i>=0?i:0,1) }
+  return m;
 }
 function notebookLink(){
   const open=P.mistakes.filter(m=>!m.learned).length, learned=P.mistakes.length-open;
@@ -3487,8 +3579,12 @@ function buildDailyPlan(){
   const now=Date.now(), used=new Set(), plan=[], all=TOPICS.map(t=>t.id);
   const pick=(topics)=>{const k=pickRules(topics,60).find(k=>!used.has(k)); if(k)used.add(k); return k};
   const yest=dayKey(new Date(now-DAY));
-  // 1. Warm-up: yesterday's misses, then rules due today (weakest first)
-  P.mistakes.filter(m=>!m.learned&&dayKey(new Date(m.at))===yest).slice(-3).forEach(m=>{plan.push({block:'warmup',nb:m.id}); (m.item.rules||[]).forEach(k=>used.add(k))});
+  // 1. Warm-up: errors from a Talk report, then yesterday's misses, then rules due today (weakest first)
+  const tq=(P.talkQueue||[]).filter(q=>q&&now-q.at<8*DAY&&P.mistakes.some(m=>m.id===q.id&&!m.learned));
+  tq.slice(0,3).forEach(q=>{const m=P.mistakes.find(x=>x.id===q.id); plan.push({block:'warmup',nb:m.id,talk:true}); (m.item.rules||[]).forEach(k=>used.add(k))});
+  P.talkQueue=tq.slice(3);
+  const room=3-plan.length;
+  if(room>0) P.mistakes.filter(m=>!m.learned&&dayKey(new Date(m.at))===yest&&!plan.some(s=>s.nb===m.id)).slice(-room).forEach(m=>{plan.push({block:'warmup',nb:m.id}); (m.item.rules||[]).forEach(k=>used.add(k))});
   const due=Object.keys(P.rules).filter(k=>RULES[k]&&P.rules[k].seen&&P.rules[k].due<=now&&!used.has(k)).sort((a,b)=>P.rules[a].correct/P.rules[a].seen-P.rules[b].correct/P.rules[b].seen);
   while(plan.length<3){const k=due.shift()||pick(all); if(!k)break; used.add(k); plan.push({block:'warmup',type:'gap',rules:[k]})}
   // 2. Grammar mix: one per group, then the two weakest rules
@@ -3528,7 +3624,7 @@ function dailyStreak(){
 }
 function dailyBest(){let best=null; for(const k in P.dailyLog){const x=P.dailyLog[k]; if(x.partial||!x.t||x.frozen&&!x.s)continue; if(!best||x.s/x.t>best.s/best.t||(x.s/x.t===best.s/best.t&&x.s>best.s))best=x} return best}
 function slotLabel(s){
-  if(s.nb){const m=P.mistakes.find(x=>x.id===s.nb); return m?'Yesterday\'s mistake: '+nbTopic(m.item):'Yesterday\'s mistake'}
+  if(s.nb){const m=P.mistakes.find(x=>x.id===s.nb), lab=s.talk?'From a conversation':'Yesterday\'s mistake'; const tp=m&&nbTopic(m.item); return tp&&tp!=='Conversation'?lab+': '+tp:lab}
   if(s.newWord)return 'New word: '+((vocabById(s.theme)||{name:'everyday'}).name);
   if(s.words)return 'Review word: '+s.words[0];
   if(s.noun)return {form:'Noun form',gap:'Noun in a sentence',al:'al / a / ai / ale'}[s.noun]||'Noun form';
@@ -4232,7 +4328,7 @@ window.addEventListener('popstate',()=>{
     if(needsQuitConfirm()){ showQuitConfirm(); pushH(); return }
     endSession(); return;
   }
-  if(view==='chat'&&CHAT&&!CHAT.done&&CHAT.turns.some(t=>t.role==='me')){ if(CHAT.busy&&CHAT.ctl)try{CHAT.ctl.abort()}catch(e){} CHAT.busy=false; CHAT.done=true; renderChat(); pushH(); return }
+  if(view==='chat'&&CHAT&&!CHAT.done&&CHAT.turns.some(t=>t.role==='me')){ finishChat(CHAT); pushH(); return }
   if(view==='chat'){ if(CHAT&&CHAT.ctl)try{CHAT.ctl.abort()}catch(e){} CHAT=null }
   if(view==='story'&&STORY&&STORY.loading){ try{STORY.ctl.abort()}catch(e){} STORY=null }
   if(view==='lesson'&&LESSON&&LESSON.loading){ try{LESSON.ctl.abort()}catch(e){} LESSON=null }
@@ -4273,10 +4369,12 @@ function handleExtra(a,b){
     case 'chatRetry': if(CHAT){CHAT.error=null; chatCall(CHAT.retry||null)} return true;
     case 'chatEnd':
       if(!CHAT||CHAT.done||!CHAT.turns.some(t=>t.role==='me')){ if(CHAT&&CHAT.ctl)try{CHAT.ctl.abort()}catch(e){} CHAT=null; view='talk'; render(); window.scrollTo(0,0) }
-      else { if(CHAT.busy&&CHAT.ctl)try{CHAT.ctl.abort()}catch(e){} CHAT.busy=false; CHAT.done=true; renderChat() }
+      else finishChat(CHAT);
       return true;
     case 'chatPractise': {const rules=chatRules(); CHAT=null; startSession({rules, back:'talk'}); return true}
     case 'chatNew': CHAT=null; view='talk'; render(); window.scrollTo(0,0); return true;
+    case 'chatMode': if(CHAT&&!CHAT.done){CHAT.mode=CHAT.mode==='accuracy'?'fluency':'accuracy'; renderChat(false)} return true;
+    case 'talkMode': TALK_MODE=b.dataset.m==='accuracy'?'accuracy':'fluency'; {const y=window.scrollY; render(); window.scrollTo(0,y)} return true;
     case 'say': {const t=CHAT&&CHAT.turns[+b.dataset.i]; if(t)speak(t.ro); return true}
     case 'tr': {const t=CHAT&&CHAT.turns[+b.dataset.i]; if(t){t.showEn=!t.showEn; renderChat(false)} return true}
     case 'lvl': P.storyLevel=b.dataset.l==='B1'?'B1':'A2'; save(); render(); return true;
