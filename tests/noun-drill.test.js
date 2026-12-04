@@ -127,7 +127,7 @@ const { chromium, APP, OUT } = require('./helpers');
   await d.evaluate(i=>{S.idx=i; S.answered=false; render()},daily.idx[1]);
   await d.screenshot({path:OUT+'/noun-daily-gap.png'});
   await d.evaluate(()=>{S.idx=S.items.length; S.genDone=true; view='daily'; S=null; render()});
-  console.log('daily plan lists noun block:', (await d.textContent('#view')).includes('Noun forms'));
+  console.log('daily plan lists noun block:', (await d.textContent('#view')).includes('Nouns'));
 
   console.log('errors',errs); await b.close();
 })().catch(e=>{console.error(e); process.exit(1)});

@@ -4,7 +4,7 @@ Items agreed with Chris that aren't in the research roadmap (`docs/feature-roadm
 
 ## UI rework
 
-Status: direction agreed in mockups, not built yet. Added 3 Dec 2026, updated 4 Dec 2026.
+Status: first pass built 4 Dec 2026 (palette, theme switch, glass bars, tab bar, Today, Practice, Progress, finish screen). Ideas 3 and 5–9 below are still open. Added 3 Dec 2026.
 
 Rework the app's look and layout.
 
@@ -28,12 +28,12 @@ Practice, Progress, daily set finished). Chris liked them, **with the tab bar**.
 ### Further ideas (proposed 4 Dec 2026, not yet decided)
 
 1. **Practice tab:** quick-drill tiles (verbs, nouns, words, mistake notebook), Read card, grammar topics sorted
-   weakest first with a ring each. *Mocked up.*
-2. **Progress tab:** 4-week calendar (daily set / practice only / today), totals, right answers per topic, badge
-   shelf, next badge, streak freezes. *Mocked up.*
+   weakest first with a ring each. *Built.*
+2. **Progress tab:** calendar, totals, right answers per topic, badge shelf, next badge, streak freezes. *Built*
+   (the month calendar keeps its score colours).
 3. **Talk tab:** scenario cards, corrections folded under each message, "End and summarise" (roadmap item 3).
 4. **Finishing the daily set:** a full ring with a small tricolour burst, the day's numbers, streak and next
-   badge, "Review N mistakes". *Mocked up.*
+   badge. *Built* (with "Done"; the rules to review stay listed below).
 5. **Short vibration** on Android for right / wrong (`navigator.vibrate`), with a switch to turn it off.
 6. **Springy motion** for sheets and the ring, switched off when the phone asks for reduced motion.
 7. **Tablet layout:** side rail instead of the tab bar; exercise and feedback side by side.
