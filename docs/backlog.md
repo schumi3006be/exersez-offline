@@ -4,10 +4,41 @@ Items agreed with Chris that aren't in the research roadmap (`docs/feature-roadm
 
 ## UI rework
 
-Status: idea, scope not decided yet. Added 3 Dec 2026.
+Status: first pass built 4 Dec 2026 (palette, theme switch, glass bars, tab bar, Today, Practice, Progress, finish screen). Ideas 3 and 5–9 below are still open. Added 3 Dec 2026.
 
-Rework the app's look and layout. What exactly to change is still to be agreed with Chris; start by asking him
-what bothers him most, then sketch options before building.
+Rework the app's look and layout.
+
+### Agreed direction (4 Dec 2026)
+
+Mockups: design canvas https://claude.ai/artifact/GAmSNgt1mb41obo4vn8AYU (Home, Exercise + feedback, Appearance,
+Practice, Progress, daily set finished). Chris liked them, **with the tab bar**.
+
+- **Warm palette.** Light: cream background `#FBF3E8`, terracotta accent `#B4471F`, dark-brown ink `#2A1D17`,
+  gold `#8A5A00`, soft orange/amber glow blobs behind content. Dark: `#1A1314` background, accent `#F08A5D`,
+  ink `#F6ECE4`, gold `#F2C066`.
+- **Romanian flag colours only as small details:** a thin blue/yellow/red stripe under the wordmark and a folk
+  cross-stitch ornament band on the Today card. Not as accent colours, not in gradients.
+- **Glass (Android style) only on bars and sheets:** the floating tab bar, the exercise header, the feedback and
+  retry sheets. Cards stay mostly opaque so text stays readable.
+- **Theme switch:** Follow device / Light / Dark, on an Appearance sheet together with read-aloud and voice speed.
+- **Tab bar:** Today, Practice, Talk, Progress (floating glass pill, active tab filled with the accent).
+- **Fonts:** a clean sans for the interface, a serif for Romanian sentences and headings. No emoji, no illustrations.
+- Touch targets at least 44px; 360px wide first.
+
+### Further ideas (proposed 4 Dec 2026, not yet decided)
+
+1. **Practice tab:** quick-drill tiles (verbs, nouns, words, mistake notebook), Read card, grammar topics sorted
+   weakest first with a ring each. *Built.*
+2. **Progress tab:** calendar, totals, right answers per topic, badge shelf, next badge, streak freezes. *Built*
+   (the month calendar keeps its score colours).
+3. **Talk tab:** scenario cards, corrections folded under each message, "End and summarise" (roadmap item 3).
+4. **Finishing the daily set:** a full ring with a small tricolour burst, the day's numbers, streak and next
+   badge. *Built* (with "Done"; the rules to review stay listed below).
+5. **Short vibration** on Android for right / wrong (`navigator.vibrate`), with a switch to turn it off.
+6. **Springy motion** for sheets and the ring, switched off when the phone asks for reduced motion.
+7. **Tablet layout:** side rail instead of the tab bar; exercise and feedback side by side.
+8. **Text size slider** and a **"less glass"** switch (solid bars) for readability.
+9. **Streak-freeze shields** shown on Home next to the streak.
 
 Observations from the 360×740 screenshots (Dec 2026), as starting points only:
 
