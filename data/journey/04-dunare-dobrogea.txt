@@ -1,0 +1,181 @@
+# Journey across Romania: stops 31–40.
+
+@ galati
+name: Galați
+region: Moldova
+at: 45.43, 28.05
+known: A big Danube port with shipyards and a long riverside promenade
+taste: borș de pește – sour fish soup with lovage
+word: șantier naval – shipyard
+snippet: Galați este cel mai mare port de pe Dunăre din România. Pe faleză, oamenii se plimbă și privesc vapoarele care trec.
+snippet_en: Galați is Romania's largest port on the Danube. On the riverside promenade people stroll and watch the ships go by.
+text:
+Galați este un oraș mare în sud-estul Moldovei, pe malul stâng al Dunării. Aici fluviul este atât de lat și de adânc încât vin și vapoare maritime.
+Orașul trăiește de mult timp din apă. Are un șantier naval unde se construiesc nave și un port prin care trec mărfuri din toată lumea. În perioada comunistă a fost construit aici și un combinat siderurgic foarte mare.
+Locul preferat al localnicilor este faleza Dunării, o promenadă lungă de câțiva kilometri, cu bănci, statui și terase. Seara, oamenii vin aici să vadă apusul peste fluviu.
+De la Galați poți lua bacul ca să treci Dunărea spre Dobrogea și Munții Măcinului, cei mai vechi munți din România.
+text_en:
+Galați is a big city in south-east Moldavia, on the left bank of the Danube. Here the river is so wide and deep that even seagoing ships come.
+The city has lived from the water for a long time. It has a shipyard where ships are built and a port through which goods from all over the world pass. In the communist period a very big steelworks was also built here.
+The locals' favourite place is the Danube promenade, a walk several kilometres long, with benches, statues and terraces. In the evening people come here to watch the sunset over the river.
+From Galați you can take the ferry across the Danube towards Dobruja and the Măcin Mountains, the oldest mountains in Romania.
+
+@ braila
+name: Brăila
+region: Muntenia
+at: 45.27, 27.96
+known: An elegant old port town, its round old centre and the writer Panait Istrati
+taste: ciorbă de pește cu leuștean – fish soup with lovage
+word: armator – shipowner
+snippet: Brăila a fost în secolul al XIX-lea un port bogat, cu negustori din toată Europa. Centrul vechi este construit în semicerc, ca un amfiteatru spre Dunăre.
+snippet_en: In the 19th century Brăila was a rich port, with merchants from all over Europe. The old centre is built in a semicircle, like an amphitheatre facing the Danube.
+text:
+Brăila este aproape de Galați, dar are o atmosferă cu totul diferită. În secolul al XIX-lea, prin portul ei se exporta grâu din toată România. Negustori greci, evrei, italieni și armeni au construit aici case elegante și palate.
+Centrul vechi are o formă rară: străzile sunt construite în semicerc, în jurul vechii cetăți, iar toate drumurile duc spre Dunăre. În mijloc este Piața Traian, cu un ceas mare.
+Multe clădiri vechi sunt astăzi obosite și au nevoie de renovare, dar tocmai de aceea orașul are un farmec special.
+Din Brăila este scriitorul Panait Istrati, care a scris în franceză despre viața oamenilor simpli de pe Dunăre. Lângă oraș este Parcul Natural Balta Mică a Brăilei, cu insule și păsări rare.
+text_en:
+Brăila is close to Galați, but it has a completely different atmosphere. In the 19th century wheat from all over Romania was exported through its port. Greek, Jewish, Italian and Armenian merchants built elegant houses and palaces here.
+The old centre has a rare shape: the streets are built in semicircles around the old fortress, and all the roads lead to the Danube. In the middle is Trajan Square, with a big clock.
+Many old buildings are tired today and need renovation, but that is exactly why the town has a special charm.
+The writer Panait Istrati came from Brăila; he wrote in French about the lives of ordinary people on the Danube. Near the town is the Small Island of Brăila Natural Park, with islands and rare birds.
+
+@ tulcea
+name: Tulcea
+region: Dobrogea
+at: 45.18, 28.80
+known: The gateway to the Danube Delta, with boats leaving every morning
+taste: plachie de pește – fish baked with onions and tomatoes
+word: deltă – delta
+snippet: Tulcea este poarta de intrare în Delta Dunării. Dimineața, din port pleacă bărci și vapoare spre satele din deltă.
+snippet_en: Tulcea is the gateway to the Danube Delta. In the morning, boats and ships leave the port for the villages in the delta.
+text:
+Tulcea este un oraș pe Dunăre, chiar înainte ca fluviul să se despartă în trei brațe: Chilia, Sulina și Sfântu Gheorghe. De aici începe Delta Dunării.
+Multe sate din deltă nu au drumuri. Oamenii ajung acolo doar cu barca, iar școlile, magazinele și medicii depind de vapoarele care pleacă din Tulcea. Turiștii iau de aici bărci rapide sau vapoare lente.
+În oraș este Centrul Muzeal Eco-Turistic Delta Dunării, cu un acvariu mare, unde vezi pești din deltă și din Marea Neagră.
+Dobrogea este o regiune cu oameni de multe origini: români, lipoveni, turci, tătari, ucraineni, greci. Lipovenii sunt ruși de rit vechi care au venit aici acum aproape trei sute de ani. Ei sunt pescari foarte buni.
+text_en:
+Tulcea is a town on the Danube, just before the river splits into three branches: Chilia, Sulina and Sfântu Gheorghe. This is where the Danube Delta begins.
+Many villages in the delta have no roads. People reach them only by boat, and schools, shops and doctors depend on the ships leaving Tulcea. Tourists take fast boats or slow ships from here.
+In the town is the Danube Delta Eco-Tourism Museum Centre, with a big aquarium where you see fish from the delta and the Black Sea.
+Dobruja is a region with people of many origins: Romanians, Lipovans, Turks, Tatars, Ukrainians, Greeks. The Lipovans are Old Believer Russians who came here almost three hundred years ago. They are very good fishermen.
+
+@ sulina
+name: Sulina · Delta Dunării
+region: Dobrogea
+at: 45.16, 29.66
+known: The end of the Danube, where the river meets the Black Sea; pelicans in the delta
+taste: storceag – fish soup in the Lipovan style, with sturgeon if you're lucky
+word: pelican – pelican
+snippet: Dunărea se varsă în Marea Neagră printr-o deltă uriașă. Aici trăiesc pelicani și sute de specii de păsări.
+snippet_en: The Danube flows into the Black Sea through a huge delta. Pelicans and hundreds of bird species live here.
+text:
+Delta Dunării este una dintre cele mai mari zone umede din Europa. Are canale, lacuri, păduri care stau în apă și insule plutitoare de stuf. Aici trăiesc peste trei sute de specii de păsări, printre care pelicani, cormorani și egrete. Delta este rezervație a biosferei și în patrimoniul UNESCO.
+Sulina este un oraș mic chiar la capătul Dunării, unde fluviul se varsă în mare. Nu există niciun drum până aici: ajungi doar cu vaporul, în câteva ore de la Tulcea. Orașul are un far vechi, un cimitir cu oameni din multe țări și o plajă lungă și sălbatică.
+Cel mai bun mod de a vedea delta este dimineața devreme, cu o barcă mică, în liniște. Nu uita de țânțari: sunt foarte mulți vara!
+text_en:
+The Danube Delta is one of the largest wetlands in Europe. It has channels, lakes, forests standing in the water and floating islands of reeds. Over three hundred bird species live here, among them pelicans, cormorants and egrets. The delta is a biosphere reserve and a UNESCO World Heritage site.
+Sulina is a small town right at the end of the Danube, where the river flows into the sea. There is no road at all to it: you only get there by ship, in a few hours from Tulcea. The town has an old lighthouse, a cemetery with people from many countries and a long, wild beach.
+The best way to see the delta is early in the morning, in a small boat, in silence. Don't forget the mosquitoes: there are a great many in summer!
+
+@ histria
+name: Histria
+region: Dobrogea
+at: 44.55, 28.77
+known: The oldest town in Romania, founded by Greek settlers about 2,600 years ago
+taste: brânză de oaie – sheep's cheese from Dobruja's shepherds
+word: ruine – ruins
+snippet: Histria este cel mai vechi oraș de pe teritoriul României. A fost fondat de coloniști greci acum aproximativ 2.600 de ani.
+snippet_en: Histria is the oldest town on Romanian soil. It was founded by Greek colonists about 2,600 years ago.
+text:
+În secolul al VII-lea înainte de Hristos, negustori greci din orașul Milet au venit pe malul Mării Negre și au fondat Histria. Orașul a trăit din pescuit și comerț aproape o mie trei sute de ani, mai întâi grecesc, apoi roman.
+Cu timpul, nisipul și noroiul au închis accesul la mare, iar portul a murit. Oamenii au plecat, iar orașul a fost uitat.
+Astăzi, ruinele sunt pe malul unui lac, într-un loc foarte liniștit. Vezi zidurile, străzile, temple, băi romane și case. Într-un muzeu mic sunt monede, vase și statui găsite de arheologi.
+Zona din jur face parte din Delta Dunării, așa că, dacă ai noroc, vezi pelicani zburând deasupra ruinelor.
+text_en:
+In the 7th century BC Greek merchants from the city of Miletus came to the Black Sea shore and founded Histria. The town lived from fishing and trade for almost thirteen hundred years, first Greek, then Roman.
+Over time, sand and mud closed off the way to the sea, and the port died. People left, and the town was forgotten.
+Today the ruins are on the shore of a lake, in a very quiet place. You see the walls, streets, temples, Roman baths and houses. In a small museum there are coins, vases and statues found by archaeologists.
+The area around is part of the Danube Delta, so if you're lucky you see pelicans flying over the ruins.
+
+@ adamclisi
+name: Adamclisi
+region: Dobrogea
+at: 44.09, 27.95
+known: Tropaeum Traiani, the Roman victory monument over the Dacians
+taste: plăcintă dobrogeană – Dobruja pie with sheep's cheese
+word: dac – Dacian
+snippet: La Adamclisi, împăratul Traian a construit un monument mare pentru victoria romanilor asupra dacilor.
+snippet_en: At Adamclisi the emperor Trajan built a big monument to the Romans' victory over the Dacians.
+text:
+Adamclisi este un sat mic în sudul Dobrogei, între dealuri cu grâu și floarea-soarelui. Aici, în anul 109, romanii au construit Tropaeum Traiani, un monument pentru victoriile împăratului Traian împotriva dacilor.
+Monumentul este rotund, înalt de aproape 40 de metri, și are pe pereți zeci de plăci de piatră sculptate. Ele arată soldați romani, daci cu barbă și scene de luptă. Pentru români, aceste imagini sunt importante, pentru că povestesc despre cele două popoare din care, spune istoria, s-a născut poporul român.
+Monumentul pe care îl vezi astăzi este o reconstrucție din 1977. Plăcile originale sunt într-un muzeu alături.
+Lângă monument sunt ruinele unui oraș roman cu același nume.
+text_en:
+Adamclisi is a small village in southern Dobruja, between hills of wheat and sunflowers. Here, in the year 109, the Romans built Tropaeum Traiani, a monument to Emperor Trajan's victories over the Dacians.
+The monument is round, almost 40 metres high, and has dozens of carved stone panels on its walls. They show Roman soldiers, bearded Dacians and battle scenes. For Romanians these images are important, because they tell of the two peoples from which, history says, the Romanian people was born.
+The monument you see today is a reconstruction from 1977. The original panels are in a museum next door.
+Next to the monument are the ruins of a Roman town with the same name.
+
+@ vama-veche
+name: Vama Veche
+region: Dobrogea
+at: 43.75, 28.58
+known: The last village before Bulgaria, famous for its free spirit, music and sunrises
+taste: porumb fiert – boiled corn on the cob, sold on the beach
+word: răsărit – sunrise
+snippet: Vama Veche este ultimul sat de pe litoral înainte de Bulgaria. Tinerii vin aici pentru muzică, cort pe plajă și răsăritul soarelui.
+snippet_en: Vama Veche is the last village on the coast before Bulgaria. Young people come here for music, tents on the beach and the sunrise.
+text:
+În perioada comunistă, Vama Veche era un loc special. Fiind aproape de graniță, era greu de ajuns, așa că aici veneau artiști, scriitori și studenți care voiau mai multă libertate.
+După 1990, tradiția a rămas. Vara, satul este plin de tineri cu chitare, de corturi și de baruri pe plajă. Muzica rock se aude până dimineața. Mulți nu se culcă deloc și așteaptă răsăritul soarelui pe plajă, ceea ce aici este aproape un ritual.
+În ultimii ani au apărut mai multe hoteluri și restaurante, iar unii spun că Vama nu mai este ce a fost. Totuși, atmosfera relaxată a rămas.
+Aproape este 2 Mai, un sat mai liniștit, preferat de familii.
+text_en:
+In the communist period Vama Veche was a special place. Being close to the border, it was hard to get to, so artists, writers and students who wanted more freedom came here.
+After 1990 the tradition stayed. In summer the village is full of young people with guitars, tents and beach bars. You can hear rock music until morning. Many don't go to bed at all and wait for the sunrise on the beach, which here is almost a ritual.
+In recent years more hotels and restaurants have appeared, and some say Vama isn't what it used to be. Still, the relaxed atmosphere has stayed.
+Nearby is 2 Mai, a quieter village that families prefer.
+
+@ techirghiol
+name: Techirghiol
+region: Dobrogea
+at: 44.05, 28.60
+known: A salt lake whose black mud is said to heal
+taste: gogoși – doughnuts with sugar, the taste of the seaside
+word: nămol – mud
+snippet: Lacul Techirghiol este mai sărat decât marea. Oamenii se ung cu nămol negru și stau la soare, pentru sănătate.
+snippet_en: Lake Techirghiol is saltier than the sea. People cover themselves in black mud and sit in the sun, for their health.
+text:
+Techirghiol este un oraș mic lângă Constanța, pe malul unui lac sărat. Apa lacului este de câteva ori mai sărată decât apa Mării Negre, iar pe fundul lui se formează un nămol negru, bogat în minerale.
+Vara, pe plajele lacului vezi o imagine amuzantă: oameni acoperiți complet cu nămol negru, care stau nemișcați la soare. După ce nămolul se usucă, se spală în lac. Se spune că este bun pentru piele, oase și articulații. De aceea, aici sunt sanatorii unde vin oameni din toată țara.
+Pe malul lacului este și o mică mănăstire de lemn, adusă din Maramureș.
+Numele orașului vine din limba turcă și înseamnă „lacul lui Techir”. Legenda spune că un bătrân orb, Techir, s-a vindecat după ce a intrat în nămolul lacului.
+text_en:
+Techirghiol is a small town near Constanța, on the shore of a salt lake. The lake water is several times saltier than the Black Sea, and on its bottom a black mud forms, rich in minerals.
+In summer, on the lake's beaches you see a funny sight: people completely covered in black mud, sitting still in the sun. When the mud dries, they wash in the lake. It is said to be good for the skin, bones and joints. That is why there are sanatoriums here, where people come from all over the country.
+On the lake shore there is also a small wooden monastery, brought from Maramureș.
+The town's name comes from Turkish and means "Techir's lake". Legend says an old blind man, Techir, was healed after he stepped into the lake's mud.
+
+@ constanta
+name: Constanța
+region: Dobrogea
+at: 44.17, 28.64
+known: Romania's biggest port, the Art Nouveau Casino and Ovid's town of exile
+taste: midii – mussels from the Black Sea, fried or in a sauce
+word: faleză – seafront promenade
+snippet: Constanța este cel mai mare port al României, la Marea Neagră. Pe faleză este Cazinoul, o clădire în stil Art Nouveau.
+snippet_en: Constanța is Romania's largest port, on the Black Sea. The Casino, an Art Nouveau building, stands on the seafront.
+text:
+Constanța este unul dintre cele mai vechi orașe din România. Grecii l-au fondat cu numele Tomis, acum peste 2.500 de ani. Aici a fost exilat poetul roman Ovidiu, care a scris despre iernile reci și despre dorul de Roma. Statuia lui este în centrul vechi.
+Pe faleză este Cazinoul, construit în 1910, în stil Art Nouveau. Mult timp a fost o clădire părăsită, dar recent a fost renovat.
+Portul Constanța este cel mai mare port de la Marea Neagră. Pe lângă el, orașul are o moschee mare, construită pentru comunitatea musulmană, cu un minaret de unde vezi tot orașul.
+Vara, Mamaia, stațiunea de lângă oraș, este plină de turiști, de cluburi și de muzică.
+Ai traversat toată țara: felicitări!
+text_en:
+Constanța is one of the oldest towns in Romania. The Greeks founded it with the name Tomis, more than 2,500 years ago. The Roman poet Ovid was exiled here; he wrote about the cold winters and his longing for Rome. His statue is in the old centre.
+On the seafront is the Casino, built in 1910 in the Art Nouveau style. For a long time it was an abandoned building, but it has recently been renovated.
+The port of Constanța is the largest port on the Black Sea. Besides it, the city has a big mosque, built for the Muslim community, with a minaret from which you can see the whole city.
+In summer, Mamaia, the resort next to the city, is full of tourists, clubs and music.
+You have crossed the whole country: congratulations!
