@@ -197,6 +197,26 @@ mark.dx{background:none; color:inherit; text-decoration:underline wavy var(--war
 .lrow b{font-weight:600; min-width:0}
 .lrow b.rw{font-family:var(--ro)}
 .lrow span{font-size:.82rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.spkround .spk .ro{font-family:var(--ro); font-size:1.3rem; line-height:1.45}
+.recsheet .ro{font-family:var(--ro); font-size:1.15rem; line-height:1.45}
+.rec{display:flex; flex-direction:column; gap:8px; align-items:center}
+.recrow{display:flex; align-items:center; justify-content:center; gap:18px}
+.rbtn{display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:0; color:var(--muted); font-size:.78rem; font-weight:600; min-width:64px; min-height:44px; padding:4px}
+.rbtn svg{width:40px; height:40px; padding:10px; box-sizing:border-box; border-radius:50%; border:1px solid var(--line); background:var(--surface); fill:var(--ink)}
+.rbtn[aria-pressed="true"] svg{background:var(--accent-soft); border-color:var(--accent)} .rbtn:disabled{opacity:.4}
+.rbig{width:72px; height:72px; border-radius:50%; border:0; background:var(--accent); display:grid; place-items:center; box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent)}
+.rbig svg{width:30px; height:30px; fill:var(--on-accent); color:var(--on-accent)}
+.rbig.on{background:#C62828; animation:recpulse 1.2s ease-in-out infinite}
+@keyframes recpulse{50%{box-shadow:0 0 0 10px rgba(198,40,40,.18)}}
+@media (prefers-reduced-motion:reduce){.rbig.on{animation:none}}
+.recmsg{text-align:center; min-height:2.6em} .recmore{justify-content:center; gap:18px}
+.asr summary{font-weight:700; cursor:pointer; min-height:44px; display:flex; align-items:center; gap:8px; list-style:none} .asr summary::-webkit-details-marker{display:none}
+.asr .heard{font-family:var(--ro); font-size:1.1rem} .asr .heard.live{color:var(--muted)}
+ul.journal{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+ul.journal li{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px 10px}
+ul.journal li > span{flex:1; min-width:0; display:flex; flex-direction:column} ul.journal small{color:var(--muted); font-size:.8rem}
+ul.journal .close{background:none; border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:.8rem; color:var(--muted); min-height:36px}
+.full .speak + .speak{margin-left:6px}
 .recall{font-size:.84rem; color:var(--muted); white-space:nowrap} .recall b{color:var(--ink)}
 .fc{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; align-items:end}
 .fcday{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; background:none; border:0; padding:4px 0 2px; min-height:140px; border-radius:12px; color:var(--ink)}
@@ -1688,7 +1708,7 @@ function fsrsStep(o,g,now){
 // Leitner → FSRS: box gives the starting stability, accuracy the difficulty; the due date stays.
 const BOX_S=[.4,1.2,3.2,7,14,30];
 function migrateMem(o,now){ if(!o||typeof o!=='object'||o.s||!(o.seen||o.box))return; o.s=BOX_S[Math.max(0,Math.min(5,o.box||0))]; const acc=o.seen?o.correct/o.seen:.75; o.d=clampD(5+(.75-acc)*8); if(!o.last)o.last=now; if(!o.due)o.due=now }
-function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, historySince:'', updatedAt:0}}
+function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, historySince:'', updatedAt:0}}
 function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   for(const k of ['rules','vocab','words','history','lessons','reading','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
@@ -1702,6 +1722,7 @@ function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   if(!p.historySince){const d=new Date(); p.historySince=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   if(!RETENTIONS.includes(p.retention))p.retention=.9;
   if(!p.contrasts||typeof p.contrasts!=='object'||Array.isArray(p.contrasts))p.contrasts={};
+  if(!p.speak||typeof p.speak!=='object'||Array.isArray(p.speak))p.speak={}; if(!Array.isArray(p.speak.again))p.speak.again=[];
   { const now=Date.now(); for(const k in p.rules)migrateMem(p.rules[k],now); for(const k in p.words)migrateMem(p.words[k],now) }   // only touches entries without s
   p.v=4; return p}
 let P=normalize(freshProgress());
@@ -1728,6 +1749,7 @@ async function initRuntime(){
 function userIsTyping(){ return [...document.querySelectorAll('#view input, #view textarea')].some(el=>!el.disabled&&(el===document.activeElement||el.value.trim())) }
 async function initRuntimeInner(){
   const c=window.claude; if(!c||!c.use)return;
+  dictLoad();
   c.use('sample').then(s=>{sampleFn=s||null; if(view==='talk'||view==='read')render(); runAppeals()}).catch(()=>{});
   try{
     const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
@@ -2475,12 +2497,14 @@ function errorCopy(code){
 
 /* ---------------- Rendering ---------------- */
 function render(){
-  const TABOF={contrasts:'practice',home:'practice',words:'practice',read:'practice',drill:'practice',ndrill:'practice',story:'practice',rules:'practice',chat:'talk',lesson:'progress',notebook:'progress',journey:'progress',appeals:'progress'};
+  const TABOF={speak:'practice',contrasts:'practice',home:'practice',words:'practice',read:'practice',drill:'practice',ndrill:'practice',story:'practice',rules:'practice',chat:'talk',lesson:'progress',notebook:'progress',journey:'progress',appeals:'progress'};
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(TABOF[view]||view)?'page':'false'));
-  $('#tabs').hidden = view==='session'||view==='chat';
-  document.body.classList.toggle('in-session',view==='session'||view==='chat');
+  const inRound=view==='session'||view==='chat'||(view==='speak'&&!!SPK&&SPK.idx<SPK.items.length);
+  $('#tabs').hidden = inRound;
+  document.body.classList.toggle('in-session',inRound);
   closeWordSheet();
   if(view!=='story'&&AUD&&AUD.playing)audStop();
+  if(view!=='speak'&&REC&&REC.host==='speak'){recCommit(); recRelease(); REC=null; asrStop(true); ASR=null; SPK=null; JOURNAL=null}
   if(view!=='progress')XFER=null;
   const v=$('#view');
   if(view==='home')v.innerHTML=homeHTML();
@@ -2491,6 +2515,7 @@ function render(){
   else if(view==='chat')renderChat();
   else if(view==='read')v.innerHTML=readHTML();
   else if(view==='contrasts')v.innerHTML=contrastsHTML();
+  else if(view==='speak')v.innerHTML=speakHTML();
   else if(view==='story')v.innerHTML=storyHTML();
   else if(view==='lesson')v.innerHTML=lessonHTML();
   else if(view==='notebook')v.innerHTML=notebookHTML();
@@ -3134,7 +3159,7 @@ function showFeedback(item,res,given){
   }
   if(res.claude) html+=`<p>${esc(res.claude)}</p>`;
   if(item.noun&&NOUNS[item.noun.l]) html+=nounFeedbackHTML(item,res,given);
-  if(full) html+=`<div class="full"><span>${esc(full)}</span><button class="speak" data-act="speak" aria-label="Listen">${SPEAK_SVG}</button></div>`;
+  if(full) html+=`<div class="full"><span>${esc(full)}</span><button class="speak" data-act="speak" aria-label="Listen">${SPEAK_SVG}</button>${listeningOn()?`<button class="speak" data-act="recOpen" data-text="${esc(full)}" aria-label="Say it yourself">${MIC_SVG}</button>`:''}</div>`;
   if(item.type==='listen'&&item.prompt) html+=`<p class="en">${esc(item.prompt)}</p>`;
   if(item.type==='translate'&&item.answers.length>1&&!res.claude) html+=`<p class="de">Also correct: ${item.answers.filter(a=>norm(a)!==norm(full)).slice(0,2).map(a=>`<span class="ex">${esc(a)}</span>`).join(' · ')}</p>`;
   if(item.words&&item.words.length) html+=item.words.map(w=>`<div class="wordcard"><b>${esc(w.ro)}</b><span>${esc(w.en)}${w.info?' · '+esc(w.info):''}</span></div>`).join('');
@@ -3603,6 +3628,7 @@ function tapHTML(){
     <p class="ctx" lang="ro">${esc(s.slice(0,a).trimStart())}<b>${esc(ph)}</b>${esc(s.slice(b).trimEnd())}</p>
     ${t.err?`<p class="tmeta">${esc(t.err)}</p>`:!g?'<p class="tmeta">Looking up…</p>'
       :`<p class="mean">${esc(g.en)}</p><p class="tmeta"><span lang="ro">${esc(g.lemma)}</span>${g.info?' · '+esc(g.info):''}</p>
+      ${listeningOn()?`<button class="textlink" data-act="recOpen" data-text="${esc(s.trim())}" style="align-self:flex-start">Say this sentence yourself</button>`:''}
       ${t.saved||has?'<p class="saved">Saved for review with this sentence ✓</p>':`<button class="btn small primary" data-act="tapSave">${w?'Save again with this sentence':'Save with this sentence'}</button>${w?'<p class="tmeta">Already in your words. Saving brings it back for review with this sentence.</p>':''}`}`}`;
 }
 function tapDraw(){ const el=document.querySelector('#wordSheet .tapsheet'); if(el&&TAP)el.innerHTML=tapHTML(); tapMarks() }
@@ -3670,7 +3696,217 @@ function mountSheet(html,label){
   el.innerHTML=html; document.body.appendChild(back); document.body.appendChild(el);
   return el;
 }
-function closeWordSheet(){const el=document.getElementById('wordSheet'); if(el)el.remove(); if(TAP){TAP=null; document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'))} const b=document.getElementById('sheetBack'); if(b)b.remove()}
+function closeWordSheet(){const el=document.getElementById('wordSheet'); if(el)el.remove(); if(REC&&REC.host==='sheet'){recCommit(); recRelease(); REC=null} if(TAP){TAP=null; document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'))} const b=document.getElementById('sheetBack'); if(b)b.remove()}
+
+/* ---------------- Speak: listen, record yourself, compare (roadmap item 7) ----------------
+   The model sentence plays with the device voice, he records himself with the browser's recorder, and "Compare"
+   plays the model and then his take. He rates it himself ("Sounded right" / "Needs work"; no points); "needs work"
+   sentences come back next round. The last take of each sentence is kept on this device (IndexedDB, last 50) as an
+   audio journal. "Check what it heard" is an experimental speech-recognition test (Claude's dictation capability,
+   else the browser's own recogniser with ro-RO). Recording can be blocked by the viewer: then he can still listen,
+   repeat aloud and rate. */
+const MIC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const STOP_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const canRecord=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+let REC=null, MIC_STATUS='';   // MIC_STATUS: '', 'ok', 'denied', 'blocked', 'unsupported'
+function recNew(ro,en,host){ recRelease(); REC={ro,en:en||'',host,state:'idle'}; return REC }
+function recRelease(){ const r=REC; if(!r)return; try{if(r.mr&&r.mr.state!=='inactive')r.mr.stop()}catch(e){} if(r.stream){r.stream.getTracks().forEach(t=>t.stop()); r.stream=null} clearTimeout(r.timer); if(r.audio)try{r.audio.pause()}catch(e){} r.playing=null }
+async function recStart(){
+  const r=REC; if(!r||r.state==='rec'||r.state==='asking')return;
+  if(!canRecord()){ r.state='error'; r.err=MIC_STATUS='unsupported'; return recDraw() }
+  try{speechSynthesis.cancel()}catch(e){} if(r.audio)try{r.audio.pause()}catch(e){} r.playing=null;
+  r.state='asking'; recDraw();
+  try{ r.stream=await navigator.mediaDevices.getUserMedia({audio:true}) }
+  catch(e){ if(REC!==r)return; r.state='error'; r.err=MIC_STATUS=(e&&e.name==='NotAllowedError'?'denied':'blocked'); return recDraw() }
+  if(REC!==r){ r.stream.getTracks().forEach(t=>t.stop()); return }
+  MIC_STATUS='ok';
+  const chunks=[]; let mr;
+  try{ mr=new MediaRecorder(r.stream) }catch(e){ r.state='error'; r.err=MIC_STATUS='unsupported'; recRelease(); return recDraw() }
+  r.mr=mr; mr.ondataavailable=e=>{ if(e.data&&e.data.size)chunks.push(e.data) };
+  mr.onstop=()=>{
+    if(r.stream){r.stream.getTracks().forEach(t=>t.stop()); r.stream=null} clearTimeout(r.timer);
+    if(REC!==r)return;
+    if(!chunks.length){ r.state='error'; r.err='empty'; return recDraw() }
+    r.blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'}); if(r.url)URL.revokeObjectURL(r.url); r.url=URL.createObjectURL(r.blob);
+    r.secs=Math.round((Date.now()-r.t0)/100)/10; r.takes=(r.takes||0)+1; r.kept=false; r.state='done'; recDraw();
+  };
+  mr.start(); r.t0=Date.now(); r.state='rec'; r.timer=setTimeout(recStop,20000); recDraw();
+}
+function recStop(){ const r=REC; if(r&&r.mr&&r.mr.state==='recording')try{r.mr.stop()}catch(e){} }
+function playUrl(url){ return new Promise(res=>{ try{ const a=new Audio(url); if(REC)REC.audio=a; a.onended=()=>res(); a.onerror=()=>res(); const p=a.play(); if(p&&p.catch)p.catch(()=>res()) }catch(e){res()} }) }
+function speakDone(text,rate){ return new Promise(res=>{
+  if(!('speechSynthesis' in window)||!text)return res(); let done=false; const fin=()=>{ if(!done){done=true; res()} };
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ro-RO'; if(roVoice)u.voice=roVoice; u.rate=rate||voiceRate(); u.onend=fin; u.onerror=fin; speechSynthesis.speak(u);
+    const wd=()=>{ if(done)return; if(speechSynthesis.speaking)return setTimeout(wd,500); fin() }; setTimeout(wd,1200+text.length*90/(rate||1)) }catch(e){fin()} }) }
+async function recPlay(what){
+  const r=REC; if(!r||r.state==='rec')return; if(r.audio)try{r.audio.pause()}catch(e){}
+  const tok=r.ptok=(r.ptok||0)+1, live=()=>REC===r&&r.ptok===tok;
+  if(what!=='mine'){ r.playing='model'; recDraw(); await speakDone(r.ro,what==='slow'?.75:0); if(!live())return }
+  if(what==='compare'||what==='mine'){ if(!r.url){r.playing=null; return recDraw()} if(what==='compare')await new Promise(x=>setTimeout(x,350)); if(!live())return; r.playing='mine'; recDraw(); await playUrl(r.url); if(!live())return }
+  r.playing=null; recDraw();
+}
+// keep the latest take of a sentence in the journal (when he rates it, or leaves it)
+function recCommit(){ const r=REC; if(r&&r.blob&&!r.kept){ r.kept=true; journalAdd({ro:r.ro, blob:r.blob, secs:r.secs}) } }
+function recMsg(r){
+  if(r.state==='error'){
+    if(r.err==='denied'||r.err==='blocked')return 'The microphone isn\'t available here: either it was refused, or the Claude viewer doesn\'t allow recording on this page. You can still listen, say it aloud and rate yourself.';
+    if(r.err==='unsupported')return 'This browser can\'t record audio. You can still listen, say it aloud and rate yourself.';
+    return 'Nothing was recorded. Try again.';
+  }
+  if(r.state==='asking')return 'Allow the microphone if your phone asks.';
+  if(r.state==='rec')return 'Recording… say the sentence, then tap stop.';
+  if(r.playing==='model')return 'Model…'; if(r.playing==='mine')return 'You…';
+  if(r.state==='done')return `Recorded ${r.secs}s. Compare plays the model, then you.`;
+  return 'Listen first, then tap the microphone and say it.';
+}
+function recHTML(){
+  const r=REC; if(!r)return ''; const rec=r.state==='rec', can=canRecord()&&!(r.state==='error'&&r.err!=='empty');
+  return `<div class="rec" id="recCard">
+    <div class="recrow">
+      <button class="rbtn" data-act="recPlay" data-w="model"${r.playing==='model'?' aria-pressed="true"':''}>${SPEAK_SVG}<span>Listen</span></button>
+      ${can?`<button class="rbig${rec?' on':''}" data-act="${rec?'recStop':'recStart'}" aria-label="${rec?'Stop recording':'Record yourself'}">${rec?STOP_SVG:MIC_SVG}</button>`:`<button class="rbtn" data-act="recPlay" data-w="slow">${SPEAK_SVG}<span>Slowly</span></button>`}
+      <button class="rbtn" data-act="recPlay" data-w="compare"${r.url&&!rec?'':' disabled'}${r.playing==='mine'?' aria-pressed="true"':''}>${PLAY_SVG}<span>Compare</span></button>
+    </div>
+    <p class="tmeta recmsg" role="status">${esc(recMsg(r))}</p>
+    ${r.url&&!rec?`<div class="row recmore"><button class="textlink" data-act="recPlay" data-w="mine">Play only mine</button><button class="textlink" data-act="recPlay" data-w="slow">Model, slowly</button></div>`:''}
+  </div>`;
+}
+function recDraw(){
+  const r=REC; if(!r)return;
+  if(r.host==='sheet'){ const el=document.querySelector('#wordSheet .recsheet #recCard'); if(el)el.outerHTML=recHTML(); return }
+  if(view==='speak'){ const el=$('#recCard'); if(el)el.outerHTML=recHTML(); const rate=$('#spkRate'); if(rate)rate.hidden=!spkCanRate() }
+}
+// From exercise feedback, Read and Talk: a sheet to practise saying one sentence.
+function recOpen(text){
+  if(!text||!listeningOn())return;
+  mountSheet(`<div class="inner recsheet"><div class="lem"><span style="font-family:var(--ui);font-size:1.05rem;font-weight:700">Say it yourself</span><button class="close" data-act="closeSheet">Close</button></div><p class="ro" lang="ro">${esc(text)}</p><div id="recCard"></div><p class="tmeta">Your last take is kept in the journal on the Speak page.</p></div>`,'Say it yourself');
+  recNew(text,'','sheet'); recDraw();
+}
+
+/* Speak session */
+let SPK=null;
+function speakPool(){
+  const seen=new Set(), out=[], cap={again:4,saved:2,mistake:2,recent:8,builtin:8}, n={};
+  const add=(ro,en,src)=>{ ro=String(ro||'').trim(); const w=ro.split(/\s+/).length; if(!ro||w<3||w>16||seen.has(norm(ro))||(n[src]||0)>=cap[src])return; seen.add(norm(ro)); n[src]=(n[src]||0)+1; out.push({ro,en:en||'',src}) };
+  (P.speak.again||[]).forEach(x=>add(x.ro,x.en,'again'));
+  Object.values(P.words).filter(w=>w&&w.ctx&&w.ctx.s).sort((a,b)=>(b.ctx.at||0)-(a.ctx.at||0)).forEach(w=>add(w.ctx.s,'','saved'));
+  P.mistakes.slice().reverse().forEach(m=>m.item&&m.item.type!=='conj'&&add(m.item.ro,m.item.en,'mistake'));
+  P.recent.slice().reverse().forEach(r=>add(r,'','recent'));
+  shuffle(FALLBACK.slice()).forEach(x=>add(x.ro,x.en,'builtin'));
+  return out.slice(0,8);
+}
+const SPK_SRC={again:'Needed work last time', saved:'A sentence you saved', mistake:'Corrected from a mistake', recent:'From a recent exercise', builtin:''};
+function speakStart(){ const items=speakPool(); if(!items.length)return; SPK={items, idx:0, ratings:[]}; recNew(items[0].ro,items[0].en,'speak'); ASR=null; render(); window.scrollTo(0,0) }
+function spkCanRate(){ const r=REC; return !!r&&(r.state==='done'||r.state==='error'||!canRecord()) }
+function speakRate(good){
+  const it=SPK&&SPK.items[SPK.idx]; if(!it)return;
+  recCommit(); asrStop(true);
+  SPK.ratings[SPK.idx]=good; const sp=P.speak;
+  if(good!==null){ sp.said=(sp.said||0)+1; if(good)sp.good=(sp.good||0)+1;
+    sp.again=(sp.again||[]).filter(x=>norm(x.ro)!==norm(it.ro)); if(!good)sp.again.push({ro:it.ro,en:it.en,at:Date.now()}); sp.again=sp.again.slice(-20); markDay() }
+  SPK.idx++;
+  if(SPK.idx>=SPK.items.length){ sp.sessions=(sp.sessions||0)+1; recRelease(); REC=null; JOURNAL=null }
+  else { const n=SPK.items[SPK.idx]; recNew(n.ro,n.en,'speak') }
+  ASR=null; save(); render(); window.scrollTo(0,0);
+}
+function speakQuit(){ recCommit(); recRelease(); REC=null; asrStop(true); ASR=null; SPK=null; JOURNAL=null; render(); window.scrollTo(0,0) }
+function speakHTML(){
+  const back=`<div class="sbar"><button class="quit" data-act="${SPK&&SPK.idx<SPK.items.length?'speakQuit':'tab'}" data-v="practice">${SPK&&SPK.idx<SPK.items.length?'Quit':'‹ Practice'}</button>${SPK&&SPK.idx<SPK.items.length?`<div class="dots">${SPK.items.map((_,i)=>`<i class="${i<SPK.idx?(SPK.ratings[i]===true?'ok':SPK.ratings[i]===false?'bad':'skip'):i===SPK.idx?'cur':''}"></i>`).join('')}</div><span class="count">${SPK.idx+1} / ${SPK.items.length}</span>`:''}</div>`;
+  if(!listeningOn())return `<div class="stack">${back}<h2 class="h2">Speak</h2><div class="card"><p>Speaking practice starts with a model voice. Turn audio on with the speaker button at the top${roVoice?'':', and add a Romanian voice in your phone\'s text-to-speech settings'}.</p></div></div>`;
+  if(SPK&&SPK.idx<SPK.items.length){
+    const it=SPK.items[SPK.idx];
+    return `<div class="stack spkround">${back}
+      <div class="card spk">${SPK_SRC[it.src]?`<p class="label">${esc(SPK_SRC[it.src])}</p>`:''}
+        <p class="ro" lang="ro">${esc(it.ro)}</p>${it.en?`<p class="muted">${esc(it.en)}</p>`:''}
+        ${recHTML()}
+        <div id="spkRate" class="grid2"${spkCanRate()?'':' hidden'}><button class="btn secondary" data-act="speakRate" data-g="0">Needs work<span>Comes back next time</span></button><button class="btn primary" data-act="speakRate" data-g="1">Sounded right<span>Next sentence</span></button></div>
+      </div>
+      ${asrHTML()}
+      <button class="textlink" data-act="speakRate" data-g="skip" style="align-self:center">Skip this sentence</button>
+    </div>`;
+  }
+  const done=SPK&&SPK.idx>=SPK.items.length, good=done?SPK.ratings.filter(x=>x===true).length:0, again=done?SPK.ratings.filter(x=>x===false).length:0;
+  return `<div class="stack">${back}<h2 class="h2">Speak</h2>
+    ${done?`<div class="card"><p class="label">Round done</p><p><b>${good}</b> sounded right${again?`, <b>${again}</b> need${again===1?'s':''} work and come${again===1?'s':''} back next round`:''}.</p></div>`
+      :`<p class="muted">Listen to a sentence, record yourself, then compare: the model, then you. Rate yourself; nothing is scored. Stress and melody matter as much as the sounds.</p>`}
+    <button class="btn primary" data-act="speakGo">${done?'Another round':'Start'}<span>8 sentences: your saved sentences and corrected mistakes first</span></button>
+    ${MIC_STATUS==='denied'||MIC_STATUS==='blocked'?'<p class="banner">The microphone wasn\'t available last time. If the Claude app asked, allow it; otherwise this viewer may not allow recording, and you can still listen, repeat and rate.</p>':''}
+    ${journalHTML()}
+  </div>`;
+}
+
+/* Audio journal: kept only on this device (IndexedDB), the last 50 takes. */
+const J_MAX=50; let JOURNAL=null, JOURNAL_ERR=false, J_LOADING=false, J_PLAY=null;
+function jOpen(){ return new Promise((res,rej)=>{ try{ const q=indexedDB.open('exersez-audio',1); q.onupgradeneeded=()=>q.result.createObjectStore('clips',{keyPath:'id'}); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error) }catch(e){rej(e)} }) }
+function jReq(mode,fn){ return jOpen().then(d=>new Promise((res,rej)=>{ const tx=d.transaction('clips',mode), st=tx.objectStore('clips'); const q=fn(st); tx.oncomplete=()=>{res(q&&q.result); d.close()}; tx.onerror=()=>{rej(tx.error); d.close()} })) }
+async function journalAdd(c){
+  try{ await jReq('readwrite',st=>st.put({id:'c'+Date.now()+Math.random().toString(36).slice(2,6), at:Date.now(), ro:c.ro, secs:c.secs||0, blob:c.blob}));
+    const all=await jReq('readonly',st=>st.getAll()); const old=(all||[]).sort((a,b)=>b.at-a.at).slice(J_MAX);
+    if(old.length)await jReq('readwrite',st=>{old.forEach(x=>st.delete(x.id)); return null});
+    JOURNAL=null }catch(e){ JOURNAL_ERR=true }
+}
+async function journalLoad(){
+  if(J_LOADING)return; J_LOADING=true;
+  try{ JOURNAL=((await jReq('readonly',st=>st.getAll()))||[]).sort((a,b)=>b.at-a.at) }catch(e){ JOURNAL=[]; JOURNAL_ERR=true }
+  J_LOADING=false; if(view==='speak'&&!(SPK&&SPK.idx<SPK.items.length)){ const el=$('#journal'); if(el)el.outerHTML=journalHTML() }
+}
+function journalHTML(){
+  if(JOURNAL===null){ journalLoad(); return '<section id="journal"><p class="label">Your recordings</p><p class="tmeta">Loading…</p></section>' }
+  return `<section id="journal" class="stack" style="gap:8px"><p class="label">Your recordings</p>
+    ${JOURNAL_ERR&&!JOURNAL.length?'<p class="tmeta">Recordings can\'t be kept on this page.</p>':!JOURNAL.length?'<p class="tmeta">Your last take of each sentence is kept here, on this device only.</p>'
+      :`<ul class="journal">${JOURNAL.map(c=>`<li><button class="speak" data-act="jPlay" data-id="${esc(c.id)}" aria-label="Play">${PLAY_SVG}</button><span><span lang="ro" class="rotxt">${esc(c.ro)}</span><small>${new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${c.secs}s</small></span><button class="close" data-act="jDel" data-id="${esc(c.id)}" aria-label="Delete">Delete</button></li>`).join('')}</ul>
+      <p class="tmeta">Kept on this device only, never uploaded. The last ${J_MAX} takes.</p>`}
+  </section>`;
+}
+function jPlay(id){ const c=(JOURNAL||[]).find(x=>x.id===id); if(!c)return; if(J_PLAY){try{J_PLAY.pause()}catch(e){}} try{ const u=URL.createObjectURL(c.blob); J_PLAY=new Audio(u); J_PLAY.onended=()=>URL.revokeObjectURL(u); const p=J_PLAY.play(); if(p&&p.catch)p.catch(()=>{}) }catch(e){} }
+async function jDel(id){ try{ await jReq('readwrite',st=>{st.delete(id); return null}) }catch(e){} JOURNAL=null; const el=$('#journal'); if(el)el.outerHTML=journalHTML() }
+
+/* Experimental: what speech recognition heard. Claude's dictation capability when the viewer offers it (no language
+   setting), else the browser's recogniser with ro-RO. */
+let ASR=null, DICT=null, DICT_P=null;
+function dictLoad(){ if(DICT_P)return DICT_P; const c=window.claude;
+  DICT_P=(c&&c.use?c.use('dictation'):Promise.resolve(null)).then(d=>{ DICT=d||null; if(DICT){
+    DICT.onPartial(({text})=>{ if(ASR&&ASR.engine==='claude'){ASR.partial=text||''; asrDraw()} });
+    DICT.onFinal(({text})=>{ if(ASR&&ASR.engine==='claude'){ASR.text=(ASR.text+' '+(text||'')).trim(); ASR.partial=''; asrDraw()} });
+    DICT.onState(({state,reason})=>{ if(ASR&&ASR.engine==='claude'){ if(state==='idle'&&ASR.state==='listening'){ASR.state='done'; ASR.reason=reason} else if(state==='listening')ASR.state='listening'; asrDraw()} });
+  } return DICT }).catch(()=>null); return DICT_P }
+const SR_CLASS=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+function asrAvailable(){ return !!DICT||!!SR_CLASS() }
+function asrStart(){
+  const it=SPK&&SPK.items[SPK.idx]; if(!it||(REC&&REC.state==='rec'))return;
+  try{speechSynthesis.cancel()}catch(e){}
+  if(DICT){ ASR={engine:'claude', target:it.ro, state:'listening', text:'', partial:''};
+    try{ const p=DICT.start(); if(p&&p.catch)p.catch(e=>{ if(ASR){ASR.state='error'; ASR.err=e&&e.code||'error'; asrDraw()} }) }catch(e){ ASR.state='error'; ASR.err='error' } return asrDraw() }
+  const C=SR_CLASS(); if(!C)return;
+  ASR={engine:'browser', target:it.ro, state:'listening', text:'', partial:''};
+  try{ const sr=new C(); ASR.sr=sr; sr.lang='ro-RO'; sr.interimResults=true; sr.continuous=false;
+    sr.onresult=e=>{ let fin='', part=''; for(const r of e.results){ if(r.isFinal)fin+=r[0].transcript+' '; else part+=r[0].transcript } if(ASR&&ASR.sr===sr){ASR.text=fin.trim(); ASR.partial=part; asrDraw()} };
+    sr.onerror=e=>{ if(ASR&&ASR.sr===sr){ASR.state='error'; ASR.err=e&&e.error||'error'; asrDraw()} };
+    sr.onend=()=>{ if(ASR&&ASR.sr===sr&&ASR.state==='listening'){ASR.state='done'; asrDraw()} };
+    sr.start() }catch(e){ ASR.state='error'; ASR.err='error' }
+  asrDraw();
+}
+async function asrStop(quiet){
+  const a=ASR; if(!a||a.state!=='listening')return;
+  if(a.engine==='claude'){ try{await DICT.stop()}catch(e){} if(ASR===a&&a.state==='listening')a.state='done' }
+  else { try{a.sr.stop()}catch(e){} }
+  if(!quiet)asrDraw();
+}
+function asrHTML(){
+  if(!asrAvailable())return '';
+  const a=ASR;
+  let body='<p class="tmeta">Say the sentence once more and see what speech recognition makes of it. An experiment: it tells you whether recognition works for Romanian on this phone, not how good your pronunciation is.</p><button class="btn small secondary" data-act="asrGo">Check what it heard</button>';
+  if(a&&a.state==='listening')body=`<p class="heard live">${esc((a.text+' '+a.partial).trim())||'Listening… say the sentence.'}</p><button class="btn small primary" data-act="asrStop">Stop</button>`;
+  else if(a&&a.state==='error')body=`<p class="tmeta">${a.err==='not_granted'||a.err==='not-allowed'?'Speech recognition isn\'t allowed here.':'Speech recognition didn\'t work just now ('+esc(String(a.err))+').'}</p><button class="btn small secondary" data-act="asrGo">Try again</button>`;
+  else if(a&&a.state==='done'){
+    const heard=a.text.trim();
+    if(!heard)body='<p class="tmeta">It heard nothing.</p><button class="btn small secondary" data-act="asrGo">Try again</button>';
+    else { const d=diffHTML(heard,a.target), segs=diffWords(heard,a.target), tot=fbToks(a.target).length, ok=segs.filter(s=>s.op==='eq').reduce((n,s)=>n+s.b.length,0);
+      body=`<p class="label">It heard</p><p class="heard" lang="ro">${d.mine}</p><p class="tmeta">${ok} of ${tot} words match the sentence${a.engine==='claude'?' (Claude dictation)':' (browser, ro-RO)'}.</p><button class="btn small secondary" data-act="asrGo">Again</button>` }
+  }
+  return `<details class="card asr" id="asrCard"${a?' open':''}><summary>Check what it heard <span class="pill">Experimental</span></summary>${body}</details>`;
+}
+function asrDraw(){ const el=$('#asrCard'); if(el&&view==='speak'){ const t=document.createElement('div'); t.innerHTML=asrHTML(); el.replaceWith(t.firstElementChild||t) } }
 
 /* ---------------- Mini-lessons ---------------- */
 let LESSON=null;
@@ -4115,7 +4351,7 @@ function dailyHTML(){
     <p class="tmeta">${doneDays} day${doneDays===1?'':'s'} done${best?` · best score ${best.s}/${best.t}`:''}${P.bestCombo?` · best combo ${P.bestCombo}`:''} · ${P.freezeProg||0}/7 days to the next streak freeze</p>
   </div>`;
 }
-const TILE_ICONS={contrasts:'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', drill:'M4 6h16M4 12h16M4 18h10', ndrill:'M5 4h14v16H5zM9 9h6M9 13h6', words:'M4 5h12l4 4v10H4zM8 12h8M8 16h5', notebook:'M6 3h12v18l-6-4-6 4z', read:'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z', rules:'M4 4h11l5 5v11H4zM14 4v6h6'};
+const TILE_ICONS={speak:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21', contrasts:'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', drill:'M4 6h16M4 12h16M4 18h10', ndrill:'M5 4h14v16H5zM9 9h6M9 13h6', words:'M4 5h12l4 4v10H4zM8 12h8M8 16h5', notebook:'M6 3h12v18l-6-4-6 4z', read:'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z', rules:'M4 4h11l5 5v11H4zM14 4v6h6'};
 const tileIcon=k=>`<span class="ticon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${TILE_ICONS[k]}"/></svg></span>`;
 function practiceHTML(){
   const due=dueWords(999).length, open=P.mistakes.filter(m=>!m.learned).length, nNouns=Object.keys(NOUNS).length;
@@ -4132,6 +4368,7 @@ function practiceHTML(){
       ${tile('words','Words','By theme, with audio',due?`${due} due`:'')}
       ${tile('notebook','Mistake notebook','Re-learn your mistakes',open?`${open}`:'')}
     </div>
+    <button class="rowcard" data-act="tab" data-v="speak">${tileIcon('speak')}<span><b>Speak</b><small>Listen, record yourself, compare${P.speak.again.length?` · ${P.speak.again.length} to redo`:''}</small></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="rowcard" data-act="tab" data-v="contrasts">${tileIcon('contrasts')}<span><b>Contrast sets</b><small>${(n=>n?`${n} pair${n===1?'':'s'} ready to mix`:'Mix rules you tend to confuse')(CONTRASTS.filter(contrastReady).length)}</small></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="rowcard" data-act="tab" data-v="read">${tileIcon('read')}<span><b>Read a short story</b><small>A2 or B1, tap any word to look it up</small></span><span class="chev" aria-hidden="true">›</span></button>
     <div class="sechead"><p class="label">Grammar · weakest first</p><span class="tmeta">% right</span></div>
@@ -4631,7 +4868,7 @@ function toast(msg,label,fn,ms){
 
 /* ---------------- Back gesture / history ---------------- */
 let HDEPTH=0, IGNORE_POP=0;
-const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts'], LEVEL2_PROGRESS=['journey','notebook','lesson','appeals'];
+const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts','speak'], LEVEL2_PROGRESS=['journey','notebook','lesson','appeals'];
 function parentOf(v){
   if(v==='daily')return null;
   if(['practice','progress','talk'].includes(v))return 'daily';
@@ -4730,6 +4967,17 @@ function handleExtra(a,b){
     case 'qOpen': if(STORY){STORY.qOpen=true; const y=window.scrollY; render(); window.scrollTo(0,y)} return true;
     case 'listenFirst': P.listenFirst=!P.listenFirst; save(); render(); return true;
     case 'sayText': speak(b.dataset.text); return true;
+    case 'recOpen': recOpen(b.dataset.text); return true;
+    case 'recStart': recStart(); return true;
+    case 'recStop': recStop(); return true;
+    case 'recPlay': recPlay(b.dataset.w); return true;
+    case 'speakGo': speakStart(); return true;
+    case 'speakRate': speakRate(b.dataset.g==='skip'?null:b.dataset.g==='1'); return true;
+    case 'speakQuit': speakQuit(); return true;
+    case 'asrGo': asrStart(); return true;
+    case 'asrStop': asrStop(); return true;
+    case 'jPlay': jPlay(b.dataset.id); return true;
+    case 'jDel': jDel(b.dataset.id); return true;
     case 'sq': {const st=STORY; if(!st||!st.data)return true; const qi=+b.dataset.q, oi=+b.dataset.i; if(st.answers[qi]!=null)return true;
       const q=st.data.questions[qi]; st.answers[qi]=oi; const ok=norm(q._o[oi])===norm(q.answer);
       P.reading.seen=(P.reading.seen||0)+1; if(ok){P.reading.correct=(P.reading.correct||0)+1; P.xp=(P.xp||0)+10}
