@@ -1,37 +1,27 @@
-// Code-review fixes (Dec 2026): (1) progress saved before the database has loaded doesn't count as newer, and taps
-// wait for it, so an old local copy can't overwrite the other device's answers; (2) a chat that ends while he is
-// still writing keeps his draft below the report.
+// (1) Offline edition: progress stays on the device, no database; (2) a chat that ends while he is
+// still writing keeps his draft below the report (only with an AI).
 const assert = require('assert');
 const { chromium, APP, OUT } = require('./helpers');
 (async()=>{
   const b=await chromium.launch(); const errs=[];
-  // A device with yesterday's local copy; the database holds newer progress from the other device and answers after 1.5 s.
+  // Offline edition: progress lives on the device. Even when a page offers a database (inside a Claude artifact),
+  // it is never read or written; the local copy is used at once and taps don't wait.
   const p=await b.newPage({viewport:{width:360,height:740},deviceScaleFactor:1});
   p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{
     const old={v:4, updatedAt:1000, answered:5, correct:3, xp:40, gameInit:true};
     localStorage.setItem('exersez-progress-v1',JSON.stringify(old));
-    window.__writes=[];
-    const remote={v:4, updatedAt:5000, answered:50, correct:40, xp:900, gameInit:true, talk:{sessions:7}};
-    const doc={get:()=>new Promise(r=>setTimeout(()=>r({exists:true, data:()=>JSON.parse(JSON.stringify(remote))}),1500)), set:async d=>{__writes.push(d)}};
-    const s=async()=>''; s.json=async()=>null;
-    window.claude={use:async n=>n==='sample'?s:n==='db'?{doc:()=>doc}:n==='user'?{id:async()=>'u1'}:null};
+    window.__dbUsed=0;
+    const doc={get:async()=>{__dbUsed++; return {exists:false}}, set:async()=>{__dbUsed++}};
+    window.claude={use:async n=>n==='db'?{doc:()=>doc}:n==='user'?{id:async()=>'u1'}:null};
   });
-  await p.goto(APP); await p.waitForTimeout(100);
-  // Opening saved a new daily plan, but before the load: no fresh time stamp, nothing written.
-  const before=await p.evaluate(()=>({ready:remoteReady, stamp:P.updatedAt, writes:__writes.length}));
-  assert.deepStrictEqual(before,{ready:false, stamp:1000, writes:0});
-  // A tap on Start now waits for the load and then runs.
-  await p.click('[data-act="dailyStart"]'); await p.waitForTimeout(450);
-  const mid=await p.evaluate(()=>({view, toast:(document.getElementById('toast')||{}).textContent||''}));
-  assert.strictEqual(mid.view,'daily'); assert.ok(/Loading your progress/.test(mid.toast),mid.toast);
-  await p.waitForTimeout(2000);
-  const after=await p.evaluate(()=>({view, answered:P.answered, xp:P.xp, talk:P.talk.sessions, writes:__writes.map(w=>w.answered), toast:!!document.getElementById('toast')}));
-  console.log('sync',JSON.stringify(after));
-  assert.strictEqual(after.view,'session');                 // the waiting tap ran
-  assert.deepStrictEqual([after.answered,after.xp,after.talk],[50,900,7]);   // the other device's progress won
-  assert.ok(after.writes.every(n=>n===50),'never wrote the old copy');
-  assert.ok(!after.toast);
+  await p.goto(APP); await p.waitForTimeout(150);
+  const before=await p.evaluate(()=>({ready:remoteReady, answered:P.answered}));
+  assert.deepStrictEqual(before,{ready:true, answered:5});
+  await p.click('[data-act="dailyStart"]'); await p.waitForTimeout(150);
+  const after=await p.evaluate(()=>({view, db:__dbUsed, saved:JSON.parse(localStorage.getItem('exersez-progress-v1')).answered}));
+  console.log('offline storage',JSON.stringify(after));
+  assert.deepStrictEqual(after,{view:'session', db:0, saved:5});
   await p.close();
 
   // Chat ends while he is typing: the report comes, his draft stays below it with Copy.

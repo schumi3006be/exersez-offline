@@ -2,18 +2,15 @@
 
 A personal Romanian grammar and vocabulary trainer for one learner (Chris): adult, A2–B1, native German speaker, fluent in English and French, also uses Duolingo. He uses the app ~99% on an Android phone or tablet and has a Romanian keyboard. Every design decision should work at 360px width with a thumb.
 
-## What the app is
+## What this repository is: the offline edition
 
-- **One self-contained file:** `app/exersez.html` (HTML + CSS + one big `<script>`), ~250 KB. No build step yet.
-- **Published as a Claude artifact**, not hosted anywhere else. It depends on the artifact runtime, so it does not work as a normal web page:
-  - `window.claude.use('sample')` → `sampleFn(prompt, opts)` (streaming, `onText({delta})`) and `sampleFn.json(prompt, opts)`. `modelTier:'quick'` is used for cheap calls (word look-up, grading). This is the only AI and the only reachable network service.
-  - `window.claude.use('db')` + `use('user')` → progress document at `data/users/<uid>/progress`. Each artifact has its **own** database, so a new artifact URL starts with empty progress.
-  - `window.claude.use('downloads')` → `save({filename, data})` for "Save file" (page-started downloads are blocked in the artifact viewer).
-  - Capabilities declared at publish: `sample`, `db`, `user`, `downloads`, `dictation` (Speak's recognition check), on both artifacts.
-- **Artifacts:**
-  - Stable app (what Chris uses daily): https://claude.ai/artifact/VhaxWajsAf3Q4XEVpDoSYJ — Version 17 = the first commit of this repo; Version 19 = progress export/import (PR #2). Version 20 (4 Dec 2026) = the dev build after PR #5: noun drill, structured feedback and the redesign. Version 22 (4 Dec 2026) = main after PR #13 (everything up to the Journey second edition, with `places/*.webp` photos); `dictation` declared there too. Version 23 (4 Dec 2026) = main after PR #15 (UI third pass and the code-review fixes). Version 24 (5 Dec 2026) = main after PR #16 (Speak uses dictation when recording is blocked). Version 25 (5 Dec 2026) = main after PR #17 (weekly goal, effort tiers, answer-key check, "right meaning, wrong form").
-  - Development builds go to a **separate** artifact so the stable one keeps working: https://claude.ai/artifact/Gtc7LXcqyqeiCnMixisKXv ("Exersez Română (dev)"). Don't publish to the stable URL unless Chris asks.
-- The daily 17:59 reminder is a push notification from a scheduled task outside the app, not app code.
+This is **Exersez offline**, a copy of the Exersez repository (`schumi3006be/exersez`, the Claude-artifact app) that is being turned into an app that runs **without any AI, subscription or API key**: a static web app (PWA) that installs on the phone and works offline. Exersez itself stays as it is; nothing here is published to its artifacts. Plan and status: `docs/specs/offline-edition.md`.
+
+- **Source:** `app/exersez.html` (HTML + CSS + one big `<script>`), plus `app/data/dict.js` (the offline dictionary, generated), `app/icons/`, `app/places/*.webp`.
+- **Site:** `node scripts/build-site.js` writes `site/` (ignored): `index.html` with a real `<head>` (viewport, manifest, icons) and the service-worker registration, `manifest.webmanifest`, `sw.js` (caches every file, cache name = hash of the files; Google Fonts cached at runtime), the dictionary, icons and photos. Host `site/` on any static HTTPS host (GitHub Pages, Netlify, Cloudflare Pages).
+- **No AI at runtime.** `sampleFn` stays `null` in the hosted app, so every AI feature falls back: built-in exercises (`FALLBACK*`), local answer checking (`compare()`), table-built verb drills (`verbItems()`), dictionary look-up (`dictFind()`). Screens that only work with an AI are hidden when `!sampleFn`: Talk conversations (`convHTML()`, a note about planned role-plays instead), Read in Practice, the Deep tier (`tiersShown()`), the second-opinion row (`flagRowHTML()`), lesson links.
+  - If the file is opened where `window.claude` exists (a Claude artifact, and the tests), its `sample` AI is still used as an extra (`initRuntimeInner()`). The database (`db`/`user`) is never used.
+- **Progress:** localStorage only (`exersez-progress-v1`); `remoteReady` is set at once by `syncDone()`. "Move your progress" (export/import JSON) is the backup and the way to another device; it saves through a plain download link.
 
 ## Code map (search for these names in `app/exersez.html`)
 
@@ -40,6 +37,8 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 - **Weekly goal and effort tiers:** `weekHTML()` card on Today (`weekKeys()`, `setFinished()` = finished set, not partial or frozen, `weeksInRow()`), sheet `weekSheetHTML()`, `P.weekGoal` (3–7, `WEEK_GOALS`). Tiers `TIERS` tired/standard/deep, `P.daily.tier`, `buildDailyPlan(tier)`, `rebuildDaily(tier, keep)` (puts taken Talk errors back on the queue), `dailyStarted()`. Deep adds block `write`: item `type:'write'` from `WRITE_TASKS` (`pickWrite()`, `writeItem()`, `P.writeRecent`), `gradeWrite()`/`writePrompt()`, `writeMistakes()` (notebook, `src:'write'`), `writeFeedbackHTML()`. Spec: `docs/specs/goal-tiers-checks.md`.
 - **Answer-key check:** `checkKeys(sess, idxs)` after each generated batch (one quick call, `keyPrompt()`), `applyKey()` (corrected key / `also` / drop), `keyFallback()` (built-in swap, never on screen), `keyOk`, `keyFix`, `sess.keyLog`.
 - **Right meaning, wrong form:** `res.form` from `formOnly()` (same stems), article slip, noun `res.other`, or the grader's `"meaning":"same"` with only `FORM_CATS` edits (`readGrade()`). Own verdict; rule missed, word kept (`formHold()`, `record(item, ok, hold, form)`), combo kept (`res.keptCombo`).
+- **Offline dictionary:** `app/data/dict.js` (`window.RO_DICT`, one line per lemma: lemma, POS, glosses, grammar note, forms) loaded on the first look-up by `loadDict()` (script tag, works from `file://` too) → `parseDict()` (form index + diacritic-folded index). `dictFind()` (forms, words without diacritics, the longest part of a clitic cluster), `dictSearchEn()` (English → Romanian, close meanings first), `dictGloss()` for the tap sheet (`tapLookup()` offline branch), `offlineLookup()` for the look-up sheet (`runLookup()`), `dictHTML()`. Generated by `scripts/build-dict.js`.
+- **Verb tables:** `VERBS` rows `infinitive|gloss|participle|present×6|imperfect×6|subjunctive×6|imperative tu,voi` between `/* VERBS:BEGIN */` and `/* VERBS:END */` (generated, never edit by hand); `verbRow()`, `conjForms(v, tense)` (compound tenses from `AUX`), `conjExplain()`, `verbItems(tense, n)` (top 150 verbs) used by `useFallback()` for drill sessions; `VERB_ALSO` for second standard forms (voiam).
 - **Audio:** device text-to-speech only (`speak()`, `roVoices`, voice choice per device in localStorage `exersez-voice`, speed in `P.voiceRate`).
 
 ## Rules agreed with Chris (don't change without asking)
@@ -60,16 +59,22 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 
 - **Grader examples:** edit `data/feedback-examples.txt`, then `node scripts/build-examples.js` (validates every example; `--check` only validates).
 - **Journey texts:** edit `data/journey/*.txt` (photo credits in `photos.txt`), then `node scripts/build-journey.js` (`--check` only validates). Publish with `publish_files`: `index.html` plus every `places/*.webp`.
+- **Dictionary and verb tables:** once, `NODE_USE_ENV_PROXY=1 node scripts/fetch-wiktionary.js` (streams kaikki.org's Romanian dump, ~430 MB, into `data/cache/ro-wikt.jsonl`) and download the frequency list to `data/cache/ro_50k.txt` (URL at the top of `scripts/build-dict.js`); then `node scripts/build-dict.js` (`--size`, `--verbs`). Check `data/dict-report.txt`. Verbs that are impersonal or nearly always reflexive are in `DRILL_SKIP`.
+- **Site:** `node scripts/build-site.js`, then serve `site/` (e.g. `python3 -m http.server -d site`) to try the install and offline mode.
 - **Noun data:** `NODE_USE_ENV_PROXY=1 node scripts/build-nouns.js` (needs kaikki.org; `--offline` uses `data/cache/`). Check `data/nouns-report.txt` after a rebuild.
 
 - **Syntax check:** `npm run check`
 - **Tests:** `npm test` runs every `tests/*.test.js` (Playwright, headless Chromium). Tests load the file from disk with a stubbed `window.claude`, call the app's own functions, and print results; a non-empty `errors [...]` line or a thrown error fails the run. Screenshots go to `tests/out/` (ignored).
   - In Claude's cloud sessions Playwright is pre-installed: set `PLAYWRIGHT_PATH` to its module path and `CHROMIUM_PATH=/opt/pw-browsers/chromium` if `npm install` isn't wanted.
 - Check every UI change at 360×740 (phone) with a screenshot, and in dark mode for anything colourful.
-- Keep the app one file when publishing. If the source gets split into modules, add a build step that inlines everything back into one HTML file.
-- Artifact rules: external scripts only from cdnjs/jsdelivr/unpkg with exact versions; wrap localStorage in try/catch.
+- The site may have several files (the app, `data/dict.js`, photos); `scripts/build-site.js` lists them all for the service worker. Wrap localStorage in try/catch.
 
 ## Roadmap
+
+**Offline edition** (`docs/specs/offline-edition.md`): 1. repository ✓ · 2. no runtime AI, local progress, PWA ✓ · 3. Wiktionary dictionary and verb tables ✓ · 4. a pre-built exercise bank · 5. local grading with several accepted answers and "I was right" · 6. Read/Listen libraries and scripted role-plays · 7. hosting.
+
+The Exersez roadmap below is inherited; its AI-based items only work with an AI.
+
 
 `docs/feature-roadmap.md` is the research report the next features come from (sources in `docs/research-notes/`). Its top recommendations, in order:
 
@@ -83,4 +88,4 @@ A personal Romanian grammar and vocabulary trainer for one learner (Chris): adul
 
 Also built: **Listen** on the Talk hub (first version; its roadmap is in `docs/specs/listening.md`). From the report (P2): weekly goal next to the streak, effort tiers (Tired / Standard / Deep with a writing exercise). Other agreed items, outside the research report, are in `docs/backlog.md` (the UI rework's first pass is built; its remaining ideas are listed there).
 
-Progress **export/import** (JSON) is on the Progress page → "Move your progress", in both the stable and dev artifacts.
+Progress **export/import** (JSON) is on the Progress page → "Move your progress".

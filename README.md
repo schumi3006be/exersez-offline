@@ -1,18 +1,30 @@
-# Exersez Română
+# Exersez offline
 
-A personal Romanian grammar and vocabulary trainer (A2–B1), built for an Android phone and published as a Claude artifact. It uses Claude to write fresh exercises, grade free answers and run role-play conversations.
+A Romanian grammar and vocabulary trainer (A2–B1) for an Android phone that runs **without AI, subscription or API key**: a static web app that installs on the home screen and works offline. It is a copy of [Exersez](https://github.com/schumi3006be/exersez), the Claude-artifact version, being reworked step by step (plan: `docs/specs/offline-edition.md`).
 
-**Features:** 22 grammar topics and themed vocabulary; gap fill, multiple choice, translation, word order, dictation and full conjugation tables; spaced repetition per rule and per word; a daily 10-minute set weighted to weak spots, with streak, points and badges; Talk (role-play) and Read (graded stories); a mistake notebook; mini-lessons; rule cheat sheets with German comparisons; and a "second opinion" button to dispute a correction.
+## Build and try
+
+```
+node scripts/build-site.js
+python3 -m http.server 8000 -d site
+```
+
+Open http://localhost:8000, or host `site/` on any static HTTPS host. On Android, Chrome offers "Install app" / "Add to home screen".
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `app/exersez.html` | The whole app (one file, published as-is) |
-| `tests/` | Playwright tests (`npm test`) |
-| `scripts/check-syntax.js` | Syntax check of the app's script (`npm run check`) |
-| `docs/feature-roadmap.md` | Research report with the prioritised feature ideas |
-| `docs/research-notes/` | Notes behind the report |
+| `app/exersez.html` | The app (HTML, CSS, script) |
+| `app/data/dict.js` | Offline Romanian–English dictionary (generated) |
+| `app/icons/`, `app/places/` | App icons, Journey photos |
+| `scripts/build-site.js` | Builds the installable site into `site/` |
+| `scripts/fetch-wiktionary.js`, `scripts/build-dict.js` | Dictionary and verb tables from Wiktionary |
+| `tests/` | Playwright tests (`npm test`); `npm run check` checks the script's syntax |
 | `CLAUDE.md` | Instructions and context for Claude Code |
 
-The app only runs inside the Claude artifact runtime (AI, database and user identity come from it). Opened as a plain file, it loads but can only use its built-in sample exercises.
+## Data and credits
+
+- Dictionary, verb and noun tables: Wiktionary contributors, via kaikki.org (wiktextract), CC BY-SA 4.0, adapted.
+- Word frequencies: FrequencyWords (Hermit Dave), OpenSubtitles 2018, CC BY-SA 4.0.
+- Journey photos: see `data/journey/photos.txt` for each author and licence.

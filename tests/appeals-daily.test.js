@@ -9,9 +9,10 @@ const { chromium, APP, OUT } = require('./helpers');
     const D=P.daily; const r={n:S.items.length};
     // answer first wrong
     const first=S.items[0]; r.type=first.type;
-    finishItem(first,{ok:false},'xxx'); r.after={ans:P.answered, res:D.results[0], mist:P.mistakes.length};
+    // offline edition: the flag row only shows when an AI is there
     window.VERDICT={learnerCorrect:false,exerciseFaulty:true,correctAnswer:'x',explanation:'bad'};
-    const f=async()=>window.VERDICT; f.json=f; sampleFn=f;
+    const f=async()=>window.VERDICT; f.json=f; sampleFn=f; render();
+    finishItem(first,{ok:false},'xxx'); r.after={ans:P.answered, res:D.results[0], mist:P.mistakes.length};
     const fr=document.querySelector('[data-act="flag"]'); fr.click(); document.querySelector('[data-act="flagSend"]').click();
     await new Promise(r=>setTimeout(r,300));
     r.faulty={ans:P.answered, res:D.results[0], skip:(D.skip||[]).slice(), mist:P.mistakes.length, Sres:S.results[0], status:P.appeals[0].status, outcome:P.appeals[0].outcome};
