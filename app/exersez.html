@@ -219,6 +219,8 @@ mark.dx{background:none; color:inherit; text-decoration:underline wavy var(--war
 .recmsg{text-align:center; min-height:2.6em} .recmore{justify-content:center; gap:18px}
 .asr summary{font-weight:700; cursor:pointer; min-height:44px; display:flex; align-items:center; gap:8px; list-style:none} .asr summary::-webkit-details-marker{display:none}
 .asr .heard{font-family:var(--ro); font-size:1.1rem} .asr .heard.live{color:var(--muted)}
+.rec .heard{font-family:var(--ro); font-size:1.15rem; line-height:1.6; overflow-wrap:anywhere; text-align:center} .rec .heard.live{color:var(--muted)}
+.heardbox{margin-top:8px; display:flex; flex-direction:column; gap:4px; align-items:center; text-align:center}
 ul.journal{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
 ul.journal li{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px 10px}
 ul.journal li > span{flex:1; min-width:0; display:flex; flex-direction:column} ul.journal small{color:var(--muted); font-size:.8rem}
@@ -3884,7 +3886,7 @@ function mountSheet(html,label){
   el.innerHTML=html; document.body.appendChild(back); document.body.appendChild(el);
   return el;
 }
-function closeWordSheet(){const el=document.getElementById('wordSheet'); if(el)el.remove(); if(REC&&REC.host==='sheet'){recCommit(); recRelease(); REC=null} if(TAP){TAP=null; document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'))} const b=document.getElementById('sheetBack'); if(b)b.remove()}
+function closeWordSheet(){const el=document.getElementById('wordSheet'); if(el)el.remove(); if(REC&&REC.host==='sheet'){recCommit(); recRelease(); REC=null; asrStop(true); ASR=null} if(TAP){TAP=null; document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'))} const b=document.getElementById('sheetBack'); if(b)b.remove()}
 
 /* ---------------- Speak: listen, record yourself, compare (roadmap item 7) ----------------
    The model sentence plays with the device voice, he records himself with the browser's recorder, and "Compare"
@@ -3896,6 +3898,12 @@ function closeWordSheet(){const el=document.getElementById('wordSheet'); if(el)e
 const MIC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const STOP_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const canRecord=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+// Recording needs the page's own microphone. The Claude viewer can withhold it from the artifact's frame (permissions
+// policy), while dictation still works because the platform holds the microphone and only hands over the words.
+function micAllowed(){ try{ const pp=document.permissionsPolicy||document.featurePolicy; if(pp&&pp.allowsFeature)return pp.allowsFeature('microphone') }catch(e){} return true }
+function recordOK(){ return canRecord()&&micAllowed()&&MIC_STATUS!=='denied'&&MIC_STATUS!=='blocked' }
+// No recording, but speech recognition: Speak shows what it heard instead of playing him back.
+function dictMode(){ return !recordOK()&&asrAvailable() }
 let REC=null, MIC_STATUS='';   // MIC_STATUS: '', 'ok', 'denied', 'blocked', 'unsupported'
 function recNew(ro,en,host){ recRelease(); REC={ro,en:en||'',host,state:'idle'}; return REC }
 function recRelease(){ const r=REC; if(!r)return; try{if(r.mr&&r.mr.state!=='inactive')r.mr.stop()}catch(e){} if(r.stream){r.stream.getTracks().forEach(t=>t.stop()); r.stream=null} clearTimeout(r.timer); if(r.audio)try{r.audio.pause()}catch(e){} r.playing=null }
@@ -3948,7 +3956,17 @@ function recMsg(r){
   return 'Listen first, then tap the microphone and say it.';
 }
 function recHTML(){
-  const r=REC; if(!r)return ''; const rec=r.state==='rec', can=canRecord()&&!(r.state==='error'&&r.err!=='empty');
+  const r=REC; if(!r)return '';
+  if(dictMode()){ const a=ASR&&ASR.target===r.ro?ASR:null, on=!!a&&a.state==='listening';
+    return `<div class="rec" id="recCard">
+    <div class="recrow">
+      <button class="rbtn" data-act="recPlay" data-w="model"${r.playing==='model'?' aria-pressed="true"':''}>${SPEAK_SVG}<span>Listen</span></button>
+      <button class="rbig${on?' on':''}" data-act="${on?'asrStop':'asrGo'}" aria-label="${on?'Stop':'Say it'}">${on?STOP_SVG:MIC_SVG}</button>
+      <button class="rbtn" data-act="recPlay" data-w="slow">${SPEAK_SVG}<span>Slowly</span></button>
+    </div>
+    ${heardHTML(a)}
+  </div>` }
+  const rec=r.state==='rec', can=canRecord()&&!(r.state==='error'&&r.err!=='empty');
   return `<div class="rec" id="recCard">
     <div class="recrow">
       <button class="rbtn" data-act="recPlay" data-w="model"${r.playing==='model'?' aria-pressed="true"':''}>${SPEAK_SVG}<span>Listen</span></button>
@@ -3967,7 +3985,7 @@ function recDraw(){
 // From exercise feedback, Read and Talk: a sheet to practise saying one sentence.
 function recOpen(text){
   if(!text||!listeningOn())return;
-  mountSheet(`<div class="inner recsheet"><div class="lem"><span style="font-family:var(--ui);font-size:1.05rem;font-weight:700">Say it yourself</span><button class="close" data-act="closeSheet">Close</button></div><p class="ro" lang="ro">${esc(text)}</p><div id="recCard"></div><p class="tmeta">Your last take is kept in the journal on the Speak page.</p></div>`,'Say it yourself');
+  mountSheet(`<div class="inner recsheet"><div class="lem"><span style="font-family:var(--ui);font-size:1.05rem;font-weight:700">Say it yourself</span><button class="close" data-act="closeSheet">Close</button></div><p class="ro" lang="ro">${esc(text)}</p><div id="recCard"></div>${recordOK()?'<p class="tmeta">Your last take is kept in the journal on the Speak page.</p>':''}</div>`,'Say it yourself');
   recNew(text,'','sheet'); recDraw();
 }
 
@@ -3985,7 +4003,7 @@ function speakPool(){
 }
 const SPK_SRC={again:'Needed work last time', saved:'A sentence you saved', mistake:'Corrected from a mistake', recent:'From a recent exercise', builtin:''};
 function speakStart(){ const items=speakPool(); if(!items.length)return; SPK={items, idx:0, ratings:[]}; recNew(items[0].ro,items[0].en,'speak'); ASR=null; render(); window.scrollTo(0,0) }
-function spkCanRate(){ const r=REC; return !!r&&(r.state==='done'||r.state==='error'||!canRecord()) }
+function spkCanRate(){ const r=REC; return !!r&&(r.state==='done'||r.state==='error'||!recordOK()) }
 function speakRate(good){
   const it=SPK&&SPK.items[SPK.idx]; if(!it)return;
   recCommit(); asrStop(true);
@@ -4016,10 +4034,11 @@ function speakHTML(){
   const done=SPK&&SPK.idx>=SPK.items.length, good=done?SPK.ratings.filter(x=>x===true).length:0, again=done?SPK.ratings.filter(x=>x===false).length:0;
   return `<div class="stack">${back}<h2 class="h2">Speak</h2>
     ${done?`<div class="card"><p class="label">Round done</p><p><b>${good}</b> sounded right${again?`, <b>${again}</b> need${again===1?'s':''} work and come${again===1?'s':''} back next round`:''}.</p></div>`
+      :dictMode()?`<p class="muted">Listen to a sentence, say it, and see what speech recognition heard: words that came out differently are marked. Then rate yourself; nothing is scored. Stress and melody matter as much as the sounds.</p>`
       :`<p class="muted">Listen to a sentence, record yourself, then compare: the model, then you. Rate yourself; nothing is scored. Stress and melody matter as much as the sounds.</p>`}
     <button class="btn primary" data-act="speakGo">${done?'Another round':'Start'}<span>8 sentences: your saved sentences and corrected mistakes first</span></button>
-    ${MIC_STATUS==='denied'||MIC_STATUS==='blocked'?'<p class="banner">The microphone wasn\'t available last time. If the Claude app asked, allow it; otherwise this viewer may not allow recording, and you can still listen, repeat and rate.</p>':''}
-    ${journalHTML()}
+    ${!recordOK()&&!dictMode()?'<p class="banner">Recording isn\'t possible in this viewer. You can still listen, repeat aloud and rate yourself.</p>':''}
+    ${recordOK()?journalHTML():''}
   </div>`;
 }
 
@@ -4057,14 +4076,18 @@ function dictLoad(){ if(DICT_P)return DICT_P; const c=window.claude;
     DICT.onPartial(({text})=>{ if(ASR&&ASR.engine==='claude'){ASR.partial=text||''; asrDraw()} });
     DICT.onFinal(({text})=>{ if(ASR&&ASR.engine==='claude'){ASR.text=(ASR.text+' '+(text||'')).trim(); ASR.partial=''; asrDraw()} });
     DICT.onState(({state,reason})=>{ if(ASR&&ASR.engine==='claude'){ if(state==='idle'&&ASR.state==='listening'){ASR.state='done'; ASR.reason=reason} else if(state==='listening')ASR.state='listening'; asrDraw()} });
-  } return DICT }).catch(()=>null); return DICT_P }
+  } if(DICT&&view==='speak'&&!ASR)recDraw(); return DICT }).catch(()=>null); return DICT_P }
 const SR_CLASS=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 function asrAvailable(){ return !!DICT||!!SR_CLASS() }
+let DICT_LANG='ro';   // asked for Romanian first; dropped if the platform doesn't offer it
 function asrStart(){
-  const it=SPK&&SPK.items[SPK.idx]; if(!it||(REC&&REC.state==='rec'))return;
-  try{speechSynthesis.cancel()}catch(e){}
-  if(DICT){ ASR={engine:'claude', target:it.ro, state:'listening', text:'', partial:''};
-    try{ const p=DICT.start(); if(p&&p.catch)p.catch(e=>{ if(ASR){ASR.state='error'; ASR.err=e&&e.code||'error'; asrDraw()} }) }catch(e){ ASR.state='error'; ASR.err='error' } return asrDraw() }
+  const it=REC&&REC.ro?{ro:REC.ro}:SPK&&SPK.items[SPK.idx]; if(!it||(REC&&REC.state==='rec'))return;
+  try{speechSynthesis.cancel()}catch(e){} if(REC&&REC.audio)try{REC.audio.pause()}catch(e){}
+  if(DICT){ const a=ASR={engine:'claude', target:it.ro, state:'listening', text:'', partial:''};
+    // start() straight from the tap, nothing awaited before it (the platform requires the gesture)
+    try{ const lang=DICT_LANG, p=DICT.start(lang?{language:lang}:undefined); if(p&&p.catch)p.catch(e=>{ if(ASR!==a)return; const c=e&&e.code||'error';
+        if(c==='unavailable'&&lang){DICT_LANG=null; a.state='error'; a.err='lang'} else if(c==='stopped'){a.state='done'} else {a.state='error'; a.err=c} asrDraw() }) }
+    catch(e){ a.state='error'; a.err='error' } return asrDraw() }
   const C=SR_CLASS(); if(!C)return;
   ASR={engine:'browser', target:it.ro, state:'listening', text:'', partial:''};
   try{ const sr=new C(); ASR.sr=sr; sr.lang='ro-RO'; sr.interimResults=true; sr.continuous=false;
@@ -4080,8 +4103,18 @@ async function asrStop(quiet){
   else { try{a.sr.stop()}catch(e){} }
   if(!quiet)asrDraw();
 }
+// What recognition heard, word by word against the sentence (dictation mode, inside the recorder card).
+function heardHTML(a){
+  if(!a)return `<p class="tmeta recmsg" role="status">${MIC_STATUS==='denied'||MIC_STATUS==='blocked'?'Recording isn\'t possible here. ':''}Listen, then tap the microphone and say the sentence. You'll see what speech recognition heard.</p>`;
+  if(a.state==='listening')return `<p class="heard live" role="status">${esc((a.text+' '+a.partial).trim())||'Listening… say the sentence, then tap stop.'}</p>`;
+  if(a.state==='error')return `<p class="tmeta recmsg" role="status">${a.err==='not_granted'||a.err==='not-allowed'?'Speech recognition isn\'t allowed here. You can still listen, say it aloud and rate yourself.':a.err==='lang'?'Romanian recognition isn\'t offered here. Tap the microphone again to use the default language.':'It didn\'t work just now. Tap the microphone to try again.'}</p>`;
+  const heard=(a.text||'').trim();
+  if(!heard)return `<p class="tmeta recmsg" role="status">It heard nothing. Tap the microphone and try again.</p>`;
+  const d=diffHTML(heard,a.target), segs=diffWords(heard,a.target), tot=fbToks(a.target).length, ok=segs.filter(x=>x.op==='eq').reduce((n,x)=>n+x.b.length,0);
+  return `<div class="heardbox" role="status"><p class="label">It heard</p><p class="heard" lang="ro">${d.mine}</p><p class="tmeta">${ok} of ${tot} words came through${ok===tot?'. Well said!':'. Marked words came out differently: listen again and repeat.'}</p></div>`;
+}
 function asrHTML(){
-  if(!asrAvailable())return '';
+  if(!asrAvailable()||dictMode())return '';
   const a=ASR;
   let body='<p class="tmeta">Say the sentence once more and see what speech recognition makes of it. An experiment: it tells you whether recognition works for Romanian on this phone, not how good your pronunciation is.</p><button class="btn small secondary" data-act="asrGo">Check what it heard</button>';
   if(a&&a.state==='listening')body=`<p class="heard live">${esc((a.text+' '+a.partial).trim())||'Listening… say the sentence.'}</p><button class="btn small primary" data-act="asrStop">Stop</button>`;
@@ -4094,7 +4127,8 @@ function asrHTML(){
   }
   return `<details class="card asr" id="asrCard"${a?' open':''}><summary>Check what it heard <span class="pill">Experimental</span></summary>${body}</details>`;
 }
-function asrDraw(){ const el=$('#asrCard'); if(el&&view==='speak'){ const t=document.createElement('div'); t.innerHTML=asrHTML(); el.replaceWith(t.firstElementChild||t) } }
+function asrDraw(){ if(dictMode()&&REC){ if(ASR&&ASR.state==='done'&&(ASR.text||'').trim()&&!ASR.counted){ASR.counted=true; P.speak.said=(P.speak.said||0)+1; save()} return recDraw() }
+  const el=$('#asrCard'); if(el&&view==='speak'){ const t=document.createElement('div'); t.innerHTML=asrHTML(); el.replaceWith(t.firstElementChild||t) } }
 
 /* ---------------- Mini-lessons ---------------- */
 let LESSON=null;
