@@ -34,7 +34,7 @@ const { chromium, APP, OUT } = require('./helpers');
       P.speak.again=[{ro:'Mi-ar plăcea să vin cu voi mâine.',en:'I would like to come with you tomorrow.',at:Date.now()}];
       P.words['a-i fi dor de']={en:'to miss',info:'expression',seen:0,correct:0,box:0,due:Date.now(),last:0,ctx:{s:'Îi este dor de mama ei.',f:'Îi este dor de',src:'read',at:Date.now()},ctxUsed:false};
       P.mistakes.push({id:'m1',at:Date.now(),key:'x',given:'Vreau factura.',item:{type:'translate',ro:'Aș vrea nota, vă rog.',en:'I would like the bill, please.',rules:['cond-polite']}});
-      view='practice'; render();
+      view='talk'; render();
     });
     await p.click('[data-act="tab"][data-v="speak"]'); await p.waitForTimeout(80);
     await p.screenshot({path:`${OUT}/speak-start-${scheme}.png`});

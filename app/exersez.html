@@ -434,6 +434,17 @@ textarea.sel{min-height:4em; resize:vertical; font-family:var(--ui)}
 .player .pinfo{flex:1; min-width:0; display:flex; flex-direction:column} .player .pinfo span{color:var(--muted); font-size:.86rem}
 .player .close{background:none; border:1px solid var(--line); border-radius:999px; padding:8px 12px; min-height:40px; font-size:.84rem; color:var(--muted)}
 .player .pbar{height:5px; border-radius:3px; background:var(--line); overflow:hidden} .player .pbar i{display:block; height:100%; background:var(--accent); transition:width .3s}
+.hub{display:flex; flex-direction:column; gap:8px}
+.ldots{display:flex; gap:5px; margin-left:auto} .ldots i{width:10px; height:10px; border-radius:50%; background:var(--accent)} .ldots i.used{background:var(--sunk)}
+.player .pbtn:disabled{background:var(--sunk)} .player .pbtn:disabled svg{fill:var(--muted)}
+.listen .opts.tf{grid-template-columns:repeat(3,1fr)} .listen .opts.tf .opt{padding-left:6px; padding-right:6px; text-align:center}
+.listen .qcard .q{font-family:var(--ui); font-weight:600; font-size:1.05rem}
+.lform{display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:center} .lform label{font-weight:600; font-size:.9rem}
+.lform input.answer{padding:9px 10px; font-size:1.05rem} .lform input.ok{border-color:var(--right)} .lform input.bad{border-color:var(--red)} .lform .fix{display:block; margin-top:3px; color:var(--right); font-family:var(--ro); font-size:.95rem}
+.ltrans{gap:6px} .lline{display:grid; grid-template-columns:1fr auto; gap:2px 8px; align-items:center; padding:6px 8px; border-radius:12px; transition:background .2s}
+.lline .who{grid-column:1/-1; font-size:.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
+.lline p{font-family:var(--ro); font-size:1.08rem; line-height:1.45} .lline.on{background:color-mix(in srgb, var(--gold) 22%, transparent)}
+.lline .speak{width:38px; height:38px}
 .seg.tiers{display:flex; align-self:stretch} .seg.tiers button{flex:1; padding:7px 4px; display:flex; flex-direction:column; align-items:center; line-height:1.2}
 .seg.tiers button small{font-weight:500; font-size:.76rem; opacity:.85}
 .seg.ladder{display:flex; align-self:stretch} .seg.ladder button{flex:1; padding:8px 4px; display:flex; flex-direction:column; align-items:center; line-height:1.2}
@@ -1799,9 +1810,9 @@ function fsrsStep(o,g,now){
 // Leitner → FSRS: box gives the starting stability, accuracy the difficulty; the due date stays.
 const BOX_S=[.4,1.2,3.2,7,14,30];
 function migrateMem(o,now){ if(!o||typeof o!=='object'||o.s||!(o.seen||o.box))return; o.s=BOX_S[Math.max(0,Math.min(5,o.box||0))]; const acc=o.seen?o.correct/o.seen:.75; o.d=clampD(5+(.75-acc)*8); if(!o.last)o.last=now; if(!o.due)o.due=now }
-function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], writeRecent:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, weekGoal:5, historySince:'', updatedAt:0}}
+function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, listen:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], writeRecent:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, weekGoal:5, historySince:'', updatedAt:0}}
 function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
-  for(const k of ['rules','vocab','words','history','lessons','reading','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
+  for(const k of ['rules','vocab','words','history','lessons','reading','listen','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
   else { if(!Array.isArray(p.daily.items))p.daily.items=[]; if(!Array.isArray(p.daily.results))p.daily.results=[]; }
   for(const k of ['days','recent','drillRecent','storyTitles','mistakes','appeals','talkQueue','writeRecent']) if(!Array.isArray(p[k]))p[k]=[];
@@ -2054,7 +2065,7 @@ const AUDIO_OFF_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 
 function applyAudioUI(){const b=$('#audioBtn'); b.setAttribute('aria-pressed',P.audio?'true':'false'); $('#audioLabel').textContent=P.audio?'Audio on':'Audio off'; $('#audioIcon').innerHTML=P.audio?AUDIO_ON_SVG:AUDIO_OFF_SVG; const sh=document.querySelector('#wordSheet .switchrow[data-act="audioToggle"]'); if(sh)sh.setAttribute('aria-checked',P.audio?'true':'false')}
 function lookOpen(){return !!document.querySelector('#wordSheet .themes')}
 function toggleAudio(){ if(!remoteReady){waitForSync({dataset:{act:'audioToggleBtn'}, isConnected:false, click:toggleAudio}); return}
-  P.audio=!P.audio; applyAudioUI(); save(); if(!P.audio&&'speechSynthesis' in window)speechSynthesis.cancel(); if(!P.audio&&AUD)audStop(); const lk=lookOpen(); if(view==='home'||view==='words'||view==='daily'||view==='read')render(); else if(view==='story'){const y=window.scrollY; render(); window.scrollTo(0,y)} else if(view==='session'&&S&&!S.answered&&S.items[S.idx]&&S.items[S.idx].type==='listen')render(); if(lk&&!lookOpen())openAppearance()}
+  P.audio=!P.audio; applyAudioUI(); save(); if(!P.audio&&'speechSynthesis' in window)speechSynthesis.cancel(); if(!P.audio&&AUD)audStop(); if(!P.audio&&LAUD)lsStop(); const lk=lookOpen(); if(view==='home'||view==='words'||view==='daily'||view==='read'||view==='talk'||(view==='listen'&&!document.querySelector('.lform input:not([disabled])')))render(); else if(view==='story'){const y=window.scrollY; render(); window.scrollTo(0,y)} else if(view==='session'&&S&&!S.answered&&S.items[S.idx]&&S.items[S.idx].type==='listen')render(); if(lk&&!lookOpen())openAppearance()}
 $('#audioBtn').addEventListener('click',toggleAudio);
 /* Appearance: follow the device, or always light / dark. Kept per device, like the voice. */
 const LOOK_KEY='exersez-appearance';
@@ -2268,7 +2279,7 @@ function ctxCard(key){
   if(at<0)return null;
   const same=norm(f)===norm(key);
   const it=validVocab({type:'gap', theme:w.theme||'', words:[{ro:key,en:w.en||'',info:w.info||''}],
-    instruction:w.ctx.src==='talk'?'Fill the gap in a sentence from your conversation':w.ctx.src==='journey'?'Fill the gap in a sentence from your journey':'Fill the gap in a sentence from your story',
+    instruction:w.ctx.src==='talk'?'Fill the gap in a sentence from your conversation':w.ctx.src==='journey'?'Fill the gap in a sentence from your journey':w.ctx.src==='listen'?'Fill the gap in a sentence you heard':'Fill the gap in a sentence from your story',
     prompt:s.slice(0,at)+'___'+s.slice(at+f.length), ro:s, en:'', answers:[f],
     hint:(w.en||'')+(same?'':': '+key), explain:w.info||'', de:''}, w.theme||'');
   if(it)it.ctxCard=true;
@@ -2727,13 +2738,14 @@ function errorCopy(code){
 
 /* ---------------- Rendering ---------------- */
 function render(){
-  const TABOF={speak:'practice',contrasts:'practice',home:'practice',words:'practice',read:'practice',drill:'practice',ndrill:'practice',story:'practice',rules:'practice',chat:'talk',lesson:'progress',notebook:'progress',journey:'progress',place:'progress',appeals:'progress'};
+  const TABOF={speak:'talk',listen:'talk',contrasts:'practice',home:'practice',words:'practice',read:'practice',drill:'practice',ndrill:'practice',story:'practice',rules:'practice',chat:'talk',lesson:'progress',notebook:'progress',journey:'progress',place:'progress',appeals:'progress'};
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(TABOF[view]||view)?'page':'false'));
   const inRound=view==='session'||view==='chat'||(view==='speak'&&!!SPK&&SPK.idx<SPK.items.length);
   $('#tabs').hidden = inRound;
   document.body.classList.toggle('in-session',inRound);
   closeWordSheet();
   if(view!=='story'&&AUD&&AUD.playing)audStop();
+  if(view!=='listen'&&LAUD&&LAUD.playing)lsStop();
   if(view!=='speak'&&REC&&REC.host==='speak'){recCommit(); recRelease(); REC=null; asrStop(true); ASR=null; SPK=null; JOURNAL=null}
   if(view!=='progress')XFER=null;
   const v=$('#view');
@@ -2747,6 +2759,7 @@ function render(){
   else if(view==='read')v.innerHTML=readHTML();
   else if(view==='contrasts')v.innerHTML=contrastsHTML();
   else if(view==='speak')v.innerHTML=speakHTML();
+  else if(view==='listen')v.innerHTML=listenHTML();
   else if(view==='story')v.innerHTML=storyHTML();
   else if(view==='lesson')v.innerHTML=lessonHTML();
   else if(view==='notebook')v.innerHTML=notebookHTML();
@@ -3811,7 +3824,14 @@ function corrHTML(t,i,isNew){
 }
 function talkHTML(){
   const t=P.talk||{};
+  const L=P.listen||{};
   return `<div class="stack"><h2 class="h2">Talk</h2>
+  <p class="label">Listen &amp; speak</p>
+  <div class="hub">
+    <button class="rowcard" data-act="tab" data-v="listen">${tileIcon('listen')}<span><b>Listen</b><small>${LST&&!LST.over?'Continue your round':listeningOn()?'An announcement, a voicemail and a conversation':'Turn audio on to listen'}${L.texts?` · ${L.texts} heard`:''}</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <button class="rowcard" data-act="tab" data-v="speak">${tileIcon('speak')}<span><b>Speak</b><small>Hear a sentence, say it, compare${P.speak.again.length?` · ${P.speak.again.length} to redo`:''}</small></span><span class="chev" aria-hidden="true">›</span></button>
+  </div>
+  <p class="label">Conversations</p>
   <p class="muted">Pick a situation and talk in Romanian. At the end you get a short report, and the mistakes worth fixing go into your review.</p>
   <div class="field"><span class="label">Corrections</span><div class="seg vrate" role="group" aria-label="Corrections"><button data-act="talkMode" data-m="fluency" aria-pressed="${TALK_MODE==='fluency'}">Fluency</button><button data-act="talkMode" data-m="accuracy" aria-pressed="${TALK_MODE==='accuracy'}">Accuracy</button></div>
     <p class="tmeta">${TALK_MODE==='accuracy'?'Accuracy: a correction after each message, with the rule behind it.':'Fluency: no interruptions. Corrections wait for the report at the end.'} Every new conversation starts in Fluency.</p></div>
@@ -3821,6 +3841,261 @@ function talkHTML(){
   <button class="btn secondary" data-act="talkCustom" style="text-align:center">Start my situation</button>
   ${t.sessions?`<p class="tmeta">${t.sessions} conversation${t.sessions===1?'':'s'} · ${t.messages||0} messages · ${t.clean||0} without corrections</p>`:''}
   </div>`;
+}
+
+/* ---------------- Listen: listening comprehension (docs/specs/listening.md) ----------------
+   A round of three short texts heard without seeing them: a public announcement, a voicemail and a conversation.
+   Two plays and one slow play before answering. The gist question opens after the first full listen, the detail
+   questions once the gist is answered. After the last answer the transcript appears: each question shows where its
+   answer was, every line can be replayed, and words can be looked up and saved with their sentence. */
+const LS_KINDS=[['announce','Announcement'],['voicemail','Voicemail'],['dialogue','Conversation']];
+const LS_PLAYS=2, LS_SLOWS=1, LS_TF=[['true','True'],['false','False'],['not said','Not said']];
+let LST=null;    // round {texts:[{kind, loading, error, data, plays, slows, heard, qOpen, done, ev}], i, level, ctl, over}
+let LAUD=null;   // {t, i, only, playing, tok, rate, cover:Set}
+let LTOK=0;
+const LS_FALLBACK={
+  announce:{title:'Delayed train to Brașov', situation:'You are at the railway station in București.', speakers:[{name:'Gara de Nord',gender:'f'}],
+    lines:[{sp:0,ro:'Atenție, vă rog!'},{sp:0,ro:'Trenul InterRegio spre Brașov, cu plecare la ora zece și cincisprezece, are o întârziere de aproximativ douăzeci de minute.'},{sp:0,ro:'Trenul va pleca de la linia patru, nu de la linia doi.'},{sp:0,ro:'Ne cerem scuze pentru neplăcerile create.'}],
+    questions:[{type:'gist',q:'What is the announcement about?',options:['A delayed train to Brașov','A cancelled train to Brașov','A new train to Sibiu','A ticket office that is closing'],answer:'A delayed train to Brașov',line:1},
+      {type:'detail',q:'How long is the delay?',options:['About 20 minutes','About 10 minutes','About 15 minutes','About 40 minutes'],answer:'About 20 minutes',line:1},
+      {type:'tf',q:'The train leaves from the platform that was planned.',answer:'false',line:2},
+      {type:'tf',q:'A bus will replace the train.',answer:'not said',line:2},
+      {type:'form',q:'Fill in the details',fields:[{label:'Platform',answers:['4','patru','linia 4','linia patru']},{label:'Planned departure',answers:['10:15','10.15','zece și cincisprezece']}],line:1}]},
+  voicemail:{title:'Dinner moves to Sunday', situation:'Your friend Ana left you a message.', speakers:[{name:'Ana',gender:'f'}],
+    lines:[{sp:0,ro:'Bună, sunt Ana. Te sun pentru cina de sâmbătă.'},{sp:0,ro:'Din păcate, restaurantul este închis sâmbătă, așa că ne vedem duminică, la ora șapte seara.'},{sp:0,ro:'Poți să aduci tu vinul? Eu cumpăr desertul.'},{sp:0,ro:'Sună-mă când auzi mesajul. Pa!'}],
+    questions:[{type:'gist',q:'Why is Ana calling?',options:['To move the dinner to another day','To cancel the dinner','To invite you to her birthday','To ask for a restaurant tip'],answer:'To move the dinner to another day',line:1},
+      {type:'detail',q:'What should you bring?',options:['The wine','The dessert','Bread','Flowers'],answer:'The wine',line:2},
+      {type:'tf',q:'The restaurant is closed on Saturday.',answer:'true',line:1},
+      {type:'tf',q:'Ana will pay for the dinner.',answer:'not said',line:2},
+      {type:'form',q:'Fill in the details',fields:[{label:'New day',answers:['duminică','Sunday']},{label:'Time',answers:['19:00','19.00','7','ora 7','șapte','ora șapte','șapte seara']}],line:1}]},
+  dialogue:{title:'At the pharmacy', situation:'Mihai goes into a pharmacy.', speakers:[{name:'Elena',gender:'f'},{name:'Mihai',gender:'m'}],
+    lines:[{sp:0,ro:'Bună ziua! Cu ce vă pot ajuta?'},{sp:1,ro:'Bună ziua! Mă doare gâtul de două zile și tușesc puțin.'},{sp:0,ro:'Aveți și febră?'},{sp:1,ro:'Nu, febră nu am.'},{sp:0,ro:'Atunci vă recomand aceste pastile. Luați una de trei ori pe zi, după masă.'},{sp:1,ro:'Bine. Cât costă?'},{sp:0,ro:'Douăzeci și cinci de lei.'}],
+    questions:[{type:'gist',q:'Where does the conversation take place?',options:['At a pharmacy','At a doctor\'s surgery','At a supermarket','At a hotel reception'],answer:'At a pharmacy',line:0},
+      {type:'detail',q:'How often should he take the tablets?',options:['Three times a day, after meals','Twice a day, before meals','Once a day, in the evening','Three times a day, before meals'],answer:'Three times a day, after meals',line:4},
+      {type:'detail',q:'How much do the tablets cost?',options:['25 lei','15 lei','35 lei','52 lei'],answer:'25 lei',line:6},
+      {type:'tf',q:'He has a fever.',answer:'false',line:3},
+      {type:'tf',q:'He pays by card.',answer:'not said',line:6}]}
+};
+function listenPrompt(kind,level,avoid){
+  const what={announce:'a public announcement (railway station, airport, supermarket, museum, bus or ferry): one speaker, with concrete details such as times, platform or gate numbers, prices, delays or opening hours',
+    voicemail:'a voicemail message left for the listener (a friend changing plans, a doctor\'s surgery, a landlord, a delivery, a colleague): one speaker, a reason for calling, something that changed and something the listener should do',
+    dialogue:'a short conversation between two people in an everyday place (café, pharmacy, ticket office, hotel reception, market, neighbours, a shop)'}[kind];
+  return `Write a Romanian listening text for an adult learner at level ${level} who speaks English and German. Text-to-speech reads it aloud; the learner does not see it.
+Text: ${what}. Setting: Romania.
+Length: ${level==='A2'?'5–7 short sentences, very common words, mostly present tense and the perfect compus':'8–11 sentences of natural speech, with a few fillers (păi, deci, adică, mă rog) and contractions (n-am, mi-a zis), mixed tenses'}. Write numbers as words, the way they are said (e.g. "la ora paisprezece și treizeci", "douăzeci și cinci de lei"). Correct diacritics.
+${avoid.length?'Do not reuse these earlier situations: '+avoid.join('; ')+'.':''}
+Speakers: ${kind==='dialogue'?'two, a woman and a man, with Romanian first names':'one'}. Each line is one or two sentences by one speaker.
+
+Then the questions, in English:
+- 1 "gist" question about the main point (why the call, what the announcement is about, what they decide), 4 options.
+- 2 "detail" questions about concrete facts (a number, time, place, name, what someone must do), 4 options each.
+- 2 "tf" statements whose answer is "true", "false" or "not said"; at least one of them is "false" or "not said". Use "not said" only when the text says nothing about it either way.
+${kind==='dialogue'?'':'- 1 "form" with 2–3 short fields to fill in from the text (e.g. Platform, New time, Price, Day), each with every accepted answer: the Romanian words and, for numbers and times, digits too (e.g. ["4","patru"], ["14:30","14.30","paisprezece și treizeci"]).\n'}Each question has "line": the 0-based index of the line with the answer (for "false" and "not said", the line it is checked against).
+"options" never give the answer away by being longer or more specific than the others.
+
+Reply with only this JSON:
+{"title":"short English title","situation":"one short English sentence that sets the scene without giving any answer","speakers":[{"name":"…","gender":"f"}],"lines":[{"sp":0,"ro":"…"}],"questions":[{"type":"gist","q":"…","options":["…","…","…","…"],"answer":"…","line":0},{"type":"tf","q":"…","answer":"not said","line":2},{"type":"form","q":"Fill in the details","fields":[{"label":"Platform","answers":["4","patru"]}],"line":1}]}`;
+}
+function validListen(r){
+  if(!r||typeof r!=='object'||!Array.isArray(r.lines)||!Array.isArray(r.questions))return null;
+  const str=x=>typeof x==='string'?x.trim():'';
+  const speakers=(Array.isArray(r.speakers)?r.speakers:[]).slice(0,2).map((s,i)=>({name:str(s&&s.name)||(i?'B':'A'), gender:s&&s.gender==='m'?'m':'f'}));
+  if(!speakers.length)speakers.push({name:'A',gender:'f'});
+  const lines=r.lines.map(l=>({sp:Math.min(speakers.length-1,Math.max(0,parseInt(l&&l.sp)||0)), ro:str(l&&l.ro)})).filter(l=>l.ro);
+  if(lines.length<3||lines.length>18)return null;
+  const okLine=n=>Number.isInteger(n)&&n>=0&&n<lines.length?n:null;
+  const qs=[];
+  for(const q of r.questions){
+    if(!q||typeof q!=='object'||!str(q.q))continue;
+    const base={type:q.type, q:str(q.q), line:okLine(parseInt(q.line))};
+    if(q.type==='gist'||q.type==='detail'){
+      const opts=(Array.isArray(q.options)?q.options:[]).map(str).filter((o,i,a)=>o&&a.findIndex(x=>norm(x)===norm(o))===i);
+      const ans=opts.find(o=>norm(o)===norm(str(q.answer)));
+      if(opts.length<3||!ans)continue; qs.push(Object.assign(base,{options:opts, answer:ans}));
+    } else if(q.type==='tf'){
+      const a=str(q.answer).toLowerCase().replace(/^not mentioned$/,'not said'); if(!LS_TF.some(x=>x[0]===a))continue; qs.push(Object.assign(base,{answer:a}));
+    } else if(q.type==='form'){
+      const fields=(Array.isArray(q.fields)?q.fields:[]).map(f=>({label:str(f&&f.label), answers:(Array.isArray(f&&f.answers)?f.answers:[f&&f.answer]).map(x=>String(x==null?'':x).trim()).filter(Boolean)})).filter(f=>f.label&&f.answers.length).slice(0,3);
+      if(fields.length) qs.push(Object.assign(base,{fields}));
+    }
+  }
+  if(!qs.some(q=>q.type==='gist')){const m=qs.find(q=>q.options); if(m)m.type='gist'}
+  qs.sort((a,b)=>(b.type==='gist')-(a.type==='gist'));
+  if(qs.length<3||qs[0].type!=='gist')return null;
+  return {title:str(r.title)||'Listening', situation:str(r.situation), speakers, lines, questions:qs.slice(0,7)};
+}
+// Answer-key check for a listening text: from the transcript alone, is each answer right (and "not said" really not said)?
+function lsCheckPrompt(d){
+  const view=q=>{const o={type:q.type,q:q.q}; if(q.options){o.options=q.options; o.answer=q.answer} if(q.type==='tf')o.answer=q.answer; if(q.fields)o.fields=q.fields; return o};
+  return `Check a Romanian listening exercise before a learner (level A2–B1) hears it. The learner only hears the transcript.
+Transcript:
+${d.lines.map((l,i)=>`${i}. ${d.speakers[l.sp].name}: ${l.ro}`).join('\n')}
+
+Questions:
+${d.questions.map((q,i)=>`#${i+1} ${JSON.stringify(view(q))}`).join('\n')}
+
+For each question, judge from the transcript alone. "gist"/"detail": is the answer right, and the only right option? "tf": is "true", "false" or "not said" exactly right ("not said" only when the transcript says nothing either way)? "form": are the accepted answers right? List other natural ways to write each one (digits, words, without diacritics).
+Reply with only this JSON: {"questions":[{"n":1,"ok":true},{"n":2,"ok":false,"answer":"the right option or tf value","problem":"short English"},{"n":3,"ok":false,"drop":true,"problem":"…"},{"n":4,"ok":true,"fields":[["more answers for field 1"],["for field 2"]]}]}`;
+}
+function applyLsCheck(t,r){
+  const d=t.data, got=r&&Array.isArray(r.questions)?r.questions:[], list=d.questions.slice(); let fixed=0, dropped=0;
+  list.forEach((q,k)=>{
+    const v=got.find(g=>g&&+g.n===k+1); if(!v||q.given!=null)return;
+    if(q.fields&&Array.isArray(v.fields)) v.fields.forEach((extra,fi)=>{const f=q.fields[fi]; if(f&&Array.isArray(extra)) extra.map(x=>String(x==null?'':x).trim()).filter(x=>x&&!f.answers.some(a=>norm(a)===norm(x))).forEach(x=>f.answers.push(x))});
+    if(v.ok!==false)return;
+    const drop=()=>{ if(!t.qOpen&&q.type!=='gist'){q._drop=true; dropped++} };
+    if(v.drop===true)return drop();
+    const a=String(v.answer==null?'':v.answer).trim();
+    if(q.options){const o=q.options.find(x=>norm(x)===norm(a)); if(o){q.answer=o; fixed++} else drop()}
+    else if(q.type==='tf'){const x=a.toLowerCase(); if(LS_TF.some(y=>y[0]===x)){q.answer=x; fixed++} else drop()}
+  });
+  d.questions=d.questions.filter(q=>!q._drop);
+  t.checked={fixed, dropped};
+}
+async function lsCheck(t){
+  if(!sampleFn||!t.data||t.builtIn)return;
+  try{ const r=await sampleFn.json(lsCheckPrompt(t.data),{cache:false,modelTier:'quick'}); if(LST&&LST.texts.includes(t))applyLsCheck(t,r) }catch(e){}
+}
+async function lsGenerate(t){
+  const R=LST; t.loading=true; t.error=null;
+  if(!sampleFn){ t.data=JSON.parse(JSON.stringify(LS_FALLBACK[t.kind])); t.builtIn=true; t.loading=false; return }
+  try{
+    const r=await sampleFn.json(listenPrompt(t.kind,R.level,(P.listen.titles||[]).slice(-8)),{cache:false,signal:R.ctl.signal});
+    if(LST!==R)return;
+    const d=validListen(r); if(!d)throw {code:'invalid_json'};
+    t.data=d; t.loading=false; P.listen.titles=(P.listen.titles||[]).concat(d.title).slice(-12); save();
+    lsCheck(t);
+  }catch(e){ if(e&&e.code==='cancelled'||LST!==R)return; t.loading=false; t.error=e&&e.code||'upstream_error' }
+  if(view==='listen'&&lsCur()===t&&!t.qOpen)render();
+}
+function startListen(){
+  if(LST&&LST.ctl)try{LST.ctl.abort()}catch(e){}
+  lsStop(); LAUD=null;
+  LST={texts:LS_KINDS.map(([k])=>({kind:k, loading:true, plays:0, slows:0, heard:0, qOpen:false, done:false, ev:null})), i:0, level:P.storyLevel, ctl:new AbortController(), over:false};
+  view='listen'; render(); window.scrollTo(0,0);
+  LST.texts.forEach(lsGenerate);
+}
+const lsCur=()=>LST&&LST.texts[LST.i];
+// Voices: the second speaker gets the device's other Romanian voice if there is one, else a different pitch.
+function lsVoice(d,sp){
+  if(sp===0||d.speakers.length<2)return {voice:roVoice, pitch:1};
+  const other=roVoices.find(v=>v!==roVoice);
+  if(other)return {voice:other, pitch:1};
+  return {voice:roVoice, pitch:d.speakers[1].gender===d.speakers[0].gender?1.25:(d.speakers[1].gender==='m'?.72:1.3)};
+}
+function lsStop(){ if(LAUD){LAUD.tok=++LTOK; LAUD.playing=false} try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){} }
+// mode: 'play' / 'slow' use up a listen before the answers; after them, playing is free. A number = that line only.
+function lsPlay(mode){
+  const t=lsCur(); if(!t||!t.data||!listeningOn())return;
+  const line=typeof mode==='number'?mode:null, slow=mode==='slow'||line!=null;
+  if(line==null&&!t.done){ if(slow){ if(t.slows>=LS_SLOWS)return; t.slows++ } else { if(t.plays>=LS_PLAYS)return; t.plays++ } }
+  lsStop();
+  LAUD={t, i:line==null?0:line, only:line, playing:true, tok:++LTOK, rate:voiceRate()*(slow?.72:1), cover:new Set()};
+  lsNext();
+}
+function lsNext(){
+  const a=LAUD; if(!a||!a.playing||lsCur()!==a.t)return;
+  const t=a.t, L=t.data.lines;
+  if(a.i>=L.length||(a.only!=null&&a.i>a.only)){
+    a.playing=false;
+    if(a.only==null&&a.cover.size>=L.length){ t.heard++; P.listen.listens=(P.listen.listens||0)+1; save();
+      if(!t.qOpen){ t.qOpen=true; if(view==='listen')return render() } }   // the questions open: nothing typed yet
+    return lsUI();
+  }
+  const k=a.i, tok=a.tok, v=lsVoice(t.data,L[k].sp); let done=false;
+  const next=()=>{ if(done||tok!==a.tok)return; done=true; a.cover.add(k); a.i=k+1;
+    const gap=a.i<L.length&&L[a.i].sp!==L[k].sp?450:150; setTimeout(()=>{ if(tok===a.tok)lsNext() },gap) };
+  try{
+    const u=new SpeechSynthesisUtterance(L[k].ro); u.lang='ro-RO'; if(v.voice)u.voice=v.voice; u.pitch=v.pitch; u.rate=a.rate;
+    u.onend=next; u.onerror=e=>{ if(tok!==a.tok)return; if(e&&(e.error==='interrupted'||e.error==='canceled'))return; next() };
+    speechSynthesis.speak(u);
+    const wd=()=>{ if(done||tok!==a.tok)return; if(speechSynthesis.speaking)return setTimeout(wd,800); next() };   // some Android voices never fire onend
+    setTimeout(wd,1500+L[k].ro.length*90/a.rate);
+  }catch(e){ a.playing=false }
+  lsUI();
+}
+// Only the player and the transcript highlight change while it plays: typed form answers stay as they are.
+function lsUI(){
+  if(view!=='listen')return; const t=lsCur(); if(!t||!t.data)return;
+  const el=$('#lplayer'); if(el)el.outerHTML=lsPlayerHTML(t);
+  const cur=LAUD&&LAUD.t===t&&LAUD.playing?LAUD.i:-1;
+  document.querySelectorAll('.ltrans .lline').forEach(x=>x.classList.toggle('on',+x.dataset.l===cur||(cur<0&&+x.dataset.l===t.ev)));
+}
+const lsDots=(used,max)=>[...Array(max)].map((_,i)=>`<i class="${i<used?'used':''}"></i>`).join('');
+function lsPlayerHTML(t){
+  const on=!!(LAUD&&LAUD.t===t&&LAUD.playing&&LAUD.only==null), L=t.data.lines, pos=on?Math.min(LAUD.i,L.length-1):0;
+  const left=LS_PLAYS-t.plays, sleft=LS_SLOWS-t.slows;
+  if(t.done) return `<div class="card player" id="lplayer"><div class="prow"><button class="pbtn" data-act="lsPlay" aria-label="${on?'Stop':'Play again'}">${on?PAUSE_SVG:PLAY_SVG}</button>
+    <div class="pinfo"><b>${on?'Listening':'Listen again'}</b><span>${on?`Line ${pos+1} of ${L.length}`:'As often as you like now'}</span></div></div></div>`;
+  return `<div class="card player" id="lplayer">
+    <div class="prow"><button class="pbtn" data-act="lsPlay" aria-label="${on?'Stop':'Play'}"${!on&&left<=0?' disabled':''}>${on?PAUSE_SVG:PLAY_SVG}</button>
+      <div class="pinfo"><b>${on?'Listening…':left>0?(t.plays?'Play again':'Play'):'No plays left'}</b><span>${on?`Line ${pos+1} of ${L.length}`:`${left} of ${LS_PLAYS} plays left`}</span></div>
+      <span class="ldots" aria-hidden="true">${lsDots(t.plays,LS_PLAYS)}</span></div>
+    ${on?'':`<button class="btn small secondary" data-act="lsSlow"${sleft<=0?' disabled':''} style="align-self:flex-start">Slow play${sleft>0?' (1 left)':' used'}</button>`}
+  </div>`;
+}
+function lsAnswered(q){return q.given!=null}
+function lsQHTML(t,q,qi){
+  const n=t.data.questions.length, head=`<p class="label">${q.type==='gist'?'Main point':q.type==='tf'?'True, false or not said?':q.type==='form'?'Fill in':'Detail'} · ${qi+1} of ${n}</p><p class="q">${esc(q.q)}</p>`;
+  const where=t.done&&q.line!=null?`<button class="rulelink" data-act="lsEv" data-q="${qi}">Where was it? →</button>`:'';
+  if(q.type==='form'){
+    const res=q.res||[];
+    return `<div class="card qcard" id="lq${qi}">${head}<div class="lform">${q.fields.map((f,fi)=>`<label for="lf${qi}_${fi}">${esc(f.label)}</label><div><input id="lf${qi}_${fi}" class="answer${res[fi]==null?'':res[fi]?' ok':' bad'}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ro"${q.given?` value="${esc(q.given[fi]||'')}" disabled`:''}>${res[fi]===false?`<span class="fix">${esc(f.answers[0])}</span>`:''}</div>`).join('')}</div>
+      ${q.given?where:`<button class="btn small primary" data-act="lsForm" data-q="${qi}" style="align-self:flex-start">Check</button>`}</div>`;
+  }
+  const opts=q.type==='tf'?LS_TF:(q._o||(q._o=shuffle(q.options))).map(o=>[o,o]);
+  return `<div class="card qcard" id="lq${qi}">${head}<div class="opts${q.type==='tf'?' tf':''}">${opts.map(([v,l],oi)=>{const right=norm(v)===norm(q.answer), cls=q.given==null?'':right?' ok':(q.given===oi?' bad':'');
+    return `<button class="opt en${cls}" data-act="lsQ" data-q="${qi}" data-i="${oi}"${q.given!=null?' disabled':''}>${esc(l)}</button>`}).join('')}</div>${where}</div>`;
+}
+function lsTransHTML(t){
+  const d=t.data, two=d.speakers.length>1;
+  return `<div class="ltrans card"><p class="label">Transcript</p>${d.lines.map((l,k)=>`<div class="lline${t.ev===k?' on':''}" data-l="${k}">${two?`<span class="who">${esc(d.speakers[l.sp].name)}</span>`:''}<p lang="ro">${l.ro.split(WORD_RE).map((part,i)=>i%2?`<span class="w" data-act="lword" data-l="${k}" data-n="${(i-1)/2}">${esc(part)}</span>`:esc(part)).join('')}</p><button class="speak" data-act="lsLine" data-l="${k}" aria-label="Hear this line slowly">${SPEAK_SVG}</button></div>`).join('')}
+    <p class="tmeta">Tap a line's speaker button to hear it slowly. Tap a word to look it up.</p></div>`;
+}
+function listenHTML(){
+  const R=LST, back=`<div class="sbar"><button class="quit" data-act="tab" data-v="talk">‹ Talk</button>${R?`<div class="dots">${R.texts.map((t,i)=>`<i class="${t.done?(t.right===t.data.questions.length?'ok':'bad'):i===R.i?'cur':''}"></i>`).join('')}</div><span class="count">${R.over?'Done':`${R.i+1} / ${R.texts.length}`}</span>`:''}</div>`;
+  if(!listeningOn())return `<div class="stack">${back}<h2 class="h2">Listen</h2><div class="card"><p>Listening needs the voice. Turn audio on with the speaker button at the top${roVoice?'':', and add a Romanian voice in your phone\'s text-to-speech settings'}.</p></div></div>`;
+  if(!R)return `<div class="stack">${back}<h2 class="h2">Listen</h2>
+    <p class="muted">Three short texts you only hear: an announcement, a voicemail and a conversation. Two plays and one slow play each, then the text appears with where every answer was.</p>
+    <div class="field"><span class="label">Level</span><div class="seg" role="group" aria-label="Level"><button data-act="lvl" data-l="A2" aria-pressed="${P.storyLevel==='A2'}">A2 · easier</button><button data-act="lvl" data-l="B1" aria-pressed="${P.storyLevel==='B1'}">B1 · natural speed</button></div></div>
+    ${!sampleFn?'<p class="banner">New texts need Claude, which isn\'t available on this page right now. You\'ll hear the built-in examples.</p>':''}
+    <button class="btn primary big" data-act="lsStart">Start listening<span>About 5–8 minutes</span></button>
+    ${P.listen.texts?`<p class="tmeta">${P.listen.texts} text${P.listen.texts===1?'':'s'} · ${P.listen.correct||0} of ${P.listen.seen||0} answers right</p>`:''}</div>`;
+  if(R.over){
+    const tot=R.texts.reduce((a,t)=>a+t.data.questions.length,0), ok=R.texts.reduce((a,t)=>a+(t.right||0),0);
+    return `<div class="stack">${back}<div class="card" style="gap:12px"><p class="label">Listening round done</p><p style="font-family:var(--ro);font-size:2.2rem;font-weight:600">${ok} / ${tot}</p>
+      <ul class="dayplan">${R.texts.map((t,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(t.data.title)}</b><small class="tmeta" style="display:block">${esc(LS_KINDS[i][1])}</small></span><span class="cnt${t.right===t.data.questions.length?' ok':''}">${t.right} / ${t.data.questions.length}</span></li>`).join('')}</ul>
+      <div class="row"><button class="btn primary" data-act="lsStart" style="text-align:center;flex:1">Another round</button><button class="btn secondary" data-act="tab" data-v="talk" style="text-align:center;flex:1">Done</button></div></div></div>`;
+  }
+  const t=lsCur(), kind=LS_KINDS[R.i][1];
+  if(t.loading)return `<div class="stack">${back}<div class="card loading"><div class="spinner"></div><p class="instr">Writing a ${kind.toLowerCase()}…</p><p class="muted">Usually 10–30 seconds.</p></div></div>`;
+  if(t.error)return `<div class="stack">${back}<div class="card"><p>${esc(errorCopy(t.error))}</p><div class="row"><button class="btn small primary" data-act="lsRetry">Try again</button><button class="btn small secondary" data-act="lsBuiltIn">Use a built-in text</button></div></div></div>`;
+  const d=t.data, qs=d.questions, gist=qs[0], rest=qs.slice(1), all=qs.every(lsAnswered);
+  return `<div class="stack listen">${back}
+    <div><p class="label">${esc(kind)}${t.builtIn?' · built-in':''}</p><h2>${t.done?esc(d.title):'Listen'}</h2>${d.situation?`<p class="muted">${esc(d.situation)}</p>`:''}${d.speakers.length>1?`<p class="tmeta">Two voices: ${d.speakers.map(s=>esc(s.name)).join(' and ')}.</p>`:''}</div>
+    ${lsPlayerHTML(t)}
+    ${!t.qOpen?`<div class="card qwait"><p class="label">${qs.length} questions</p><p>The first question opens after one full listen. Listen for the main point first.</p><button class="btn small secondary" data-act="lsQOpen">Show the questions now</button></div>`
+      :lsQHTML(t,gist,0)+(lsAnswered(gist)?(t.plays<LS_PLAYS&&!t.done?`<p class="tmeta">Now the details: play it again if you like.</p>`:'')+rest.map((q,k)=>lsQHTML(t,q,k+1)).join(''):`<p class="tmeta">The detail questions open once you've answered this one.</p>`)}
+    ${t.done?lsTransHTML(t)+`<div class="card"><p class="label">${esc(d.title)}</p><p style="font-family:var(--ro);font-size:1.6rem;font-weight:600">${t.right} / ${qs.length}</p>${t.checked&&(t.checked.fixed||t.checked.dropped)?`<p class="tmeta">The answer check corrected ${t.checked.fixed+t.checked.dropped} question${t.checked.fixed+t.checked.dropped===1?'':'s'} before you saw ${t.checked.fixed+t.checked.dropped===1?'it':'them'}.</p>`:''}
+      <button class="btn primary" data-act="lsNextText" style="text-align:center">${R.i<R.texts.length-1?'Next text':'See the round'}</button></div>`:''}
+  </div>`;
+}
+// One question answered: score it, update only its card (form fields elsewhere keep what he typed).
+function lsScore(t,q,ok){
+  q.ok=ok; P.listen.seen=(P.listen.seen||0)+1; if(ok){P.listen.correct=(P.listen.correct||0)+1; P.xp=(P.xp||0)+10}
+  P.answered++; if(ok)P.correct++; addHistory(ok,['listen']); markDay(); buzz(ok);
+  if(t.data.questions.every(lsAnswered)){ t.done=true; t.right=t.data.questions.filter(x=>x.ok).length; P.listen.texts=(P.listen.texts||0)+1; save(); lsStop(); const y=window.scrollY; render(); window.scrollTo(0,y); return }
+  save();
+  const qi=t.data.questions.indexOf(q), el=document.getElementById('lq'+qi);
+  if(qi===0){ const y=window.scrollY; render(); window.scrollTo(0,y); return }   // the gist opens the rest: only it can hold no typing yet
+  if(el)el.outerHTML=lsQHTML(t,q,qi);
+}
+const lsNorm=s=>norm(String(s||'').replace(/^(ora|la ora|linia|peronul|poarta)\s+/i,'').replace(/(\d)[.,h](\d\d)\b/g,'$1:$2'));
+function lsFormCheck(t,q,qi){
+  const vals=q.fields.map((_,fi)=>(($('#lf'+qi+'_'+fi)||{}).value||'').trim());
+  if(vals.every(v=>!v)){const f=$('#lf'+qi+'_0'); if(f)f.focus(); return}
+  q.res=q.fields.map((f,fi)=>{const v=vals[fi]; if(!v)return false; return f.answers.some(a=>lsNorm(a)===lsNorm(v))||compare(v,f.answers).ok});
+  q.given=vals; lsScore(t,q,q.res.every(Boolean));
 }
 
 /* ---------------- Read (graded stories) ---------------- */
@@ -4205,7 +4480,7 @@ function speakRate(good){
 }
 function speakQuit(){ recCommit(); recRelease(); REC=null; asrStop(true); ASR=null; SPK=null; JOURNAL=null; render(); window.scrollTo(0,0) }
 function speakHTML(){
-  const back=`<div class="sbar"><button class="quit" data-act="${SPK&&SPK.idx<SPK.items.length?'speakQuit':'tab'}" data-v="practice">${SPK&&SPK.idx<SPK.items.length?'Quit':'‹ Practice'}</button>${SPK&&SPK.idx<SPK.items.length?`<div class="dots">${SPK.items.map((_,i)=>`<i class="${i<SPK.idx?(SPK.ratings[i]===true?'ok':SPK.ratings[i]===false?'bad':'skip'):i===SPK.idx?'cur':''}"></i>`).join('')}</div><span class="count">${SPK.idx+1} / ${SPK.items.length}</span>`:''}</div>`;
+  const back=`<div class="sbar"><button class="quit" data-act="${SPK&&SPK.idx<SPK.items.length?'speakQuit':'tab'}" data-v="talk">${SPK&&SPK.idx<SPK.items.length?'Quit':'‹ Talk'}</button>${SPK&&SPK.idx<SPK.items.length?`<div class="dots">${SPK.items.map((_,i)=>`<i class="${i<SPK.idx?(SPK.ratings[i]===true?'ok':SPK.ratings[i]===false?'bad':'skip'):i===SPK.idx?'cur':''}"></i>`).join('')}</div><span class="count">${SPK.idx+1} / ${SPK.items.length}</span>`:''}</div>`;
   if(!listeningOn())return `<div class="stack">${back}<h2 class="h2">Speak</h2><div class="card"><p>Speaking practice starts with a model voice. Turn audio on with the speaker button at the top${roVoice?'':', and add a Romanian voice in your phone\'s text-to-speech settings'}.</p></div></div>`;
   if(SPK&&SPK.idx<SPK.items.length){
     const it=SPK.items[SPK.idx];
@@ -4855,7 +5130,7 @@ function dailyHTML(){
     <p class="tmeta">${doneDays} day${doneDays===1?'':'s'} done${best?` · best score ${best.s}/${best.t}`:''}${P.bestCombo?` · best combo ${P.bestCombo}`:''}</p>
   </div>`;
 }
-const TILE_ICONS={speak:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21', contrasts:'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', drill:'M4 6h16M4 12h16M4 18h10', ndrill:'M5 4h14v16H5zM9 9h6M9 13h6', words:'M4 5h12l4 4v10H4zM8 12h8M8 16h5', notebook:'M6 3h12v18l-6-4-6 4z', read:'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z', rules:'M4 4h11l5 5v11H4zM14 4v6h6'};
+const TILE_ICONS={listen:'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v7H4zM17 14h3v7h-3z', speak:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21', contrasts:'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7', drill:'M4 6h16M4 12h16M4 18h10', ndrill:'M5 4h14v16H5zM9 9h6M9 13h6', words:'M4 5h12l4 4v10H4zM8 12h8M8 16h5', notebook:'M6 3h12v18l-6-4-6 4z', read:'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z', rules:'M4 4h11l5 5v11H4zM14 4v6h6'};
 const tileIcon=k=>`<span class="ticon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${TILE_ICONS[k]}"/></svg></span>`;
 function practiceHTML(){
   const due=dueWords(999).length, open=P.mistakes.filter(m=>!m.learned).length, nNouns=Object.keys(NOUNS).length;
@@ -4872,7 +5147,6 @@ function practiceHTML(){
       ${tile('words','Words','By theme, with audio',due?`${due} due`:'')}
       ${tile('notebook','Mistake notebook','Re-learn your mistakes',open?`${open}`:'')}
     </div>
-    <button class="rowcard" data-act="tab" data-v="speak">${tileIcon('speak')}<span><b>Speak</b><small>Listen, record yourself, compare${P.speak.again.length?` · ${P.speak.again.length} to redo`:''}</small></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="rowcard" data-act="tab" data-v="contrasts">${tileIcon('contrasts')}<span><b>Contrast sets</b><small>${(n=>n?`${n} pair${n===1?'':'s'} ready to mix`:'Mix rules you tend to confuse')(CONTRASTS.filter(contrastReady).length)}</small></span><span class="chev" aria-hidden="true">›</span></button>
     <button class="rowcard" data-act="tab" data-v="read">${tileIcon('read')}<span><b>Read a short story</b><small>A2 or B1, tap any word to look it up</small></span><span class="chev" aria-hidden="true">›</span></button>
     <div class="sechead"><p class="label">Grammar · weakest first</p><span class="tmeta">% right</span></div>
@@ -5466,13 +5740,13 @@ function toast(msg,label,fn,ms){
 
 /* ---------------- Back gesture / history ---------------- */
 let HDEPTH=0, IGNORE_POP=0;
-const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts','speak'], LEVEL2_PROGRESS=['journey','notebook','lesson','appeals'];
+const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts'], LEVEL2_PROGRESS=['journey','notebook','lesson','appeals'];
 function parentOf(v){
   if(v==='daily')return null;
   if(['practice','progress','talk'].includes(v))return 'daily';
   if(LEVEL2_PRACTICE.includes(v))return 'practice';
   if(LEVEL2_PROGRESS.includes(v))return 'progress';
-  if(v==='chat')return 'talk';
+  if(v==='chat'||v==='speak'||v==='listen')return 'talk';
   if(v==='story')return 'read';
   if(v==='place')return PLACE&&(['daily','progress'].includes(PLACE.from)||(PLACE.from==='session'&&S))?PLACE.from:'journey';
   if(v==='session')return sessionBack();
@@ -5557,6 +5831,20 @@ function handleExtra(a,b){
     case 'talkMode': TALK_MODE=b.dataset.m==='accuracy'?'accuracy':'fluency'; {const y=window.scrollY; render(); window.scrollTo(0,y)} return true;
     case 'say': {const t=CHAT&&CHAT.turns[+b.dataset.i]; if(t)speak(t.ro); return true}
     case 'tr': {const t=CHAT&&CHAT.turns[+b.dataset.i]; if(t){t.showEn=!t.showEn; renderChat(false)} return true}
+    case 'lsStart': startListen(); return true;
+    case 'lsPlay': if(LAUD&&LAUD.playing&&LAUD.only==null){lsStop(); lsUI()} else lsPlay('play'); return true;
+    case 'lsSlow': lsPlay('slow'); return true;
+    case 'lsLine': lsPlay(+b.dataset.l); return true;
+    case 'lsQOpen': {const t=lsCur(); if(t){t.qOpen=true; const y=window.scrollY; render(); window.scrollTo(0,y)} return true}
+    case 'lsQ': {const t=lsCur(); if(!t||!t.data)return true; const q=t.data.questions[+b.dataset.q]; if(!q||q.given!=null)return true;
+      const oi=+b.dataset.i, v=q.type==='tf'?LS_TF[oi][0]:q._o[oi]; q.given=oi; lsScore(t,q,norm(v)===norm(q.answer)); return true}
+    case 'lsForm': {const t=lsCur(); const qi=+b.dataset.q, q=t&&t.data&&t.data.questions[qi]; if(q&&!q.given)lsFormCheck(t,q,qi); return true}
+    case 'lsEv': {const t=lsCur(); const q=t&&t.data&&t.data.questions[+b.dataset.q]; if(!q||q.line==null)return true; t.ev=q.line; lsUI();
+      const el=document.querySelector(`.ltrans .lline[data-l="${q.line}"]`); if(el)el.scrollIntoView({block:'center',behavior:'smooth'}); lsPlay(q.line); return true}
+    case 'lword': {const t=lsCur(); const l=t&&t.data&&t.data.lines[+b.dataset.l]; if(l)openTap({src:'listen', sentence:l.ro, idx:+b.dataset.n, theme:''}); return true}
+    case 'lsNextText': if(LST){lsStop(); if(LST.i<LST.texts.length-1)LST.i++; else {LST.over=true; P.listen.sets=(P.listen.sets||0)+1; save()} render(); window.scrollTo(0,0)} return true;
+    case 'lsRetry': {const t=lsCur(); if(t){lsGenerate(t); render()} return true}
+    case 'lsBuiltIn': {const t=lsCur(); if(t){t.data=JSON.parse(JSON.stringify(LS_FALLBACK[t.kind])); t.builtIn=true; t.error=null; t.loading=false; render()} return true}
     case 'lvl': P.storyLevel=b.dataset.l==='B1'?'B1':'A2'; save(); render(); return true;
     case 'rtheme': READ_THEME=b.dataset.t||''; render(); return true;
     case 'storyGo': startStory(); return true;

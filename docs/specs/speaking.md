@@ -4,7 +4,7 @@ Built December 2026. Test: `tests/speak.test.js`.
 
 ## Agreed with Chris
 
-- **Speak screen under Practice**, plus a mic button in exercise feedback (next to the full sentence) and
+- **Speak screen on the Talk tab** (under Practice until Dec 2026, now on the "Listen & speak" hub), plus a mic button in exercise feedback (next to the full sentence) and
   "Say this sentence yourself" in the Read/Talk tap sheet.
 - Recordings are **kept on this device only**: the last 50 takes, in IndexedDB. They are never uploaded and are
   not part of the progress export.
