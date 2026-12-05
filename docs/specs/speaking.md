@@ -36,21 +36,29 @@ in the journal. It never touches the exercise's typed input.
 
 ## When the microphone is blocked
 
-The artifact viewer may not allow recording, and Chris may refuse permission. In both cases (`MIC_STATUS`):
-- the recorder says so and keeps Listen / Slowly;
-- rating is available at once;
-- the Speak screen shows a banner the next time.
+Found on Chris's phone (5 Dec 2026): the Claude viewer does not give the artifact's page the microphone, so
+recording ("Microphone not available") can't work there. Dictation does work, because the platform holds the
+microphone itself and hands the page only the words. No capability gives a page recorded audio.
+
+`recordOK()` = the browser can record (`canRecord()`), the frame's permissions policy allows the microphone
+(`micAllowed()`), and recording wasn't refused (`MIC_STATUS`). When it is false:
+- **with dictation or browser recognition** (`dictMode()`): the recorder card's big button listens instead of
+  recording (`asrGo`/`asrStop`). Below it, `heardHTML()` shows what it heard against the sentence (word diff,
+  "N of M words came through", "Well said!" when all match). Listen and Slowly stay; rating is available at once;
+  a heard take counts in `P.speak.said`. The same card is used in the "Say it yourself" sheet. No journal, and
+  no separate "Check what it heard" card.
+- **without either**: the recorder says so and keeps Listen / Slowly, rating is available at once, and the Speak
+  screen shows a banner.
 
 There is no mic UI at all when audio is off (`listeningOn()`).
 
 ## Recognition check
 
-`asrHTML()` is a collapsed card ("Experimental").
-- It uses the artifact's `dictation` capability if present (`dictLoad()`). That capability has no language
-  setting, so it may transcribe Romanian poorly.
-- Otherwise it uses the browser's `SpeechRecognition` with `lang='ro-RO'`.
-- It shows what it heard with the word diff (`diffHTML`) and "N of M words match". This is information, never
-  a score: the point is to find out whether ro-RO recognition is good enough on his phone to build on later.
+- Dictation (`dictLoad()`) is asked for Romanian first (`DICT_LANG='ro'`); if the platform answers `unavailable`,
+  the next tap uses the viewer's default language.
+- Otherwise the browser's `SpeechRecognition` with `lang='ro-RO'`.
+- Where recording works, recognition stays a collapsed "Experimental" card (`asrHTML()`) below the recorder.
+- What it heard is information, never a score: recognition errors and accent both show up as marked words.
 
 ## State
 

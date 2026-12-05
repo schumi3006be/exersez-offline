@@ -8,7 +8,8 @@ const { chromium, APP, OUT } = require('./helpers');
     const p=await b.newPage({viewport:{width:360,height:740},deviceScaleFactor:1,colorScheme:scheme});
     p.on('pageerror',e=>errs.push(e.message));
     await p.addInitScript(o=>{
-      window.SEQ=[]; window.STOPPED=0; window.DSTART=0;
+      window.SEQ=[]; window.STOPPED=0; window.DSTART=0; window.DLANG='';
+      if(o.policy)Object.defineProperty(document,'permissionsPolicy',{configurable:true,value:{allowsFeature:f=>f!=='microphone'}});
       const V=[{name:'Test română',lang:'ro-RO',localService:true}];
       const eng={speaking:false, getVoices:()=>V, onvoiceschanged:null, cancel(){this.speaking=false},
         speak(u){SEQ.push('model:'+u.text); this.speaking=true; setTimeout(()=>{this.speaking=false; u.onend&&u.onend({})},15)}};
@@ -19,7 +20,7 @@ const { chromium, APP, OUT } = require('./helpers');
       window.Audio=class{constructor(u){this.src=u} play(){SEQ.push('mine'); setTimeout(()=>this.onended&&this.onended(),15); return Promise.resolve()} pause(){}};
       let fin=null, st=null;
       window.DICT_SAY=text=>{fin&&fin({text})};
-      const dict={start(){DSTART++; st&&st({state:'listening'}); return Promise.resolve()}, stop(){st&&st({state:'idle',reason:'stopped'}); return Promise.resolve()},
+      const dict={start(opt){DSTART++; DLANG=opt&&opt.language||''; st&&st({state:'listening'}); return Promise.resolve()}, stop(){st&&st({state:'idle',reason:'stopped'}); return Promise.resolve()},
         onPartial(){}, onFinal(f){fin=f}, onState(f){st=f}};
       const s=async()=>''; s.json=async()=>null;
       window.claude={use:async n=>n==='sample'?s:n==='dictation'?dict:null};
@@ -94,14 +95,36 @@ const { chromium, APP, OUT } = require('./helpers');
     assert.ok(/Turn audio on/.test(await p.textContent('.stack')));
     await p.close();
 
-    // A blocked microphone: clear message, he can still listen slowly and rate.
+    // A blocked microphone: the card switches to "say it and see what it heard"; he can still listen slowly and rate.
     const q=await open(scheme,{block:true});
     await q.evaluate(()=>{view='speak'; render()}); await q.click('[data-act="speakGo"]');
     await q.click('[data-act="recStart"]'); await q.waitForTimeout(40);
-    const bl=await q.evaluate(()=>({msg:$('.recmsg').textContent, rate:$('#spkRate').hidden, slow:!!document.querySelector('[data-act="recPlay"][data-w="slow"]'), st:MIC_STATUS}));
-    assert.ok(/isn't available here/.test(bl.msg)&&bl.rate===false&&bl.slow&&bl.st==='denied');
+    const bl=await q.evaluate(()=>({msg:$('.recmsg').textContent, rate:$('#spkRate').hidden, slow:!!document.querySelector('[data-act="recPlay"][data-w="slow"]'), st:MIC_STATUS, mic:!!document.querySelector('#recCard [data-act="asrGo"]')}));
+    assert.ok(/Recording isn't possible here/.test(bl.msg)&&bl.rate===false&&bl.slow&&bl.st==='denied'&&bl.mic,JSON.stringify(bl));
     await q.screenshot({path:`${OUT}/speak-blocked-${scheme}.png`});
     await q.close();
+
+    // The Claude viewer withholds the microphone from the page (permissions policy) but dictation works:
+    // no recorder or journal; the big button listens, and what it heard is shown against the sentence.
+    const v=await open(scheme,{policy:true});
+    await v.evaluate(()=>{P.speak.again=[{ro:'Mi-ar plăcea să vin cu voi mâine.',en:'',at:Date.now()}]; view='speak'; render()});
+    const intro=await v.evaluate(()=>({txt:document.querySelector('.stack').innerText, journal:!!document.querySelector('#journal')}));
+    assert.ok(/see what speech recognition heard/.test(intro.txt)&&!intro.journal,JSON.stringify(intro));
+    await v.click('[data-act="speakGo"]'); await v.waitForTimeout(30);
+    assert.ok(await v.evaluate(()=>!document.querySelector('[data-act="recStart"]')&&!document.querySelector('#asrCard')&&!$('#spkRate').hidden));
+    await v.click('#recCard [data-act="asrGo"]'); await v.waitForTimeout(20);
+    assert.strictEqual(await v.evaluate(()=>[DSTART, DLANG].join()),'1,ro');
+    await v.evaluate(()=>DICT_SAY('Mi-ar plăcea să vine cu voi mâine')); await v.click('#recCard [data-act="asrStop"]'); await v.waitForTimeout(40);
+    const hv=await v.evaluate(()=>({t:document.querySelector('#recCard').innerText.replace(/\s+/g,' '), del:document.querySelectorAll('#recCard .heard del').length, said:P.speak.said}));
+    console.log(scheme,'policy heard',hv.t);
+    assert.ok(/6 of 7 words came through/.test(hv.t)&&hv.del===1&&hv.said===1,JSON.stringify(hv));
+    await v.screenshot({path:`${OUT}/speak-dictation-${scheme}.png`});
+    // the sheet from exercise feedback works the same way
+    await v.evaluate(()=>{speakQuit(); recOpen('Ieri am mers la bunici.')}); await v.waitForTimeout(30);
+    await v.click('#wordSheet [data-act="asrGo"]'); await v.evaluate(()=>DICT_SAY('Ieri am mers la bunici')); await v.click('#wordSheet [data-act="asrStop"]'); await v.waitForTimeout(40);
+    assert.ok(/5 of 5 words came through. Well said/.test(await v.evaluate(()=>document.querySelector('#wordSheet').innerText.replace(/\s+/g,' '))));
+    await v.screenshot({path:`${OUT}/speak-dictation-sheet-${scheme}.png`});
+    await v.close();
   };
   await run('light'); await run('dark');
   console.log('errors',errs); await b.close();
