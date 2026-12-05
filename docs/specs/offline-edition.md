@@ -13,6 +13,7 @@ Goal: the same trainer without any AI at runtime, so it runs without a Claude su
 | 5 | Local grading: several accepted answers per exercise, "I was right" to overrule a verdict | |
 | 6 | Read/Listen libraries (pre-written texts with questions) and scripted role-plays for Talk | |
 | 7 | Hosting on a free static host, update flow | |
+| 8 | Optional: Play Store release (Trusted Web Activity first, Capacitor if native features are needed) | later |
 
 ## Step 2: what changed
 
@@ -40,3 +41,34 @@ In the app:
 - Verb drill: five verbs from the 150 most frequent, in the chosen tense (or mixed), checked like the AI-written tables. The explanation names the pattern (participle, subjunctive third person, imperfect stem).
 
 Tests: `tests/offline.test.js` (plus the inherited suite).
+
+## Tech stack and architecture (agreed direction, Dec 2026)
+
+Stay with web technology (JavaScript, TypeScript over time) as an installable web app; no native rewrite. Everything the app needs on the phone (offline cache, install, text-to-speech, microphone, vibration) works in Android Chrome. In order of value:
+
+1. Ask the browser to keep the storage (`navigator.storage.persist()`) and remind about backups ("never lose progress").
+2. Content as data: the exercise bank (step 4), Read/Listen texts and role-plays as JSON files under `app/data/`, loaded when needed, cached by the service worker, each with a schema checked by a build script (like `build-examples.js`, `build-journey.js`).
+3. Split `app/exersez.html` into ES modules with a small build step (esbuild or Vite), one area at a time: `core/` (FSRS, `compare()`/`nounCheck()`, conjugation, daily plan; pure logic), `content/`, `ui/`, `platform/` (storage, speech, microphone, service worker; the only part a native wrapper would replace). `build-site.js` bundles them, so hosting doesn't change.
+4. Unit tests for the pure logic with `node:test` (fast, before step 5); Playwright stays for the screens.
+5. TypeScript gradually (JSDoc types or `.ts` files once there is a build step), starting with `P` and the content schemas.
+6. Later, if progress grows: IndexedDB instead of localStorage (~5 MB limit, blocks the page while saving).
+
+## Play Store (step 8, optional)
+
+The app can go on Google Play without changing the architecture.
+
+Two ways to package it:
+- **Trusted Web Activity** (Bubblewrap or PWABuilder): an Android app bundle that opens the hosted site full screen in Chrome; works offline through the service worker as now. Updates ship by updating the website; a new Play release only when the icon or name changes. First choice.
+- **Capacitor**: the web files packed into an Android project. Only if a native feature becomes worth it: automatic backups to a file (a web app can't write one on its own), on-device speech recognition (Chrome's recognition sends audio to Google, so Speak dictation needs a connection). Every update is a Play release.
+
+Needed:
+1. Hosting first (step 7): HTTPS, plus `/.well-known/assetlinks.json` (Digital Asset Links) so the app and the site prove they belong together.
+2. A Play developer account: 25 USD once, identity verification. New personal accounts must run a closed test with at least 12 testers for 14 days before going public; an organization account (needs a D-U-N-S number) doesn't.
+3. A privacy policy page and the Data safety form: no account, no server, progress and recordings stay on the device; state the microphone and that speech recognition sends audio to Google.
+4. A credits screen: Wiktionary data and the FrequencyWords list (CC BY-SA 4.0), Journey photos (CC BY-SA 2.0/3.0, public domain; credited per photo already). Commercial use is allowed with attribution; derived data stays CC BY-SA.
+5. Enough real content to pass Play's "minimum functionality" rule (drills, dictionary and the Journey already are).
+
+Worth doing if other people will use it:
+- A first-run screen: the app is tuned for one learner (German comparisons, A2–B1, the rules agreed with Chris); later perhaps a choice of explanation language. The UI doesn't name him.
+- Storage persistence and backup reminders (item 1 above) matter more for strangers, who won't know about export.
+- Name, icon and a store listing; screenshots from the 360px Playwright setup.
