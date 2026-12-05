@@ -123,7 +123,7 @@ select.sel{width:100%; border:1px solid var(--line); background:var(--surface); 
 .opt.bad{background:var(--red-soft); border-color:var(--red); color:var(--red)}
 .opt:disabled{cursor:default}
 input.answer, textarea.answer{width:100%; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:10px; padding:12px; font-family:var(--ro); font-size:1.15rem}
-textarea.answer{min-height:5.5em; resize:vertical}
+textarea.answer{min-height:5.5em; resize:vertical} textarea.answer.write{min-height:9em; font-size:1.05rem; line-height:1.45}
 .tline{min-height:56px; border:1px dashed var(--line); border-radius:10px; padding:8px; display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; background:var(--bg)}
 .tbank{display:flex; flex-wrap:wrap; gap:6px}
 .tile{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:8px 12px; font-family:var(--ro); font-size:1.05rem}
@@ -434,6 +434,8 @@ textarea.sel{min-height:4em; resize:vertical; font-family:var(--ui)}
 .player .pinfo{flex:1; min-width:0; display:flex; flex-direction:column} .player .pinfo span{color:var(--muted); font-size:.86rem}
 .player .close{background:none; border:1px solid var(--line); border-radius:999px; padding:8px 12px; min-height:40px; font-size:.84rem; color:var(--muted)}
 .player .pbar{height:5px; border-radius:3px; background:var(--line); overflow:hidden} .player .pbar i{display:block; height:100%; background:var(--accent); transition:width .3s}
+.seg.tiers{display:flex; align-self:stretch} .seg.tiers button{flex:1; padding:7px 4px; display:flex; flex-direction:column; align-items:center; line-height:1.2}
+.seg.tiers button small{font-weight:500; font-size:.76rem; opacity:.85}
 .seg.ladder{display:flex; align-self:stretch} .seg.ladder button{flex:1; padding:8px 4px; display:flex; flex-direction:column; align-items:center; line-height:1.2}
 .seg.ladder button small{font-weight:500; font-size:.76rem; opacity:.85}
 .seg.ladder button:disabled{opacity:.55} .seg.ladder .lock{width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.4; vertical-align:-1px; margin-right:3px}
@@ -601,6 +603,14 @@ input.answer, textarea.answer, .opt, .tline{background:var(--surface); border-ra
 .cardh{font-size:1rem; font-weight:700}
 .tbar{display:flex; flex-direction:column; gap:4px} .tbar .lrow span{font-size:.9rem; color:var(--ink)} .tbar b{font-variant-numeric:tabular-nums; font-size:.9rem}
 .minibar{display:block; height:6px; border-radius:3px; background:var(--sunk); overflow:hidden} .minibar i{display:block; height:100%; border-radius:3px; background:var(--gold)}
+.weekcard{display:flex; flex-direction:column; gap:10px; text-align:left; font:inherit; color:inherit; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:12px 14px}
+.weekcard .wtop{display:flex; align-items:baseline; justify-content:space-between; gap:8px} .weekcard .wtop b{font-weight:700} .weekcard .wtop small{color:var(--muted); font-size:.82rem}
+.wdots{display:grid; grid-template-columns:repeat(7,1fr); gap:4px}
+.wdots span{display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.72rem; color:var(--muted)}
+.wdots i{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--sunk); font-style:normal; font-weight:700; font-size:.8rem; color:var(--on-accent)}
+.wdots .on i{background:var(--right)} .wdots .today{color:var(--ink); font-weight:700} .wdots .today i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.weekhist{display:flex; flex-direction:column; gap:8px} .weekhist div{display:grid; grid-template-columns:1fr 92px 34px; align-items:center; gap:10px}
+.weekhist small{color:var(--muted); font-size:.82rem; order:-1} .weekhist .minibar{order:0} .weekhist b{text-align:right; font-variant-numeric:tabular-nums} .weekhist .met .minibar i{background:var(--right)}
 .goal2{display:flex; align-items:center; gap:12px; border:1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius:16px; padding:10px 12px}
 .goal2 > span:first-child{flex:1; min-width:0} .goal2 b{display:block; font-family:var(--ro); font-weight:600} .goal2 small{display:block; color:var(--muted); font-size:.82rem}
 .goal2 .minibar{width:64px; flex:none}
@@ -1766,7 +1776,7 @@ const DAY=86400000;
    second try keeps the memory as it was (agreed rule). The next review is when predicted recall reaches the
    target retention (P.retention). "box" (0–5) is still kept, derived from s, for badges and stats. */
 const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
-const F_DECAY=-0.5, F_FACTOR=19/81, MIN_GAP=10*60000, RETENTIONS=[.85,.9,.95];
+const F_DECAY=-0.5, F_FACTOR=19/81, MIN_GAP=10*60000, RETENTIONS=[.85,.9,.95], WEEK_GOALS=[3,4,5,6,7];
 const clampD=d=>Math.min(10,Math.max(1,d));
 const fD0=g=>clampD(FW[4]-Math.exp(FW[5]*(g-1))+1);
 function retention(){return RETENTIONS.includes(P.retention)?P.retention:.9}
@@ -1789,12 +1799,12 @@ function fsrsStep(o,g,now){
 // Leitner → FSRS: box gives the starting stability, accuracy the difficulty; the due date stays.
 const BOX_S=[.4,1.2,3.2,7,14,30];
 function migrateMem(o,now){ if(!o||typeof o!=='object'||o.s||!(o.seen||o.box))return; o.s=BOX_S[Math.max(0,Math.min(5,o.box||0))]; const acc=o.seen?o.correct/o.seen:.75; o.d=clampD(5+(.75-acc)*8); if(!o.last)o.last=now; if(!o.due)o.due=now }
-function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, historySince:'', updatedAt:0}}
+function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], writeRecent:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, weekGoal:5, historySince:'', updatedAt:0}}
 function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   for(const k of ['rules','vocab','words','history','lessons','reading','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
   else { if(!Array.isArray(p.daily.items))p.daily.items=[]; if(!Array.isArray(p.daily.results))p.daily.results=[]; }
-  for(const k of ['days','recent','drillRecent','storyTitles','mistakes','appeals','talkQueue']) if(!Array.isArray(p[k]))p[k]=[];
+  for(const k of ['days','recent','drillRecent','storyTitles','mistakes','appeals','talkQueue','writeRecent']) if(!Array.isArray(p[k]))p[k]=[];
   if(p.daily&&!Array.isArray(p.daily.skip))p.daily.skip=[];
   if(typeof p.theme!=='string')p.theme=''; if(p.storyLevel!=='B1')p.storyLevel='A2'; p.listenFirst=p.listenFirst===true;
   for(const k of ['badges','wasStuck']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
@@ -1805,6 +1815,7 @@ function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   if(typeof p.jStep!=='number'||!isFinite(p.jStep)) p.jStep=p.journeyCount>0?[0,3,5,6,8,9,22,24,25,28,29,34,39][(p.journeyCount-1)%13]:-1;
   if(!p.historySince){const d=new Date(); p.historySince=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   if(!RETENTIONS.includes(p.retention))p.retention=.9;
+  if(!WEEK_GOALS.includes(p.weekGoal))p.weekGoal=5;
   if(!p.contrasts||typeof p.contrasts!=='object'||Array.isArray(p.contrasts))p.contrasts={};
   if(!p.speak||typeof p.speak!=='object'||Array.isArray(p.speak))p.speak={}; if(!Array.isArray(p.speak.again))p.speak.again=[];
   { const now=Date.now(); for(const k in p.rules)migrateMem(p.rules[k],now); for(const k in p.words)migrateMem(p.words[k],now) }   // only touches entries without s
@@ -1845,7 +1856,7 @@ function syncDone(){
   const w=SYNC_WAIT; SYNC_WAIT=null; if(w)w.go();
 }
 // Taps that change progress wait (briefly) for the saved progress; moving between tabs and sheets doesn't.
-const SYNC_FREE=new Set(['tab','appearance','closeSheet','freezeInfo']);
+const SYNC_FREE=new Set(['tab','appearance','closeSheet','freezeInfo','weekInfo']);
 let SYNC_WAIT=null;
 function waitForSync(b){
   const sel=!b.nodeType?'':'[data-act="'+b.dataset.act+'"]'+Object.entries(b.dataset).filter(([k])=>k!=='act').map(([k,v])=>`[data-${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
@@ -1969,7 +1980,7 @@ function record(item,ok,hold){
     P.words[key]=step(cur) }
   pruneWords();
   if(item.contrast&&contrastById(item.contrast)){const c=Object.assign({seen:0,correct:0},P.contrasts[item.contrast]); c.seen++; if(ok)c.correct++; c.last=now; P.contrasts[item.contrast]=c}
-  P.answered++; if(ok)P.correct++;
+  if(item.type!=='write'){P.answered++; if(ok)P.correct++}
   const tops=[...new Set((item.rules||[]).filter(k=>RULES[k]).map(k=>RULES[k].t))];
   if(item.theme||(item.words&&item.words.length))tops.push('words');
   addHistory(ok,tops);
@@ -2614,10 +2625,91 @@ async function generateBatches(makePrompt,sizes){   // one batch after the other
   const sess=S;
   for(let bi=0;bi<sizes.length;bi++){
     if(S!==sess)return;
+    const from=sess.items.length;
     if(await runGen(sess,makePrompt(bi),sizes[bi])==='cancelled')return;
+    checkKeys(sess,[...Array(sess.items.length-from)].map((_,k)=>from+k));
   }
   sess.genDone=true; sess.total=sess.items.length;
   if(S===sess){ if(!sess.items[sess.idx]||sess.idx>=sess.items.length) render(); else updateSessionBar() }
+}
+/* Answer-key check: a second, cheap Claude call reads freshly written exercises (five at a time, in the background)
+   and confirms each key is correct Romanian and the only right answer. A wrong key is corrected, other correct
+   answers are accepted too, and an exercise that can't be fixed (two right options, English that doesn't match) is
+   swapped for a built-in one while it isn't on screen. Answers already given are never re-marked. */
+const KEY_TYPES=['gap','mc','word','tiles','translate','listen'];
+function keyView(it){
+  const o={type:it.type, task:it.instruction||'', prompt:it.prompt, key:it.answers, full:it.ro};
+  if(it.options)o.options=it.options; if(it.passage)o.passage=it.passage; if(it.en)o.en=it.en; if(it.hint)o.hint=it.hint;
+  return o;
+}
+function keyPrompt(list){
+  return `You are checking Romanian exercises for a learner (level A2–B1) before they are shown. For each exercise check:
+1. "key" (the accepted answers) and "full" (the whole correct sentence) are correct, natural Romanian, with the right diacritics, articles and endings.
+2. The key is the only right answer. "mc": exactly one option is correct. "gap": name any other word or form that would also be fully correct in the gap, given the English and the hint. "word", "translate", "listen", "tiles": only check that the key is right.
+3. The English ("prompt" or "en") means the same as the Romanian.
+Be strict about real errors and do not report matters of style.
+
+Exercises:
+${list.map(x=>`#${x.n} ${JSON.stringify(keyView(x.it))}`).join('\n')}
+
+Reply with only this JSON: {"items":[{"n":1,"ok":true}, {"n":2,"ok":false,"problem":"short English","key":["corrected key"],"full":"corrected full sentence","also":["other correct answers"],"drop":false}]}
+One entry per exercise. Give "key" and "full" only when the key itself is wrong, "also" only for other answers that are equally correct, and "drop":true when neither fixes it (two options are right, the English doesn't match, the task makes no sense).`;
+}
+// Returns 'ok' | 'fixed' | 'drop'. Changes only the key, never what is on screen.
+function applyKey(it,v){
+  if(!v||v.ok!==false)return 'ok';
+  if(v.drop===true)return 'drop';
+  const strs=a=>(Array.isArray(a)?a:[]).map(x=>String(x==null?'':x).trim()).filter(Boolean);
+  const key=strs(v.key), also=strs(v.also), full=String(v.full||'').trim();
+  if(!key.length&&!also.length&&!full)return 'ok';
+  if(it.type==='mc'||it.type==='tiles'){
+    if(also.length)return 'drop';
+    if(key.length){ if(it.type==='tiles'||!it.options.some(o=>norm(o)===norm(key[0])))return 'drop'; it.answers=[it.options.find(o=>norm(o)===norm(key[0]))] }
+  } else if(key.length) it.answers=key;
+  if(also.length) it.answers=it.answers.concat(also.filter(a=>!it.answers.some(b=>norm(b)===norm(a))));
+  if(full) it.ro=full;
+  else if(key.length){ if(it.type==='gap')it.ro=it.prompt.replace('___',key[0]); else if(it.type!=='mc')it.ro=key[0] }
+  if(it.type==='word'&&key.length) checkShape(it);
+  it.keyFix=String(v.problem||'').slice(0,200)||'corrected';
+  return 'fixed';
+}
+function keyFallback(sess,i){
+  const it=sess.items[i]; const used=new Set(sess.items.filter(Boolean).map(x=>norm(x.ro||'')));
+  const isW=!!(it.words&&it.words.length)||sess.kind==='vocab';
+  let pool=(isW?FALLBACK_VOCAB:FALLBACK).filter(x=>!used.has(norm(x.ro||'')));
+  const near=pool.filter(x=>(x.rules||[]).some(k=>(it.rules||[]).includes(k)));
+  const pick=(near.length?near:pool)[Math.floor(Math.random()*(near.length||pool.length))];
+  if(!pick)return null;
+  const x=JSON.parse(JSON.stringify(pick)); x.keyOk=true; if(it.block)x.block=it.block; if(x.type==='conj')validDrill(x);
+  return x;
+}
+async function checkKeys(sess,idxs){
+  if(!sampleFn)return;
+  const list=idxs.map(i=>({i, it:sess.items[i]})).filter(x=>x.it&&!x.it.keyOk&&!x.it.ctxCard&&!x.it.noun&&!x.it._nb&&KEY_TYPES.includes(x.it.type)).map((x,k)=>Object.assign(x,{n:k+1}));
+  if(!list.length)return;
+  let r; try{ r=await sampleFn.json(keyPrompt(list),{cache:false,modelTier:'quick'}) }catch(e){ return }
+  const got=r&&Array.isArray(r.items)?r.items:[];
+  const D=sess.kind==='daily'&&P.daily&&P.daily.items.length>=sess.items.length?P.daily:null;
+  sess.keyLog=sess.keyLog||{checked:0, fixed:0, dropped:0};
+  for(const x of list){
+    const i=x.i; if(sess.items[i]!==x.it)continue;                  // replaced meanwhile
+    const done=sess.results[i]!=null||(i===sess.idx&&sess.answered); if(done)continue;
+    const shown=i===sess.idx&&sess.renderedIdx===i;
+    const v=got.find(g=>g&&+g.n===x.n); sess.keyLog.checked++;
+    const copy=JSON.parse(JSON.stringify(x.it)), out=applyKey(copy,v);
+    if(out==='drop'){
+      if(shown)continue;                                             // never swap the exercise he is looking at
+      const nx=keyFallback(sess,i); if(!nx)continue;
+      sess.items[i]=nx; sess.keyLog.dropped++;
+      if(S===sess&&i===sess.idx&&!sess.answered)render();
+    } else {
+      if(out==='fixed')sess.keyLog.fixed++;
+      // keep the same object (it may be on screen): copy the checked key into it
+      Object.assign(x.it,{answers:copy.answers, ro:copy.ro, keyOk:true}); if(copy.keyFix)x.it.keyFix=copy.keyFix;
+    }
+    if(D&&D.items[i]) D.items[i]=cleanItem(sess.items[i]);
+  }
+  if(D)save();
 }
 function onItemArrived(sess){
   if(S!==sess)return;
@@ -2813,7 +2905,8 @@ function itemTopicChip(item){
   if(item.noun&&item.rules&&item.rules.length)return `<span class="chip">Noun drill</span>${[...new Set(item.rules.map(k=>RULES[k].label))].map(x=>`<span class="chip alt">${esc(x)}</span>`).join('')}`;
   if(item.type==='conj')return `<span class="chip">Verb drill</span><span class="chip alt">${esc(TENSES[item.tense].label)}</span>`;
   if(item.rules&&item.rules.length) return `<span class="chip">${esc(topicById(RULES[item.rules[0]].t).name)}</span>${item.rules.map(k=>`<span class="chip alt">${esc(RULES[k].label)}</span>`).join('')}`;
-  if(item.type==='fix') return `<span class="chip">From a conversation</span>`;
+  if(item.type==='write') return RULES[item.target]?`<span class="chip alt">${esc(RULES[item.target].label)}</span>`:'';
+  if(item.type==='fix') return `<span class="chip">${item.src==='write'?'From your writing':'From a conversation'}</span>`;
   const v=vocabById(item.theme); return `<span class="chip">Words</span>${v?`<span class="chip alt">${esc(v.name)}</span>`:''}`;
 }
 function renderSession(){
@@ -2891,6 +2984,10 @@ function renderSession(){
     instr=`Conjugate in the ${t.label.toLowerCase()}`;
     body=`<p class="verbhead">${esc(item.verb)}<small>${esc(item.verbEn)}</small></p>
       <div class="conjtbl" id="conjtbl">${labels.map((l,i)=>`<label for="c${i}">${esc(l)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ro" autocomplete="off">`).join('')}</div>`;
+  } else if(item.type==='write'){
+    body=`<p class="sentence en">${esc(item.prompt)}</p>
+      <textarea class="answer write" id="ans" rows="6" autocapitalize="sentences" spellcheck="false" lang="ro" placeholder="Scrie aici…"></textarea>
+      <p class="tmeta">No right or wrong here: finishing it counts. Claude corrects it with as few changes as possible.</p>`;
   } else if(item.type==='fix'){
     instr=instr||'Correct this sentence';
     body=`<p class="sentence">${esc(item.prompt)}</p>${item.en?`<p class="en">${esc(item.en)}</p>`:''}
@@ -2942,6 +3039,20 @@ async function doCheck(choiceIdx){
     given=S.tilePicks.map(i=>item._tiles[i]).join(' ');
     if(!given)return;
     res=compare(given,item.answers);
+  } else if(item.type==='write'){
+    given=($('#ans').value||'').trim(); if(fbToks(given).length<4){toast('Write a few sentences first.'); $('#ans').focus(); return}
+    res={ok:true, write:true, ungraded:true};
+    if(sampleFn){
+      S.answered=true; $('#act').innerHTML=`<div class="card loading" style="flex-direction:row;align-items:center"><div class="spinner"></div><p>Reading your text…</p></div>`;
+      const g=await gradeWrite(item,given);
+      if(!S||S.items[S.idx]!==item)return;
+      S.answered=false;
+      if(g.gradeError&&!((S.gradeFails=S.gradeFails||{})[S.idx]>=1)){
+        S.gradeFails[S.idx]=1; $('#act').innerHTML=`<button class="btn primary" id="checkBtn" data-act="check" style="text-align:center">Check</button>`;
+        toast('Your text couldn\'t be checked just now. Tap Check to try again.'); return;
+      }
+      if(!g.gradeError){res=Object.assign(g,{ok:true, write:true}); writeMistakes(item,given,res)}
+    }
   } else {
     given=($('#ans').value||'').trim(); if(!given){$('#ans').focus(); return}
     // On the second try, the correction Claude made of the first try is accepted too (no new call needed).
@@ -3276,6 +3387,60 @@ async function gradeWithClaude(item,given){
     return res;
   }catch(e){ return {ok:false, gradeError:true} }
 }
+// Deep tier writing: minimal corrections of a free text (no reference). Submitting counts; real errors go to the notebook.
+function writePrompt(item,given){
+  const t=RULES[item.target];
+  return `A Romanian learner (level A2–B1, native German speaker) wrote a short text in Romanian.
+Task: ${item.prompt}
+Learner wrote: ${given}
+
+Correct it with as few changes as possible: keep the learner's words, word order and ideas wherever they are correct Romanian, and only fix real mistakes. Do not improve style. Typos (one wrong, missing, extra or swapped letter in a word) and missing or wrong diacritics are "slip" edits. Exception: a slip that changes the feminine article (casă vs casa) or a grammatical ending (case, person, number, tense) is a real mistake.
+"corrected" is the whole text with minimal corrections and full diacritics.
+${FB_EDIT_SPEC}
+Rule keys: ${RULE_KEYS_TEXT()}
+
+Reply with only this JSON: {"corrected":"…","edits":[{"from":"…","to":"…","cat":"…","rule":"…","why":"…","hint":"…"}],"feedback":"two short English sentences: one thing that went well, then one thing to work on${t?` (they were asked to try: ${t.label})`:''}"}`;
+}
+async function gradeWrite(item,given){
+  try{
+    const r=await sampleFn.json(writePrompt(item,given),{cache:false,modelTier:'quick'});
+    if(!r||typeof r!=='object'||!String(r.corrected||'').trim())return {gradeError:true};
+    const corrected=String(r.corrected).trim();
+    const g=readGrade(given,{verdict:norm(corrected)===norm(given)?'correct':'wrong', corrected, edits:r.edits, feedback:r.feedback});
+    return g.unchanged?{edits:[], graded:true, correct:given, claude:g.claude}:g;
+  }catch(e){ return {gradeError:true} }
+}
+// One notebook entry per sentence with a real error (at most 3), like the Talk report.
+function writeMistakes(item,given,res){
+  const errs=(res.edits||[]).filter(e=>e.cat!=='slip'); res.saved=0;
+  if(!errs.length||!res.correct)return 0;
+  const cut=t=>splitSentences(t).map(x=>x.trim()).filter(Boolean), a=cut(given), b=cut(res.correct);
+  const pairs=a.length===b.length?a.map((x,i)=>[x,b[i]]):[[given,res.correct]];
+  for(const [x,y] of pairs){
+    if(res.saved>=3)break; if(norm(x)===norm(y))continue;
+    const es=errs.filter(e=>e.from?x.includes(e.from):(e.to&&y.includes(e.to)));
+    if(!es.length)continue;
+    addMistake({type:'fix', instruction:'Correct this sentence', prompt:x, ro:y, answers:[y], explain:es.map(e=>e.why).filter(Boolean).join(' '), rules:[...new Set(es.map(e=>e.rule).filter(Boolean))], en:'', src:'write'},x);
+    res.saved++;
+  }
+  return res.saved;
+}
+function writeFeedbackHTML(item,res,given){
+  const errs=(res.edits||[]).filter(e=>e.cat!=='slip'), slips=(res.edits||[]).filter(e=>e.cat==='slip');
+  let h=`<div class="fb ok"><div class="vrow"><p class="verdict">${res.ungraded?'Saved: well done for writing':errs.length?`Done. ${errs.length} thing${errs.length===1?'':'s'} to fix`:'Well written!'}</p>${res.gain?`<span class="gain">+${res.gain}${res.mult>1?` · ×${res.mult}`:''}</span>`:''}</div>`;
+  if(res.ungraded) h+=`<p class="tmeta">Claude isn't available right now, so your text wasn't corrected. It still counts.</p>`;
+  if(res.correct&&norm(res.correct)!==norm(given)){
+    const d=diffHTML(given,res.correct);
+    h+=d.noisy?`<p><span class="dl">Corrected</span></p><p class="ro" lang="ro">${esc(res.correct)}</p>`:`<div class="diff"><p><span class="dl">You wrote</span><span class="ro">${d.mine}</span></p><p><span class="dl">Corrected</span><span class="ro">${d.fixed}</span></p></div>`;
+  }
+  h+=editsHTML(res.edits);
+  if(slips.length) h+=`<p class="note"><b>Small slips (not counted):</b> ${slips.map(e=>`<span class="ex">${esc(e.from)}</span> → <span class="ex">${esc(e.to)}</span>`).join(', ')}</p>`;
+  if(res.claude) h+=`<p>${esc(res.claude)}</p>`;
+  if(res.saved) h+=`<p class="tmeta">${res.saved} sentence${res.saved===1?'':'s'} saved to your notebook for review.</p>`;
+  const full=res.correct||given;
+  h+=`<button class="rulelink" data-act="sayText" data-text="${esc(full)}" style="align-self:flex-start">Listen to ${res.correct&&norm(res.correct)!==norm(given)?'the corrected text':'your text'}</button>`;
+  return h+'</div>';
+}
 function inFull(full,ans,mark){
   if(!full||!ans)return '';
   if(norm(full)===norm(ans))return mark;
@@ -3283,6 +3448,12 @@ function inFull(full,ans,mark){
   return esc(full.slice(0,i))+mark+esc(full.slice(i+ans.length));
 }
 function showFeedback(item,res,given){
+  if(item.type==='write'){
+    $('#fb').innerHTML=writeFeedbackHTML(item,res,given);
+    const last=S.idx>=Math.max(S.total,S.items.length)-1&&S.genDone;
+    $('#act').innerHTML=`<button class="btn primary" data-act="next" style="text-align:center">${last?'See results':'Next'}</button>`;
+    $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'}); return;
+  }
   let full=item.ro, verdict, fullHTML='', fullLabel='';
   if(item.type==='conj'){ const labels=TENSES[item.tense].persons||PERSONS.map(p=>p.split(' / ')[0]); full=item.forms.map((f,i)=>(TENSES[item.tense].persons?'':labels[i]+' ')+f).join(', ') }
   if(item.type==='nform')full=item.answers[0];
@@ -3527,9 +3698,7 @@ function finishChat(chat){
     const tg=talkTarget();
     if(tg==='today-rebuild'){
       // the plan being replaced already took earlier reported errors off the queue: put them back first
-      const prev=P.daily.plan.filter(sl=>sl.talk&&sl.nb&&!ids.includes(sl.nb)&&!P.talkQueue.some(q=>q.id===sl.nb)).map(sl=>({id:sl.nb, at:Date.now()}));
-      P.talkQueue=prev.concat(P.talkQueue);
-      P.daily.plan=buildDailyPlan(); P.daily.items=[]
+      rebuildDaily(tierOf(P.daily),ids)
     }
     where=tg==='tomorrow'?'tomorrow':'today';
   }
@@ -4213,7 +4382,7 @@ function notebookLink(){
 function nbTopic(it){
   if(it.type==='conj')return 'Verb drill · '+(TENSES[it.tense]||{label:''}).label;
   if(it.rules&&it.rules[0]&&RULES[it.rules[0]])return topicById(RULES[it.rules[0]].t).name+' · '+RULES[it.rules[0]].label;
-  if(it.type==='fix')return 'Conversation';
+  if(it.type==='fix')return it.src==='write'?'Your writing':'Conversation';
   const v=vocabById(it.theme); return 'Words'+(v?' · '+v.name:'');
 }
 function nbCard(m){
@@ -4293,14 +4462,45 @@ function weeklyHTML(){
 }
 
 /* ---------------- Daily exercise ---------------- */
-const BLOCKS={warmup:'Warm-up', grammar:'Grammar mix', contrast:'Contrast', listen:'Listen & read', words:'Words', nouns:'Noun forms', challenge:'Challenge'};
-const BLOCK_ORDER=['warmup','grammar','contrast','listen','words','nouns','challenge'];
+const BLOCKS={warmup:'Warm-up', grammar:'Grammar mix', contrast:'Contrast', listen:'Listen & read', words:'Words', nouns:'Noun forms', challenge:'Challenge', write:'Writing'};
+const BLOCK_ORDER=['warmup','grammar','contrast','listen','words','nouns','challenge','write'];
+// Effort tiers, chosen on Today before the first answer. Tired = review only; Deep = the standard set plus a short text.
+const TIERS={tired:{label:'Tired', min:3}, standard:{label:'Standard', min:10}, deep:{label:'Deep', min:15}};
+const tierOf=D=>D&&TIERS[D.tier]?D.tier:'standard';
+// Deep tier: a few sentences on a topic, each topic nudging one rule. Graded like Talk (minimal edits, no reference).
+const WRITE_TASKS=[
+  ['What did you do last weekend?','past-pc'],
+  ['Describe the place where you grew up and what you used to do there as a child.','past-imperf'],
+  ['What are your plans for next summer?','fut-osa'],
+  ['What would you do with a free week in Romania?','cond-forms'],
+  ['Write a short message asking a neighbour for a favour.','cond-polite'],
+  ['Describe someone in your family: what they look like and what they like.','poss-forms'],
+  ['Explain to a visitor how to get from your home to the nearest shop.','imp-pos'],
+  ['What do you have to do this week, and what would you like to do?','subj-after'],
+  ['Compare two cities you know.','comp-mai'],
+  ['Describe your morning routine.','refl-acc'],
+  ['Tell a short story about something that went wrong on a trip.','past-choice'],
+  ['Describe a café or restaurant you like.','case-def'],
+  ['Write about a present you gave someone, and why you chose it.','pp-dat-clitic'],
+  ['Describe a book, film or series you liked.','rel-care'],
+  ['What is easy for you in Romanian, and what is hard? Why?','conj-cause'],
+  ['Describe what you can see from your window.','prep-basic'],
+];
+function pickWrite(){
+  const weak=new Set(weakRules(30).map(x=>x.k)), recent=P.writeRecent||[], n=WRITE_TASKS.length;
+  const order=[...Array(n)].map((_,i)=>(dayNumber()+i)%n).filter(i=>!recent.includes(i));
+  return order.find(i=>weak.has(WRITE_TASKS[i][1]))??order[0]??dayNumber()%n;
+}
+function writeItem(i){
+  const [en,r]=WRITE_TASKS[i]||WRITE_TASKS[0];
+  return {type:'write', block:'write', write:i, instruction:'Write 3–5 sentences in Romanian', prompt:en, target:r, hint:RULES[r]?`Try to use: ${RULES[r].label} (${RULES[r].desc})`:'', answers:[], ro:'', rules:[]};
+}
 function blockNo(D,b){return D?blockScores(D).findIndex(x=>x.b===b)+1:BLOCK_ORDER.indexOf(b)+1}
 const DAILY_GROUPS=[['pp','dem','tt','poss','rel','neg','qw'],['pres','past','fut','subj','cond','imp','refl','modal'],['case','voc','num','comp'],['prep','conj','ff']];
 let CAL_OFF=0;
 function dayNumber(){const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)}
 function dayTheme(){return VOCAB[dayNumber()%VOCAB.length].id}
-function buildDailyPlan(){
+function buildDailyPlan(tier){
   const now=Date.now(), used=new Set(), plan=[], all=TOPICS.map(t=>t.id);
   const pick=(topics)=>{const k=pickRules(topics,60).find(k=>!used.has(k)); if(k)used.add(k); return k};
   const yest=dayKey(new Date(now-DAY));
@@ -4312,6 +4512,12 @@ function buildDailyPlan(){
   if(room>0) P.mistakes.filter(m=>!m.learned&&dayKey(new Date(m.at))===yest&&!plan.some(s=>s.nb===m.id)).slice(-room).forEach(m=>{plan.push({block:'warmup',nb:m.id}); (m.item.rules||[]).forEach(k=>used.add(k))});
   const due=Object.keys(P.rules).filter(k=>RULES[k]&&P.rules[k].seen&&P.rules[k].due<=now&&!used.has(k)).sort((a,b)=>P.rules[a].correct/P.rules[a].seen-P.rules[b].correct/P.rules[b].seen);
   while(plan.length<3){const k=due.shift()||pick(all); if(!k)break; used.add(k); plan.push({block:'warmup',type:'gap',rules:[k]})}
+  if(tier==='tired'){   // review only: the warm-up, words that are due, and noun forms to make five
+    dueWords(2).forEach(x=>plan.push({block:'words',type:'gap',words:[x.k],theme:x.w.theme||''}));
+    if(Object.keys(NOUNS).length) ['form','al'].slice(0,Math.max(0,5-plan.length)).forEach(k=>plan.push({block:'nouns',noun:k}));
+    while(plan.length<5){const k=due.shift()||pick(all); if(!k)break; plan.push({block:'warmup',type:'mc',rules:[k]})}
+    return plan.filter(s=>s.nb||s.noun||s.words||(s.rules&&s.rules.length&&s.rules.every(Boolean)));
+  }
   // 2. Grammar mix: one per group, then the weakest rule. With a contrast pair ready, the weakest-rule slot and one
   //    group (a different one each day) make room for a 2-slot contrast block, the pair mixed least recently.
   const types=['mc','gap','tiles','mc','gap','translate'];
@@ -4333,7 +4539,8 @@ function buildDailyPlan(){
   // 6. Challenge: two weak rules from different topics
   const w2=weakRules(30).map(x=>x.k); const c1=w2[0]||pick(all); const c2=w2.find(k=>k!==c1&&RULES[k].t!==RULES[c1].t)||pick(all.filter(t=>t!==RULES[c1].t));
   plan.push({block:'challenge',type:'translate',rules:[c1,c2].filter(Boolean)});
-  return plan.filter(s=>s.nb||s.noun||s.words||s.newWord||(s.rules&&s.rules.length&&s.rules.every(Boolean)));
+  if(tier==='deep') plan.push({block:'write', write:pickWrite()});
+  return plan.filter(s=>s.nb||s.noun||s.words||s.newWord||s.write!=null||(s.rules&&s.rules.length&&s.rules.every(Boolean)));
 }
 function syncListenSlot(D){ D.plan.forEach((s,i)=>{ if(s.block==='listen'&&s.type!=='reading'&&!D.items[i]) s.type=listeningOn()?'listen':'tiles' }) }
 function ensureDaily(){
@@ -4342,20 +4549,38 @@ function ensureDaily(){
   if(P.daily&&P.daily.date===today&&(P.daily.plan.length||P.daily.done))return P.daily;
   const old=P.daily;
   if(old&&!old.done&&!P.dailyLog[old.date]){const t=old.results.filter(r=>r!=null).length; if(t) P.dailyLog[old.date]={s:old.results.filter(r=>r===true).length,t,partial:true}}
-  P.daily={date:today, theme:dayTheme(), plan:buildDailyPlan(), items:[], idx:0, results:[], done:false};
+  P.daily={date:today, theme:dayTheme(), tier:'standard', plan:buildDailyPlan('standard'), items:[], idx:0, results:[], done:false};
   return P.daily;
 }
+// A new plan for today (tier change, Talk errors arriving). Talk errors the old plan took off the queue go back first.
+function rebuildDaily(tier,keep){
+  const D=P.daily; if(!D)return;
+  const prev=D.plan.filter(sl=>sl.talk&&sl.nb&&!(keep||[]).includes(sl.nb)&&!(P.talkQueue||[]).some(q=>q.id===sl.nb)).map(sl=>({id:sl.nb, at:Date.now()}));
+  P.talkQueue=prev.concat(P.talkQueue||[]);
+  if(S&&S.kind==='daily'){ if(S.ctl)try{S.ctl.abort()}catch(e){} S=null }
+  D.tier=TIERS[tier]?tier:'standard'; D.plan=buildDailyPlan(D.tier); D.items=[]; D.results=[]; D.skip=[]; D.idx=0;
+}
+const dailyStarted=D=>D.results.some(r=>r!=null)||(D.skip||[]).length>0;
 function dailyStreak(){
   let n=0; const d=new Date(); const ok=k=>P.dailyLog[k]&&(!P.dailyLog[k].partial||P.dailyLog[k].frozen);
   if(!ok(todayKey())) d.setDate(d.getDate()-1);
   while(ok(dayKey(d))){n++; d.setDate(d.getDate()-1)}
   return n;
 }
+// Weekly goal: finished daily sets this week (Monday–Sunday), at any effort tier. Freezes keep the streak but don't
+// count here. Missed days are never called out: only what he did, and how many weeks in a row reached the goal.
+const weekGoal=()=>WEEK_GOALS.includes(P.weekGoal)?P.weekGoal:5;
+function weekKeys(back){const s=new Date(); s.setHours(12,0,0,0); s.setDate(s.getDate()-(s.getDay()+6)%7-7*(back||0));
+  return [...Array(7)].map((_,i)=>{const d=new Date(s); d.setDate(s.getDate()+i); return dayKey(d)})}
+const setFinished=k=>{const x=P.dailyLog[k]; return !!x&&!x.partial&&!x.frozen};
+const weekCount=back=>weekKeys(back).filter(setFinished).length;
+function weeksInRow(){const g=weekGoal(); let n=weekCount(0)>=g?1:0; for(let b=1;b<260&&weekCount(b)>=g;b++)n++; return n}
 function dailyBest(){let best=null; for(const k in P.dailyLog){const x=P.dailyLog[k]; if(x.partial||!x.t||x.frozen&&!x.s)continue; if(!best||x.s/x.t>best.s/best.t||(x.s/x.t===best.s/best.t&&x.s>best.s))best=x} return best}
 function slotLabel(s){
   if(s.nb){const m=P.mistakes.find(x=>x.id===s.nb), lab=s.talk?'From a conversation':'Yesterday\'s mistake'; const tp=m&&nbTopic(m.item); return tp&&tp!=='Conversation'?lab+': '+tp:lab}
   if(s.newWord)return 'New word: '+((vocabById(s.theme)||{name:'everyday'}).name);
   if(s.words)return 'Review word: '+s.words[0];
+  if(s.write!=null)return 'Writing: '+((WRITE_TASKS[s.write]||WRITE_TASKS[0])[0]);
   if(s.noun)return {form:'Noun form',gap:'Noun in a sentence',al:'al / a / ai / ale'}[s.noun]||'Noun form';
   if(s.contrast){const c=contrastById(s.contrast); if(c)return 'Contrast: '+c.label}
   const t=s.type==='listen'?(P.audio?'Dictation: ':'Translation: '):s.type==='reading'?'Mini-text: ':s.type==='tiles'&&s.block==='listen'?'Word order: ':'';
@@ -4419,6 +4644,7 @@ function startDaily(){
   // noun slots are built here, from the noun tables
   const nused=new Set(D.items.filter(Boolean).map(x=>x.noun&&x.noun.l).filter(Boolean));
   D.plan.forEach((s,i)=>{ if(s.noun&&!D.items[i]){ const it=nounDailyItem(s.noun,nused); if(it){ it.block='nouns'; D.items[i]=cleanItem(it) } } });
+  D.plan.forEach((s,i)=>{ if(s.write!=null&&!D.items[i]) D.items[i]=writeItem(s.write) });
   // saved words come back first in their own sentence
   D.plan.forEach((s,i)=>{ if(s.words&&!D.items[i]){ const it=ctxCard(s.words[0]); if(it){ it.block='words'; D.items[i]=cleanItem(it) } } });
   let idx=D.idx||0; while(D.results[idx]!=null||(D.skip||[]).includes(idx))idx++;
@@ -4468,7 +4694,7 @@ async function generateDaily(sess,D,miss){
   };
   // first two batches at once (the first exercises arrive quickly), the rest as those finish
   const queue=batches.slice();
-  const worker=async()=>{ while(queue.length&&!cancelled){ await run(queue.shift()) } };
+  const worker=async()=>{ while(queue.length&&!cancelled){ const sl=queue.shift(); await run(sl); if(!cancelled)checkKeys(sess,sl) } };
   await Promise.all([worker(),worker()]);
   if(cancelled)return;
   sess.genDone=true;
@@ -4517,8 +4743,8 @@ function calendarHTML(){
 
 
 /* ---------------- Redesign helpers (Dec 2026) ---------------- */
-const BLOCK_TINY={warmup:'Warm', grammar:'Rules', contrast:'Pairs', challenge:'Final'};   // 7 blocks on a phone
-const BLOCK_SHORT={warmup:'Warm-up', grammar:'Grammar', contrast:'Contrast', listen:'Listen', words:'Words', nouns:'Nouns', challenge:'Final'};
+const BLOCK_TINY={warmup:'Warm', grammar:'Rules', contrast:'Pairs', challenge:'Final', write:'Write'};   // 7 blocks on a phone
+const BLOCK_SHORT={warmup:'Warm-up', grammar:'Grammar', contrast:'Contrast', listen:'Listen', words:'Words', nouns:'Nouns', challenge:'Final', write:'Write'};
 // from: the fraction shown before; when it differs, the arc springs from there to frac (CSS .grow).
 function ringSVG(frac,size,stroke,color,from){
   const r=(size-stroke)/2, c=2*Math.PI*r, f=Math.max(0,Math.min(1,frac||0));
@@ -4551,6 +4777,23 @@ function goalHTML(g){
   if(!g)return '';
   return `<div class="goal2"><span><b lang="ro">${esc(g.ro)}</b><small>Next badge: ${esc(g.en.charAt(0).toLowerCase()+g.en.slice(1))} · ${esc(g.left)}</small></span><span class="minibar" aria-hidden="true"><i style="width:${Math.round(Math.min(1,g.have/g.need)*100)}%"></i></span></div>`;
 }
+// Today: this week's finished sets as seven day marks, with the goal. Only counts what was done.
+function weekHTML(){
+  const keys=weekKeys(0), g=weekGoal(), n=keys.filter(setFinished).length, today=todayKey(), row=weeksInRow();
+  const msg=n>=g?`Goal reached${n>g?` · ${n} sets`:''}`:`${n} of ${g} this week`;
+  return `<button class="weekcard" data-act="weekInfo" aria-label="Weekly goal: ${n} of ${g} daily sets this week${row>1?`, ${row} weeks in a row`:''}. Change the goal">
+    <span class="wtop"><b>${msg}</b><small>${row>1?`${row} weeks in a row`:n>=g?'Well done':'Weekly goal'}</small></span>
+    <span class="wdots" aria-hidden="true">${keys.map((k,i)=>`<span class="${setFinished(k)?'on':''}${k===today?' today':''}"><i>${setFinished(k)?'✓':''}</i>${'MTWTFSS'[i]}</span>`).join('')}</span></button>`;
+}
+function weekSheetHTML(){
+  const g=weekGoal(), row=weeksInRow(), past=[3,2,1,0].map(b=>({b,n:weekCount(b)}));
+  return `<div class="inner"><div class="lem"><span style="font-family:var(--ui);font-size:1.05rem;font-weight:700">Weekly goal</span><button class="close" data-act="closeSheet">Close</button></div>
+    <p>How many daily sets do you want to finish each week? Every effort level counts, a tired day too. Streak freezes protect the streak, but they don't count here.</p>
+    <div class="field"><span class="label">Days a week</span><div class="seg vrate" role="group" aria-label="Days a week">${WEEK_GOALS.map(x=>`<button data-act="weekGoal" data-g="${x}" aria-pressed="${x===g}">${x}</button>`).join('')}</div></div>
+    <div class="weekhist">${past.map(({b,n})=>`<div class="${n>=g?'met':''}"><span class="minibar"><i style="width:${Math.round(Math.min(1,n/g)*100)}%"></i></span><small>${b===0?'This week':b===1?'Last week':b+' weeks ago'}</small><b>${n}${n>=g?' ✓':''}</b></div>`).join('')}</div>
+    ${row>1?`<p class="tmeta">${row} weeks in a row at your goal.</p>`:''}
+  </div>`;
+}
 function dailyHTML(){
   const D=ensureDaily(); syncListenSlot(D); checkBadges();
   const dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -4572,12 +4815,14 @@ function dailyHTML(){
     btn=`<button class="btn primary big" data-act="dailyStart">Continue today's set<span>${total-answered} exercise${total-answered===1?'':'s'} left</span></button>`}
   else{
     ringFrac=0; ringTop=`0/${total}`; ringSub='done';
-    line=`${total} exercises, about 10 minutes`;
-    btn=`<button class="btn primary big" data-act="dailyStart">Start today's set<span>The first exercises are usually ready in 10–30 seconds</span></button>`}
+    const tier=tierOf(D);
+    line=`${total} exercises, about ${TIERS[tier].min} minutes`;
+    extra=`<div class="seg tiers" role="group" aria-label="How much today">${Object.entries(TIERS).map(([k,t])=>`<button data-act="dailyTier" data-t="${k}" aria-pressed="${k===tier}">${t.label}<small>${t.min} min</small></button>`).join('')}</div>`;
+    btn=`<button class="btn primary big" data-act="dailyStart">Start today's set<span>${tier==='tired'?'Review only: mistakes, due rules and words':tier==='deep'?'Everything, then a few sentences of your own':'The first exercises are usually ready in 10–30 seconds'}</span></button>`}
   const hero=`<section class="card hero"><div class="ornament" aria-hidden="true"></div>
     <div class="hero-top"><div class="ring">${ringSVG(ringFrac,84,9,null,HERO_RING)}<div><b>${ringTop}</b><span>${ringSub}</span></div></div>
       <div class="hero-txt"><p class="label">Today's set${theme?' · '+esc(theme.name):''}</p><p class="hero-line">${line}</p>${pts}</div></div>
-    ${blocks}${btn}${extra}</section>`;
+    ${blocks}${extra&&!answered&&!D.done?extra+btn:btn+extra}</section>`;
   HERO_RING=ringFrac;
   const acc=P.answered?Math.round(P.correct/P.answered*100)+'%':'–';
   const weak=weakRules(2);
@@ -4585,6 +4830,7 @@ function dailyHTML(){
     <div class="greet"><p>${esc(dateStr)}</p><h1>${greeting()}!</h1></div>
     ${hero}
     <div class="stats"><button class="stat streakstat" data-act="freezeInfo" aria-label="${st} day streak, ${P.freezes||0} of 2 streak freezes. More about freezes"><span class="srow"><b>${st}</b>${slotsHTML()}</span><span>day streak</span></button><div class="stat"><b class="gold">${(P.xp||0).toLocaleString('en-GB')}</b><span>points</span></div><div class="stat"><b>${acc}</b><span>right</span></div></div>
+    ${weekHTML()}
     ${weak.length?`<section class="stack" style="gap:8px"><div class="sechead"><h2>Needs attention</h2><button class="textlink" data-act="tab" data-v="notebook">Notebook</button></div>
       ${weak.map(({k,r})=>`<button class="rowcard" data-act="topic" data-t="${RULES[k].t}"><span><b>${esc(RULES[k].label)}</b><small>${r.correct} of ${r.seen} right · ${esc(topicById(RULES[k].t).name)}</small></span><span class="pill">Practise</span></button>`).join('')}</section>`:''}
     <p class="tmeta">${doneDays} day${doneDays===1?'':'s'} done${best?` · best score ${best.s}/${best.t}`:''}${P.bestCombo?` · best combo ${P.bestCombo}`:''}</p>
@@ -4731,6 +4977,7 @@ function dailyDoneHTML(){
     ${missed.length?`<div class="label">Rules to review</div><ul class="list">${missed.map(k=>`<li><div class="lrow"><b>${esc(RULES[k].label)}</b><button class="rulelink" data-act="rulesFromEx" data-t="${RULES[k].t}">Rules →</button></div>${isStuck(k)?`<button class="rulelink" data-act="lesson" data-k="${k}">You keep missing this one. Take a 2-minute lesson →</button>`:''}</li>`).join('')}</ul>`:''}
     ${appealsSummaryHTML()}
     ${S.offline?`<p class="banner">${esc(S.offline)}</p>`:''}
+    ${tierOf(D)==='deep'?`<button class="rowcard" data-act="tab" data-v="talk"><span><b>Keep going in Talk</b><small>A short conversation, corrected at the end</small></span><span class="pill">Talk</span></button>`:tierOf(D)==='tired'?`<p class="tmeta" style="text-align:center">A short set still counts for your streak and your week.</p>`:''}
     <div class="row"><button class="btn primary big" data-act="done" style="text-align:center;align-items:center">Done</button></div>
   </div>`;
 }
@@ -4746,7 +4993,7 @@ function scoreAnswer(item,res){
   const D=P.daily;
   if(res.ok){
     D.combo=(D.combo||0)+1; const mult=D.combo>=6?3:D.combo>=3?2:1;
-    const gain=Math.ceil((item.block==='challenge'?20:10)*mult/(res.second?2:1));
+    const gain=Math.ceil((item.block==='challenge'||item.block==='write'?20:10)*mult/(res.second?2:1));
     D.points=(D.points||0)+gain; P.xp=(P.xp||0)+gain;
     D.maxCombo=Math.max(D.maxCombo||0,D.combo); P.bestCombo=Math.max(P.bestCombo||0,D.maxCombo);
     res.gain=gain; res.mult=mult; res.combo=D.combo;
@@ -4762,7 +5009,8 @@ function applyFreezes(){
 function completeDaily(D,s,t){
   const perfect=s===t&&t>=10, bonus=perfect?50:0;
   D.points=(D.points||0)+bonus; P.xp=(P.xp||0)+bonus;
-  P.dailyLog[D.date]={s,t,pts:D.points,combo:D.maxCombo||0};
+  P.dailyLog[D.date]={s,t,pts:D.points,combo:D.maxCombo||0,tier:tierOf(D)};
+  if(D.plan.some(x=>x.write!=null)){P.writeRecent=(P.writeRecent||[]).concat(D.plan.filter(x=>x.write!=null).map(x=>x.write)).slice(-6)}
   P.journeyCount=(P.journeyCount||0)+1;
   P.jStep=(typeof P.jStep==='number'?P.jStep:-1)+1;
   P.freezeProg=(P.freezeProg||0)+1; let freeze=false;
@@ -5035,6 +5283,7 @@ function newId(){return Date.now().toString(36)+Math.random().toString(36).slice
 function appealFor(sid,idx){return (P.appeals||[]).find(a=>a.sid===sid&&a.idx===idx)}
 function appealPill(){const n=(P.appeals||[]).filter(a=>a.status==='pending').length; return n?`⚑ Double-checking ${n} answer${n===1?'':'s'} in the background…`:''}
 function flagRowHTML(){
+  if(S&&S.items[S.idx]&&S.items[S.idx].type==='write')return '';   // a free text has no verdict to appeal
   const a=S&&appealFor(S.sid,S.idx);
   if(a) return a.status==='pending'?`<p class="tmeta">⚑ Sent for a second look. Keep going, the verdict will pop up at the bottom.</p>`:`<p class="tmeta">⚑ Checked: ${esc(apLabel(a))}. <button class="flagbtn" style="padding:0;min-height:0" data-act="apDetails" data-id="${a.id}">Details</button></p>`;
   return `<button class="flagbtn" data-act="flag">⚑ Something wrong with this one?</button>`;
@@ -5240,8 +5489,11 @@ window.addEventListener('popstate',()=>{
 function handleExtra(a,b){
   switch(a){
     case 'dailyStart': startDaily(); return true;
+    case 'dailyTier': {const D=ensureDaily(); if(D.done||dailyStarted(D)||tierOf(D)===b.dataset.t)return true; rebuildDaily(b.dataset.t); save(); render(); return true}
     case 'appearance': openAppearance(); return true;
     case 'freezeInfo': mountSheet(freezeSheetHTML(),'Streak freezes'); return true;
+    case 'weekInfo': mountSheet(weekSheetHTML(),'Weekly goal'); return true;
+    case 'weekGoal': P.weekGoal=+b.dataset.g; save(); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=weekSheetHTML()} {const c=document.querySelector('.weekcard'); if(c)c.outerHTML=weekHTML()} return true;
     case 'look': try{localStorage.setItem(LOOK_KEY,b.dataset.m)}catch(e){} applyLook(); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
     case 'textSize': lsSet(SIZE_KEY,b.dataset.s); applyLook(); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
     case 'solidBars': lsSet(GLASS_KEY,solidBars()?'':'solid'); applyLook(); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
