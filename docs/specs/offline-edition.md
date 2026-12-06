@@ -9,8 +9,8 @@ Goal: the same trainer without any AI at runtime, so it runs without a Claude su
 | 1 | Separate private repository, copied from Exersez with its history | done (Dec 2026) |
 | 2 | No runtime AI, progress on the device, installable offline web app (PWA) | done (Dec 2026) |
 | 3 | Offline dictionary and verb tables from Wiktionary | done (Dec 2026) |
-| 4 | A pre-built exercise bank (written once with AI help, checked, stored in the repo) | next |
-| 5 | Local grading: several accepted answers per exercise, "I was right" to overrule a verdict | |
+| 4 | A pre-built exercise bank (written once with AI help, checked, stored in the repo) | first pass done (Dec 2026): 700 exercises |
+| 5 | Local grading: several accepted answers per exercise, "I was right" to overrule a verdict | next |
 | 6 | Read/Listen libraries (pre-written texts with questions) and scripted role-plays for Talk | |
 | 7 | Hosting on a free static host, update flow | |
 | 8 | Optional: Play Store release (Trusted Web Activity first, Capacitor if native features are needed) | later |
@@ -22,7 +22,7 @@ Goal: the same trainer without any AI at runtime, so it runs without a Claude su
 - Hidden without an AI: Talk conversations (a note says scripted role-plays are planned; Listen and Speak stay), Read in Practice, the Deep tier, the second-opinion row, "2-minute lesson" links (the weak-spots list links to Rules instead). The "needs Claude" banners are gone.
 - PWA: `scripts/build-site.js` → `site/` with `manifest.webmanifest`, icons (`app/icons/`), `sw.js` (cache-first for the app's files, a new cache name whenever a file changes; Google Fonts cached once loaded). The registration only runs over http(s) and never inside an artifact.
 
-Known limit until step 4: the daily set and grammar sessions draw on the 12 built-in grammar exercises and 8 vocabulary items, so they repeat quickly. Noun drills (tables), verb drills (tables, below), saved words, the notebook, contrast sets, Listen (3 built-in texts), Speak and the Journey work as before.
+Until step 4 the daily set and grammar sessions drew on the 12 built-in grammar exercises and 8 vocabulary items, so they repeated quickly (step 4 below). Noun drills (tables), verb drills (tables, below), saved words, the notebook, contrast sets, Listen (3 built-in texts), Speak and the Journey work as before.
 
 ## Step 3: dictionary and verb tables
 
@@ -41,6 +41,34 @@ In the app:
 - Verb drill: five verbs from the 150 most frequent, in the chosen tense (or mixed), checked like the AI-written tables. The explanation names the pattern (participle, subjunctive third person, imperfect stem).
 
 Tests: `tests/offline.test.js` (plus the inherited suite).
+
+## Step 4: the exercise bank
+
+The exercises are written in plain text, one per line, in `data/bank/*.txt` (pronouns, verbs, nouns, linking words and false friends), under a `## rule-key` heading per rule. `scripts/build-bank.js` checks every line and writes `app/data/bank.js` (`window.RO_BANK`, about 240 KB) and `data/bank-report.txt` (count per rule and type); nothing is written when a line is wrong. Format (fields separated by `|`, alternatives by ` / `):
+
+```
+gap | Am dat cartea ___. | fetei | I gave the book to the girl. | fata (dative) | explanation | German (optional)
+mc  | Îmi place casa ___. | *aceea / acea / acel / aceia | I like that house. | hint | explanation | German
+mc  | Romanian sentence (no ___) | *English meaning / wrong / wrong | | hint | explanation     ← "choose the meaning"
+tr  | English | Romanian / other Romanian | hint | explanation | German | x: wrong, wrong
+```
+
+`gap+prep-gen` adds a second rule. `x:` (translations only) gives 2–3 wrong words, so the sentence can also be a word-tile exercise. The check refuses unknown rules, a cedilla ş/ţ, a gap without exactly one `___`, a multiple choice without exactly one `*` or with repeated options, a translation without end punctuation, a distractor that is a word of the answer, and the same sentence twice.
+
+First pass: 700 exercises, at least 6 for each of the 115 rules (2 gap, 2 multiple choice, 2 translations, most with distractors; false friends 12 each), written to the rules' descriptions and checked by reading. Multiple-choice distractors are chosen so that none of them also makes a correct sentence for the English given.
+
+In the app (without an AI):
+- `loadBank()` loads the file at start-up (a script tag, works from `file://`); sessions that start before it has loaded wait for it.
+- `bankPick(rules, type)` takes the least recently seen exercise for those rules (`P.bankSeen`: id → day), preferring the wanted type. A dictation slot turns any sentence with an English meaning into a dictation, a word-order slot turns a translation with distractors into word tiles (`bankAs()`).
+- Grammar sessions: ten exercises from the chosen rules in turn, then from the same topics (`bankSession()`); a rule asked for from the Rules page stays on that rule (as many as there are, up to ten); contrast sets mix both rules.
+- Daily set: every slot is filled at once. The mini-text slot gets a multiple choice instead (the bank has no texts yet; its label follows). The challenge slot takes a translation that covers both rules if there is one, else one for the first.
+- Words: due words, then new nouns of the theme from the noun tables (`nounWord()`: English → Romanian with un/o, or Romanian → meaning with three other nouns of the theme as options). Vocabulary sessions work the same way (`vocabItems()`).
+- Speak takes its sentences from the bank too.
+- The 12 + 8 built-in exercises stay as a last resort if the bank file is missing.
+
+Still to do: more exercises per rule (a dozen or more, so a rule doesn't come back to the same sentence within a few weeks), mini-texts with a question (with step 6), and writing tasks with a model answer for the Deep tier.
+
+Tests: `tests/bank.test.js`.
 
 ## Tech stack and architecture (agreed direction, Dec 2026)
 

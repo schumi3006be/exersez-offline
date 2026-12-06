@@ -1,0 +1,313 @@
+# Exercise bank: verbs. Format: see scripts/build-bank.js.
+
+## pres-ez-esc
+gap | Eu ___ într-o bancă. | lucrez | I work in a bank. | a lucra (eu) | a lucra is an -ez verb: lucrez, lucrezi, lucrează. |
+gap | Ea ___ trei limbi. | vorbește | She speaks three languages. | a vorbi (ea) | An -esc verb: vorbesc, vorbești, vorbește. |
+mc | Voi ___ la petrecere? | *dansați / dansezi / dansează / dansăm | Are you (plural) dancing at the party? | a dansa (voi) | -ez is missing in noi and voi: dansez, dansezi, dansează, dansăm, dansați, dansează. |
+mc | Ei ___ în fiecare seară. | *citesc / citește / citim / citești | They read every evening. | a citi (ei) | -esc verbs: ei citesc, the same as eu. |
+tr | We are visiting Sibiu this summer. | Vizităm Sibiul vara asta. / Vizităm Sibiul vara aceasta. / Noi vizităm Sibiul vara asta. / Vizităm Sibiul în vara asta. | a vizita (noi) | noi: vizităm (no -ez in noi and voi). | | x: vizitez, vizitează
+tr | She uses the computer every day. | Folosește calculatorul în fiecare zi. / Ea folosește calculatorul în fiecare zi. / Folosește computerul în fiecare zi. / Ea folosește computerul în fiecare zi. | a folosi (ea) | An -esc verb: folosesc, folosești, folosește. | | x: folosesc, folosim
+
+## pres-irregular
+gap | Noi ___ acasă la ora șase. | suntem | We are home at six. | a fi (noi) | a fi: sunt, ești, este, suntem, sunteți, sunt. |
+gap | Tu ___ cafea dimineața? | bei | Do you drink coffee in the morning? | a bea (tu) | a bea: beau, bei, bea, bem, beți, beau. |
+mc | Ce ___ voi la prânz? | *mâncați / mâncăm / mănâncă / mănânci | What are you (plural) eating for lunch? | a mânca (voi) | a mânca: mănânc, mănânci, mănâncă, mâncăm, mâncați, mănâncă. |
+mc | Ei nu ___ unde e gara. | *știu / știe / știm / știi | They don't know where the station is. | a ști (ei) | a ști: știu, știi, știe, știm, știți, știu. |
+tr | I want a glass of water. | Vreau un pahar cu apă. / Vreau un pahar de apă. | a vrea (eu) | a vrea: vreau, vrei, vrea, vrem, vreți, vor. | | x: vrea, vor
+tr | They are coming tomorrow. | Vin mâine. / Ei vin mâine. / Ele vin mâine. | a veni (ei) | a veni: vin, vii, vine, venim, veniți, vin. | | x: vine, vii
+
+## pres-stem
+gap | Tu ___ să vii mâine? | poți | Can you come tomorrow? | a putea (tu) | pot → poți: t becomes ț before -i. |
+gap | Nu ___ nimic fără ochelari. | vezi | You can't see anything without glasses. | a vedea (tu) | văd → vezi: ă becomes e and d becomes z. |
+mc | Ea ___ o rochie albastră azi. | *poartă / portă / poarte / porți | She is wearing a blue dress today. | a purta (ea) | port → poartă: o becomes oa when stressed. |
+mc | Când ___ din casă, încui ușa? | *ieși / iesi / iasă / ies | When you leave the house, do you lock the door? | a ieși (tu) | ies → ieși: s becomes ș before -i. |
+tr | You know me well. (tu) | Mă cunoști bine. / Tu mă cunoști bine. | a cunoaște (tu) | cunosc → cunoști: sc becomes șt before -i. | | x: cunosc, cunoaște
+tr | Can you help me? (tu) | Poți să mă ajuți? / Mă poți ajuta? | a putea and a ajuta (tu) | pot → poți; ajut → ajuți: t becomes ț before -i. | | x: pot, ajut
+
+## past-pc
+gap | Ieri ___ la piață. | am fost / am mers | Yesterday we went to the market. | a merge or a fi (noi, perfect compus) | noi: am + participle: am mers / am fost. | Wir sind… gegangen.
+gap | Voi ___ filmul? | ați văzut | Have you (plural) seen the film? | a vedea (voi, perfect compus) | voi: ați + participle: ați văzut. |
+mc | Ei ___ acasă foarte târziu. | *au ajuns / a ajuns / am ajuns / au ajunge | They got home very late. | a ajunge (ei) | ei: au + participle: au ajuns. |
+mc | Ea ___ o scrisoare lungă. | *a scris / au scris / am scris / a scrie | She wrote a long letter. | a scrie (ea) | ea: a + participle: a scris. |
+tr | I bought a new phone. | Am cumpărat un telefon nou. / Mi-am cumpărat un telefon nou. | perfect compus (eu) | am + participle: am cumpărat. | Ich habe… gekauft. | x: a, cumpăr
+tr | Did you sleep well? (tu) | Ai dormit bine? | perfect compus (tu) | ai + participle: ai dormit. | Hast du gut geschlafen? | x: a, dormi
+
+## past-part
+gap | Am ___ toată ziua. | lucrat | I worked all day. | a lucra (participle) | -a verbs: -at: lucrat. |
+gap | Ce ai ___? | spus / zis | What did you say? | a spune (participle) | a spune → spus. |
+mc | Ai ___ vreodată în România? | *fost / fiut / fiat / fi | Have you ever been to Romania? | a fi (participle) | a fi → fost (irregular). |
+mc | Am ___ cheile pe masă. | *pus / punut / pusit / pune | I put the keys on the table. | a pune (participle) | a pune → pus. |
+tr | They have come. | Au venit. / Ei au venit. / Ele au venit. | a veni (participle) | -i verbs: -it: venit. | | x: venut, vin
+tr | We have seen everything. | Am văzut tot. / Noi am văzut tot. / Am văzut totul. | a vedea (participle) | a vedea → văzut. | | x: vedut, vedem
+
+## past-clitic
+gap | Am întâlnit-___ pe Ana ieri. | o | I met Ana yesterday. | her, after the participle | o goes after the participle with a hyphen: am întâlnit-o. |
+gap | ___ spus adevărul. | I-am | I told him the truth. | to him + I have | îi + am → i-am. |
+mc | ___ plăcut filmul. | *Mi-a / Îmi a / Mi-am / Mă a | I liked the film. | to me + a | îmi + a → mi-a plăcut. |
+mc | Unde e Ion? Nu ___ văzut azi. | *l-am / îl am / am-l / i-am | Where is Ion? I haven't seen him today. | him + am | îl + am → l-am. |
+tr | I called her yesterday. | Am sunat-o ieri. / Ieri am sunat-o. | o after the participle | am sunat-o. | | x: o-am, îi
+tr | We told them everything. | Le-am spus tot. / Le-am spus totul. / Noi le-am spus tot. | to them = le | le + am → le-am. | | x: i-am, lor
+
+## past-imperf
+gap | Când eram mic, ___ la bunici în fiecare vară. | mergeam | When I was little, I went to my grandparents every summer. | a merge (eu, imperfect) | Habits in the past: imperfect: mergeam. |
+gap | Ce ___ tu când am sunat? | făceai | What were you doing when I called? | a face (tu, imperfect) | An action going on: făceai. |
+mc | Afară ___ și era frig. | *ploua / plouă / va ploua / să plouă | It was raining outside and it was cold. | a background description | Background: imperfect: ploua. |
+mc | Pe atunci ___ într-un apartament mic. | *locuiam / vom locui / locuim / să locuim | Back then we lived in a small flat. | a lasting situation in the past (noi) | Imperfect: locuiam. |
+tr | I was reading a book. | Citeam o carte. / Eu citeam o carte. | imperfect | citeam: an action going on. | Ich las gerade… | x: am, citit
+tr | We used to play football every day. | Jucam fotbal în fiecare zi. / Noi jucam fotbal în fiecare zi. | a habit in the past | Imperfect for habits: jucam. | | x: am, jucat
+
+## past-choice
+gap | Dormeam când ___ telefonul. | a sunat | I was sleeping when the phone rang. | a suna (the event that interrupts) | The interrupting event: perfect compus: a sunat. |
+gap | ___ la televizor când a venit Ana. | Mă uitam | I was watching TV when Ana arrived. | a se uita (eu, the background) | Background: imperfect: mă uitam. |
+mc | Ieri ___ un film foarte bun. | *am văzut / vedeam / vedem / văzusem | Yesterday we saw a very good film. | a single finished event | A finished, one-time event: perfect compus. |
+mc | În copilărie, ___ în fiecare seară înainte de culcare. | *citeam / citesc / voi citi / citisem | As a child I read every evening before bed. | a habit | A habit in the past: imperfect. |
+tr | It was snowing when we arrived. | Ningea când am ajuns. / Ningea când am sosit. | background + event | Background: ningea; event: am ajuns. | | x: a, nins
+tr | She was cooking when I called her. | Gătea când am sunat-o. / Ea gătea când am sunat-o. | background + event | Background: gătea; event: am sunat-o. | | x: a, gătit
+
+## past-lit
+gap | Când am ajuns la gară, trenul ___ deja. | plecase | When I got to the station, the train had already left. | a pleca (pluperfect, el) | Pluperfect: plecase = had left. | war schon abgefahren
+gap | Îmi ___ cheile acasă, așa că n-am putut intra. | uitasem | I had forgotten my keys at home, so I couldn't get in. | a uita (pluperfect, eu) | Pluperfect: uitasem = I had forgotten. | hatte vergessen
+mc | Merse până la râu. | *He went as far as the river. / He goes as far as the river. / He had gone to the river. / He will go to the river. | | literary simple past | merse = the simple past of a merge (in books): he went. |
+mc | Când am ajuns, ei plecaseră deja. | *When we arrived, they had already left. / When we arrived, they were leaving. / When we arrive, they leave. / When we arrived, they left. | | pluperfect | plecaseră = pluperfect: they had left. | Plusquamperfekt
+mc | Regele zise: „Veniți aici!” | *The king said: "Come here!" / The king says: "Come here!" / The king had said: "Come!" / The king will say: "Come here!" | | literary simple past | zise = the simple past of a zice: he said. |
+mc | Nu știam că se mutaseră. | *I didn't know they had moved. / I didn't know they were moving. / I don't know they moved. / I didn't know they would move. | | pluperfect | se mutaseră = they had moved. |
+
+## fut-voi
+gap | Mâine ___ ploua. | va | It will rain tomorrow. | a ploua, future (el) | Future: va + infinitive: va ploua. |
+gap | Noi ___ pleca la ora zece. | vom | We will leave at ten. | future (noi) | voi, vei, va, vom, veți, vor + infinitive. |
+mc | Ei ___ veni la nuntă. | *vor / va / vom / vei | They will come to the wedding. | future (ei) | ei: vor. |
+mc | Tu ___ fi mulțumit. | *vei / va / voi / veți | You will be pleased. | future (tu) | tu: vei. |
+tr | I will call you tomorrow. | Te voi suna mâine. / Mâine te voi suna. / O să te sun mâine. / Am să te sun mâine. | voi + infinitive | te voi suna. | | x: va, sun
+tr | The shop will open at nine. | Magazinul se va deschide la ora nouă. / Magazinul se va deschide la nouă. / Magazinul va deschide la ora nouă. / Magazinul o să se deschidă la ora nouă. | va + infinitive | se va deschide. |
+
+## fut-osa
+gap | Diseară ___ la film. | o să mergem | Tonight we'll go to the cinema. | a merge (o să, noi) | o să + subjunctive: o să mergem. |
+gap | Nu-ți face griji, ___ bine. | o să fie | Don't worry, it will be fine. | a fi (o să, el) | o să fie. |
+mc | Ana o să ___ mâine. | *vină / vine / veni / vin | Ana will come tomorrow. | a veni, after o să (ea) | o să + subjunctive: o să vină. |
+mc | ___ să vă sun după cină. | *O / Voi / Vei / Va | I'll call you after dinner. | o never changes | o să + subjunctive; o stays the same for every person. |
+tr | It will rain. | O să plouă. / Va ploua. | o să + subjunctive | o să plouă. | | x: ploua, va
+tr | We'll see. | O să vedem. / Vom vedea. | o să | o să vedem. | | x: vedea, va
+
+## fut-amsa
+gap | Am ___ te ajut eu. | să | I'll help you. | am … + subjunctive | am să + subjunctive: am să te ajut. |
+gap | Ai să ___ cât de frumos e acolo. | vezi | You'll see how beautiful it is there. | a vedea (tu) | ai să + subjunctive: ai să vezi. |
+mc | Lasă, ___ să-i spun eu. | *am / voi / va / vei | Leave it, I'll tell him. | am să | am să-i spun = I'll tell him. |
+mc | Copiii ___ să se plictisească. | *au / are / am / ați | The children will get bored. | ei | am să conjugates: am, ai, are, avem, aveți, au să. |
+tr | I'll do it tomorrow. | Am să-l fac mâine. / Am să o fac mâine. / O să-l fac mâine. / O să o fac mâine. / Îl voi face mâine. / Am să fac asta mâine. / O să fac asta mâine. | am să | am să + subjunctive. |
+tr | You'll be late. (tu) | Ai să întârzii. / O să întârzii. / Vei întârzia. | ai să | ai să întârzii. | | x: are, întârzie
+
+## fut-neg
+gap | Nu ___ veni mâine, sunt bolnav. | voi | I won't come tomorrow, I'm ill. | future with voi, negative | nu voi + infinitive. |
+gap | ___ o să mai fac asta. | Nu | I won't do that again. | the negation before o să | nu o să (or n-o să) + subjunctive. |
+mc | Nu ___ uita niciodată ziua asta. | *voi / o să / am / să | I will never forget this day. | future with an infinitive (uita) | nu voi + infinitive: nu voi uita. |
+mc | Îl ___ vedea mâine. | *voi / o să / am să / să | I'll see him tomorrow. | the pronoun goes before voi | îl voi vedea (but: o să-l văd). |
+tr | I won't tell anyone. | Nu voi spune nimănui. / N-o să spun nimănui. / Nu o să spun nimănui. / Nu am să spun nimănui. / N-am să spun nimănui. | a negative future | nu voi / n-o să. |
+tr | I'll see him tomorrow. | O să-l văd mâine. / Îl voi vedea mâine. / Mâine o să-l văd. / Mâine îl voi vedea. / Am să-l văd mâine. | a pronoun + future | o să-l văd / îl voi vedea. |
+
+## subj-forms
+gap | Vreau ca el să ___ mai mult. | lucreze | I want him to work more. | a lucra (subjunctive, el) | -ez verbs: lucrează → să lucreze. |
+gap | E important ca ea să ___ cu medicul. | vorbească | It's important that she speaks to the doctor. | a vorbi (subjunctive, ea) | -esc verbs: vorbește → să vorbească. |
+mc | Ei trebuie să ___ acum. | *plece / pleacă / pleca / plecat | They have to leave now. | a pleca (subjunctive, ei) | Third person: pleacă → să plece. |
+mc | Nu vreau ca el să ___ singur. | *meargă / merge / mergi / mers | I don't want him to go alone. | a merge (subjunctive, el) | Third person: merge → să meargă. |
+tr | I want her to read this book. | Vreau să citească această carte. / Vreau ca ea să citească această carte. / Vreau să citească cartea asta. / Vreau ca ea să citească cartea asta. | a citi, subjunctive (ea) | citește → să citească. |
+tr | We want to eat. | Vrem să mâncăm. | să + subjunctive (noi) | noi: the same as the present: să mâncăm. | | x: mâncare, mănâncă
+
+## subj-fi-avea
+gap | Vreau să ___ fericită. | fii | I want you to be happy. (to a woman) | a fi (subjunctive, tu) | să fiu, să fii, să fie, să fim, să fiți, să fie. |
+gap | Sper să ___ timp mâine. | aibă | I hope he has time tomorrow. | a avea (subjunctive, el) | să am, să ai, să aibă, să avem, să aveți, să aibă. |
+mc | Trebuie să ___ răbdare. | *avem / aibă / avea / aveam | We have to be patient. | a avea (subjunctive, noi) | să avem (the same as the present). |
+mc | Vrem să ___ gata la opt. | *fim / fie / suntem / fi | We want to be ready at eight. | a fi (subjunctive, noi) | să fim. |
+tr | I hope they are well. | Sper să fie bine. / Sper că sunt bine. | a fi, subjunctive (ei) | să fie. | | x: sunt, fi
+tr | It's possible that she has a cold. | E posibil să aibă o răceală. / Este posibil să aibă o răceală. / E posibil să fie răcită. / Este posibil să fie răcită. | a avea, subjunctive (ea) | să aibă. | | x: are, avea
+
+## subj-after
+gap | Vreau ___ învăț să înot. | să | I want to learn to swim. | after vreau | vreau + să + subjunctive. |
+gap | Pot să te ___ ceva? | întreb | Can I ask you something? | a întreba (eu, after pot să) | pot să + subjunctive (= the present for eu). |
+mc | Încerc ___ dorm mai mult. | *să / că / ca / de | I try to sleep more. | after încerc | încerc să + subjunctive. |
+mc | Ea trebuie să ___ la medic. | *meargă / merge / mergi / mers | She has to go to the doctor. | a merge (ea) | trebuie să + subjunctive: să meargă. |
+tr | I have to work tomorrow. | Trebuie să lucrez mâine. / Mâine trebuie să lucrez. | trebuie să | trebuie + să + subjunctive. | Ich muss morgen arbeiten. | x: lucra, că
+tr | Do you want to come with us? | Vrei să vii cu noi? / Vreți să veniți cu noi? | vrei să | vrei să vii. | | x: veni, că
+
+## subj-imp
+gap | E bine să ___ multă apă. | bei | It's good to drink a lot of water. | a bea (tu) | E bine să + subjunctive. |
+gap | E posibil să ___ mâine. | plouă | It may rain tomorrow. | a ploua (subjunctive) | să plouă. |
+mc | E important ___ ajungeți la timp. | *să / ca / de / încât | It's important that you (plural) arrive on time. | after "e important" | Impersonal phrases take să + subjunctive. |
+mc | E greu ___ o limbă nouă. | *să înveți / ca înveți / înveți / învățând | It's hard to learn a new language. | after "e greu" | E greu să + subjunctive. |
+tr | It's better to wait. | E mai bine să așteptăm. / E mai bine să aștepți. / Este mai bine să așteptăm. / Este mai bine să aștepți. / E mai bine să așteptați. | E mai bine să | An impersonal phrase + să. | Es ist besser zu warten. |
+tr | It's normal to be tired. | E normal să fii obosit. / Este normal să fii obosit. / E normal să fii obosită. / E normal să fim obosiți. | E normal să | An impersonal phrase + să. |
+
+## subj-purpose
+gap | Am venit ___ să te văd. | ca | I came to see you. | in order to = … să | ca să = in order to. | um zu
+gap | A plecat fără ___ spună nimic. | să | He left without saying anything. | after fără | fără să + subjunctive. | ohne etwas zu sagen
+mc | Spală-te pe mâini ___ mănânci! | *înainte să / după ce / până când / ca și | Wash your hands before you eat! | before | înainte să + subjunctive. | bevor
+mc | Economisesc bani ___ să cumpăr o mașină. | *ca / că / dacă / fiindcă | I'm saving money to buy a car. | purpose | ca să = in order to. |
+tr | I'm learning Romanian to talk to my friends. | Învăț română ca să vorbesc cu prietenii mei. / Învăț limba română ca să vorbesc cu prietenii mei. / Învăț română ca să pot vorbi cu prietenii mei. / Învăț română ca să vorbesc cu prietenii. | ca să | ca să + subjunctive. |
+tr | Call me before you leave. | Sună-mă înainte să pleci. / Sună-mă înainte de a pleca. | înainte să | înainte să + subjunctive. |
+
+## subj-wish
+gap | ___ mergem la plajă! | Să | Let's go to the beach! | let's | Să + subjunctive (noi) = let's. | Lass uns…
+gap | Să ai o zi ___! | bună / frumoasă | Have a nice day! | nice | Să ai o zi bună! (a wish). |
+mc | Să nu ___ cheile! | *uiți / uita / uitat / uită | Don't forget the keys! | a uita (tu) | Să nu + subjunctive: a warning or a friendly order. |
+mc | ___ fie într-un ceas bun! | *Să / Ca / Că / Va | Good luck with it! (a wish) | a wish | Să fie într-un ceas bun! = may it go well. |
+tr | Let's eat! | Să mâncăm! / Hai să mâncăm! | let's = să + noi | să mâncăm. | | x: mănânc, vom
+tr | Have a good trip! | Drum bun! / Să ai drum bun! / Să ai o călătorie plăcută! | a wish | Drum bun! or Să ai drum bun! | Gute Reise!
+
+## cond-forms
+gap | Eu ___ merge, dar n-am timp. | aș | I would go, but I don't have time. | conditional (eu) | aș, ai, ar, am, ați, ar + infinitive. |
+gap | Ei ___ veni, dacă i-ai invita. | ar | They would come if you invited them. | conditional (ei) | ei: ar. |
+mc | Noi ___ cumpăra casa, dar e prea scumpă. | *am / ar / aș / ați | We would buy the house, but it's too expensive. | noi | noi: am + infinitive (like the perfect, but with the infinitive). |
+mc | Tu ce ___ face în locul meu? | *ai / ar / aș / ați | What would you do in my place? | tu | tu: ai face. |
+tr | It would be nice. | Ar fi frumos. / Ar fi drăguț. | ar + fi | ar fi. | Das wäre schön. | x: aș, este
+tr | I would buy a house by the sea. | Aș cumpăra o casă la mare. / Aș cumpăra o casă lângă mare. | aș + infinitive | aș cumpăra. | | x: ar, cumpăr
+
+## cond-polite
+gap | ___ putea să-mi spuneți cât e ceasul? | Ați | Could you tell me the time? | polite "you" | Ați putea…? = Could you…? (polite). | Könnten Sie…?
+gap | Mi-___ plăcea să vin cu voi. | ar | I would like to come with you. | mi-… plăcea | Mi-ar plăcea = I would like. |
+mc | ___ vrea o cameră pentru două nopți. | *Aș / Ar / Am / Ai | I'd like a room for two nights. | eu | Aș vrea = I would like (polite). |
+mc | Ne-___ putea ajuta, vă rog? | *ați / ai / ar / am | Could you help us, please? | polite "you" | Ne-ați putea ajuta? |
+tr | Could you repeat that, please? | Ați putea să repetați, vă rog? / Puteți repeta, vă rog? / Ați putea repeta, vă rog? | polite: ați putea | Ați putea…? | Könnten Sie das wiederholen? |
+tr | We would like the menu, please. | Am vrea meniul, vă rog. / Am dori meniul, vă rog. | am vrea | noi: am vrea. | | x: aș, vrem
+
+## cond-if
+gap | Dacă aș avea bani, ___ călători mai mult. | aș | If I had money, I would travel more. | conditional in both parts | Both clauses: aș avea…, aș călători. |
+gap | Dacă ___ timp, ai veni cu noi? | ai avea | If you had time, would you come with us? | a avea (tu, conditional) | dacă + conditional: ai avea. |
+mc | Dacă ___ frumos, am merge la munte. | *ar fi / este / va fi / fie | If the weather were nice, we would go to the mountains. | conditional | Romanian uses the conditional after dacă too: dacă ar fi. |
+mc | Ce ai face dacă ___ milionar? | *ai fi / ești / vei fi / fii | What would you do if you were a millionaire? | conditional | dacă ai fi. |
+tr | If I were you, I would wait. | Dacă aș fi în locul tău, aș aștepta. / În locul tău, aș aștepta. / Eu în locul tău aș aștepta. | conditional in both parts | Dacă aș fi…, aș aștepta. | Wenn ich du wäre… |
+tr | If it rained, we would stay at home. | Dacă ar ploua, am sta acasă. / Dacă ar ploua, am rămâne acasă. | conditional in both parts | Dacă ar ploua, am sta. | | x: plouă, stăm
+
+## cond-reflexive
+gap | ___ bucura să te văd. | M-aș | I would be glad to see you. | a se bucura (eu, conditional) | mă + aș → m-aș. |
+gap | Dacă ar ști, ___ supăra. | s-ar | If he knew, he would get angry. | a se supăra (el) | se + ar → s-ar. |
+mc | ___ întâlni mâine, dacă ai timp? | *Ne-am / Ne-ar / Ne-ați / Neam | Could we meet tomorrow, if you have time? | a se întâlni (noi) | ne + am → ne-am întâlni. |
+mc | ___ simți mai bine după o plimbare. | *Te-ai / Te-ar / Te-aș / Ți-ai | You would feel better after a walk. | a se simți (tu) | te + ai → te-ai simți. |
+tr | I would never get bored there. | Nu m-aș plictisi niciodată acolo. / Acolo nu m-aș plictisi niciodată. | a se plictisi (eu) | nu m-aș plictisi. |
+tr | Where would you sit? (tu) | Unde te-ai așeza? / Unde ai sta? | a se așeza (tu) | te-ai așeza. |
+
+## cond-clitic
+gap | Dacă l-aș vedea, ___ saluta. | l-aș | If I saw him, I would greet him. | him + aș | îl + aș → l-aș. |
+gap | ___ spune adevărul, dar nu vrea să audă. | I-aș | I would tell him the truth, but he doesn't want to hear it. | to him + aș | îi + aș → i-aș. |
+mc | ___ plăcea să vii cu noi? | *Ți-ar / Îți ar / Te-ar / Ți-ai | Would you like to come with us? | to you + ar | îți + ar → ți-ar plăcea. |
+mc | Dacă aș avea bani, ___ da cu plăcere. | *ți-aș / îți aș / te-aș / ți-ar | If I had money, I'd gladly give you some. | to you + aș | îți + aș → ți-aș. |
+tr | We would help you. (tu) | Te-am ajuta. / Noi te-am ajuta. | te + am | te-am ajuta (conditional, noi). | | x: ți-am, ajutăm
+tr | Would you (plural) like a tea? | V-ar plăcea un ceai? / Ați vrea un ceai? / Ați dori un ceai? | vă + ar | v-ar plăcea. |
+
+## cond-neg
+gap | ___ face asta niciodată. | N-aș / Nu aș | I would never do that. | not + aș | nu + aș → n-aș. |
+gap | Ea ___ veni fără tine. | n-ar / nu ar | She wouldn't come without you. | not + ar | nu + ar → n-ar. |
+mc | Eu ___ spune nimic. | *nu i-aș / n-i-aș / i-n-aș / nu aș-i | I wouldn't tell him anything. | nu + i-aș | nu comes first: nu i-aș spune. |
+mc | Nu ___ plăcea să locuiesc acolo. | *mi-ar / îmi ar / mi-aș / mă ar | I wouldn't like to live there. | nu + mi-ar | Nu mi-ar plăcea. |
+tr | I wouldn't go there. | N-aș merge acolo. / Nu aș merge acolo. / Eu n-aș merge acolo. | n-aș | nu + aș. | | x: ar, mers
+tr | They wouldn't understand. | N-ar înțelege. / Nu ar înțelege. / Ei n-ar înțelege. / Ei nu ar înțelege. | n-ar | nu + ar. | | x: aș, înțeleg
+
+## imp-pos
+gap | ___ mai tare, te rog! | Vorbește | Speak louder, please! | a vorbi (imperative, tu) | -esc verbs: vorbește! (the same as the el form). |
+gap | ___ aici, copii! | Veniți | Come here, children! | a veni (imperative, voi) | voi: the same as the present: veniți! |
+mc | ___ cu atenție! | *Ascultă / Asculți / Asculta / Ascultat | Listen carefully! (to one person) | a asculta (tu) | -a verbs: ascultă! (the same as el). |
+mc | ___ drept înainte! | *Mergi / Merge / Meargă / Mers | Go straight ahead! (to one person) | a merge (tu) | -e verbs: the tu imperative = the tu present: mergi! |
+tr | Read this text! (tu) | Citește textul acesta! / Citește acest text! / Citește textul ăsta! | a citi (tu) | citește! |
+tr | Wait here! (voi) | Așteptați aici! | a aștepta (voi) | voi: așteptați! | | x: așteaptă, aștepți
+
+## imp-irreg
+gap | ___ încoace! | Vino | Come here! (to one person) | a veni (tu) | Irregular: vino! | Komm her!
+gap | ___ cuminte! | Fii | Be good! (to one child) | a fi (tu) | Irregular: fii! |
+mc | ___ ceva, nu sta degeaba! | *Fă / Face / Faci / Facă | Do something, don't just sit there! | a face (tu) | Irregular: fă! |
+mc | ___-mi sarea, te rog. | *Dă / Dai / Da / Dea | Pass me the salt, please. | a da (tu) | Irregular: dă! — dă-mi = give me. |
+tr | Take an umbrella! (tu) | Ia o umbrelă! / Ia-ți o umbrelă! / Ia umbrela! | a lua (tu) | Irregular: ia! | | x: iei, lua
+tr | Say something! (tu) | Zi ceva! / Spune ceva! | a zice (tu) | Irregular: zi! (or spune!). | | x: zice, zici
+
+## imp-neg
+gap | Nu ___ așa repede! | merge | Don't walk so fast! (to one person) | a merge, negative (tu) | Negative tu = nu + infinitive: nu merge! |
+gap | Nu ___ acolo, copii! | alergați | Don't run there, children! | a alerga, negative (voi) | Negative voi = nu + present: nu alergați! |
+mc | Nu ___ frică! | *avea / ai / aibă / avut | Don't be afraid! (to one person) | negative, tu | nu + infinitive: nu avea frică! |
+mc | Nu ___ tare! | *vorbiți / vorbi / vorbește / vorbească | Don't talk loudly! (to several people) | negative, voi | voi: nu vorbiți! |
+tr | Don't touch! (tu) | Nu atinge! | nu + infinitive | Negative tu: nu atinge! | | x: atingi, atins
+tr | Don't worry! (voi) | Nu vă faceți griji! | negative, voi | nu + present: nu vă faceți griji. |
+
+## imp-clitic
+gap | ___ adevărul! | Spune-mi | Tell me the truth! | a spune + to me | Pronouns go after a positive imperative: spune-mi! |
+gap | ___ spune nimic! | Nu-mi / Nu îmi | Don't tell me anything! | negative + to me | With a negative imperative the pronoun comes before the verb: nu-mi spune! |
+mc | ___ la mine! | *Uită-te / Te uită / Uită-ți / Uită-se | Look at me! (to one person) | a se uita (tu), positive | Positive: the pronoun goes after the verb: uită-te! |
+mc | Nu ___ acolo singur! | *te duce / du-te / te du / duce-te | Don't go there alone! | a se duce, negative | Negative: the pronoun goes before: nu te duce! |
+tr | Give it to me! (it = the book) | Dă-mi-o! / Dă-mi cartea! | dă + mi + o | Positive imperative + pronouns, joined: dă-mi-o! |
+tr | Sit down! (tu) | Stai jos! / Așază-te! / Ia loc! | a se așeza (tu) | Positive: așază-te! | Setz dich!
+
+## refl-acc
+gap | Mă ___ în fiecare dimineață la șase. | trezesc | I wake up every morning at six. | a se trezi (eu) | mă trezesc. |
+gap | Copiii ___ îmbracă singuri. | se | The children get dressed on their own. | reflexive (ei) | se îmbracă. |
+mc | Cum ___ simți azi? | *te / îți / se / tu | How do you feel today? | a se simți (tu) | tu: te simți. |
+mc | Noi ___ grăbim, pierdem trenul! | *ne / se / vă / ni | We're in a hurry, we'll miss the train! | a se grăbi (noi) | noi: ne grăbim. |
+tr | She is getting ready. | Se pregătește. / Ea se pregătește. | a se pregăti (ea) | se pregătește. | | x: își, o
+tr | Are you (plural) getting dressed? | Vă îmbrăcați? | a se îmbrăca (voi) | voi: vă îmbrăcați. | | x: vouă, se
+
+## refl-dat
+gap | Îmi ___ bine de copilărie. | amintesc | I remember my childhood well. | a-și aminti (eu) | îmi amintesc. |
+gap | Ea ___ cumpără o mașină nouă. | își | She is buying herself a new car. | for herself | a-și cumpăra: își cumpără. |
+mc | ___ imaginez că e greu. | *Îmi / Mă / Își / Mi | I imagine it's hard. | a-și imagina (eu) | îmi imaginez. |
+mc | Ne ___ dinții de două ori pe zi. | *spălăm / spălați / spală / spăl | We brush our teeth twice a day. | noi | ne spălăm dinții (our own teeth: dative). |
+tr | Do you remember? (tu) | Îți amintești? / Îți aduci aminte? | a-și aminti (tu) | îți amintești. | Erinnerst du dich? | x: te, își
+tr | They are washing their hands. | Își spală mâinile. / Ei își spală mâinile. | a-și spăla (ei) | își spală mâinile: their own hands. | | x: se, lor
+
+## refl-inherent
+gap | La ce te ___? | gândești | What are you thinking about? | a se gândi (tu) | Always reflexive: te gândești. |
+gap | Ce s-a ___? | întâmplat | What happened? | a se întâmpla | Always reflexive: s-a întâmplat. |
+mc | Mă ___ de câini. | *tem / teme / temi / temeți | I'm afraid of dogs. | a se teme (eu) | mă tem de… |
+mc | Se ___ mult că ai venit. | *bucură / bucuri / bucurăm / bucur | He is very happy that you came. | a se bucura (el) | se bucură. |
+tr | Look at this! (tu) | Uită-te la asta! | a se uita (tu) | uită-te la… | | x: te, uit
+tr | I'm happy for you. | Mă bucur pentru tine. | a se bucura | mă bucur. | Ich freue mich für dich. | x: îmi, te
+
+## refl-recip
+gap | Ne ___ mâine la cafenea. | vedem | See you tomorrow at the café. (We'll see each other) | a se vedea (noi) | ne vedem = we see each other. |
+gap | Ana și Mihai ___ iubesc. | se | Ana and Mihai love each other. | each other | se = each other (reciprocal). |
+mc | Voi ___ cunoașteți de mult? | *vă / se / ne / vouă | Have you (plural) known each other long? | voi | vă cunoașteți. |
+mc | Frații ___ ceartă mereu. | *se / își / îi / le | The brothers always argue with each other. | each other | se ceartă. |
+tr | We write to each other often. | Ne scriem des. / Ne scriem deseori. | each other, dative | ne scriem. | Wir schreiben uns oft. | x: se, îi
+tr | They help each other. | Se ajută unii pe alții. / Se ajută reciproc. / Se ajută. | each other | se ajută. |
+
+## refl-passive
+gap | Aici ___ vorbește română. | se | Romanian is spoken here. | impersonal se | se vorbește = is spoken. | Hier spricht man Rumänisch.
+gap | Se ___ case în centrul orașului. | vând | Houses are sold in the town centre. | a vinde (plural, passive) | A plural subject (case): se vând. |
+mc | Cum se ___ asta în română? | *spune / spun / spui / spunem | How do you say this in Romanian? | impersonal | se spune. | Wie sagt man…?
+mc | Nu se ___ fuma aici. | *poate / pot / poți / putem | Smoking is not allowed here. | impersonal | Nu se poate = it's not possible or allowed. | Man darf hier nicht rauchen.
+tr | It is said that he is rich. | Se spune că e bogat. / Se spune că este bogat. / Se zice că e bogat. | se spune că | impersonal se. | Man sagt… | x: spun, îl
+tr | Tickets are sold here. | Aici se vând bilete. / Se vând bilete aici. | se vând | A plural passive. | | x: vinde, își
+
+## refl-past
+gap | Ieri ___ trezit târziu. | m-am | Yesterday I woke up late. | a se trezi (eu, perfect compus) | mă + am → m-am trezit. |
+gap | Ce ___ întâmplat aseară? | s-a | What happened last night? | a se întâmpla (perfect compus) | se + a → s-a. |
+mc | ___ amintit de tine ieri. | *Mi-am / M-am / Îmi am / Mi-ai | I thought of you yesterday. | a-și aminti (eu) | îmi + am → mi-am amintit. |
+mc | Ea ___ cumpărat o rochie. | *și-a / s-a / își a / și-au | She bought herself a dress. | a-și cumpăra (ea) | își + a → și-a. |
+tr | We met in Brașov. | Ne-am cunoscut la Brașov. / Ne-am cunoscut în Brașov. / Ne-am întâlnit la Brașov. / Ne-am întâlnit în Brașov. | a se cunoaște (noi, perfect) | ne + am → ne-am. |
+tr | They got married last year. | S-au căsătorit anul trecut. / Anul trecut s-au căsătorit. | a se căsători (ei, perfect) | se + au → s-au. | | x: s-a, își
+
+## modal-putea
+gap | Nu ___ să vin mâine. | pot | I can't come tomorrow. | a putea (eu) | pot să + subjunctive (or pot + infinitive). |
+gap | ___ veni și voi, dacă vreți. | Puteți | You (plural) can come too, if you want. | a putea (voi) + infinitive | puteți veni. |
+mc | Se ___ intra? | *poate / pot / putea / poată | May I come in? (Is it possible to come in?) | impersonal | Se poate? = Is it allowed / possible? |
+mc | Ei nu ___ să doarmă de zgomot. | *pot / poate / putem / poți | They can't sleep because of the noise. | a putea (ei) | ei: pot. |
+tr | Can we pay by card? | Putem plăti cu cardul? / Putem să plătim cu cardul? | a putea (noi) | putem plăti / putem să plătim. |
+tr | She can't come today. | Nu poate veni azi. / Nu poate să vină azi. / Ea nu poate veni azi. / Ea nu poate să vină azi. / Azi nu poate veni. | a putea (ea) | nu poate veni / să vină. |
+
+## modal-trebuie
+gap | Tu ___ să te odihnești. | trebuie | You need to rest. | must (doesn't change) | trebuie is the same for every person. |
+gap | Ar ___ să mănânci mai sănătos. | trebui | You should eat more healthily. | should | ar trebui să = should. |
+mc | Ieri ___ să lucrez până târziu. | *a trebuit / am trebuit / trebuie / trebuiam | Yesterday I had to work late. | the past of trebuie | a trebuit (always the third-person form). |
+mc | Voi ___ să plecați acum. | *trebuie / trebuiți / trebuim / trebuiesc | You (plural) have to leave now. | invariable | trebuie for everyone. |
+tr | We should go. | Ar trebui să mergem. / Ar trebui să plecăm. | ar trebui | ar trebui să. | Wir sollten gehen. | x: am, trebuim
+tr | You don't have to come. | Nu trebuie să vii. / Nu e nevoie să vii. | nu trebuie să | nu trebuie să = don't have to (or must not, by context). |
+
+## modal-voie
+gap | Aici nu ai ___ să fumezi. | voie | You're not allowed to smoke here. | be allowed = a avea … | a avea voie = to be allowed. | dürfen
+gap | Am ___ de ajutorul tău. | nevoie | I need your help. | need = a avea … de | a avea nevoie de = to need. | brauchen
+mc | E ___ să suni înainte. | *nevoie / voie / trebuie / putea | It's necessary to call beforehand. | e … să | E nevoie să = it's necessary to. |
+mc | Copiii ___ voie să se uite la televizor o oră. | *au / are / sunt / pot | The children are allowed to watch TV for an hour. | ei | au voie. |
+tr | Do you need anything? (tu) | Ai nevoie de ceva? / Îți trebuie ceva? | a avea nevoie de | ai nevoie de ceva. | Brauchst du etwas? | x: voie, are
+tr | Am I allowed to take photos? | Am voie să fac poze? / Am voie să fac fotografii? / Pot să fac poze? | a avea voie | am voie să. | Darf ich fotografieren? | x: nevoie, ai
+
+## modal-sti
+gap | Știi ___ conduci? | să | Do you know how to drive? | know how to = știu … | a ști să = to know how to. |
+gap | Am ___ lucrat în weekend. | de | I have work to do at the weekend. | have to do = am … + participle | a avea de + participle: am de lucrat. |
+mc | N-am învățat niciodată, nu ___ să înot. | *știu / sunt / am / fac | I never learnt, I can't swim. | a skill you learnt | a ști să = to know how to (a learnt skill). |
+mc | Ai mult de ___? | *citit / citi / citești / citire | Do you have a lot to read? | a avea de + participle | ai de citit. |
+tr | She knows how to cook. | Știe să gătească. / Ea știe să gătească. | a ști să | știe să + subjunctive. | Sie kann kochen. | x: poate, gătește
+tr | I have a lot to do. | Am multe de făcut. / Am mult de lucru. / Am mult de făcut. | a avea de + participle | am de făcut. |
