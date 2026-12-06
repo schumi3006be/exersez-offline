@@ -7,6 +7,12 @@ mc | ___ sunt colegele mele de birou. | *Ele / Ei / El / Ea | They are my office
 mc | Cine a spart geamul? — ___ nu! | *Eu / Mie / Pe mine / Mă | Who broke the window? — Not me! | an answer to "cine?" (the subject) | The subject pronoun answers "cine?": Eu nu! | Ich nicht!
 tr | She is a doctor, and he is a teacher. | Ea este medic, iar el este profesor. / Ea e medic, iar el e profesor. / Ea este doctoriță, iar el este profesor. / Ea e doctoriță, iar el e profesor. | a contrast: ea…, iar el… | With a contrast, keep the pronouns; iar links the two parts. | | x: lui, ei
 tr | We are tired, but you (plural) are not. | Noi suntem obosiți, dar voi nu. / Noi suntem obosiți, iar voi nu. | we… you (plural) | The pronouns carry the contrast; the verb isn't repeated after voi. | | x: vouă, nouă
+gap | Tu ești din Cluj, iar ___ sunt din Iași. | eu | You're from Cluj, and I'm from Iași. | I (for the contrast) | The pronoun is kept for the contrast with tu. |
+gap | Ana gătește, iar ___ spală vasele. | el | Ana cooks, and he does the dishes. | he | el = he, kept for the contrast with Ana. |
+mc | ___ sunteți gata? Plecăm în cinci minute. | *Voi / Noi / Ei / Tu | Are you (plural) ready? We're leaving in five minutes. | sunteți = you (plural) | sunteți goes with voi. |
+mc | Ion și Maria? ___ sunt deja acasă. | *Ei / Ele / El / Ea | Ion and Maria? They're already home. | a man and a woman | A mixed group takes ei. |
+tr | I pay, not you. | Eu plătesc, nu tu. / Plătesc eu, nu tu. | stressed pronouns | With emphasis, keep the pronoun: eu plătesc, nu tu. | Ich zahle, nicht du. | x: mie, ție
+tr | They are sisters. (women) | Ele sunt surori. | they (all women) | ele = they (feminine). | | x: ei, surorile
 
 ## pp-acc-clitic
 gap | Unde e Ana? Nu ___ văd. | o | Where is Ana? I don't see her. | her (short accusative) | Direct object "her" = o, before the verb. | Ich sehe sie nicht.
@@ -15,6 +21,12 @@ mc | Florile sunt pentru tine. ___ pun în vază? | *Le / Îi / Îl / O | The fl
 mc | Domnul Popescu e aici? ___ caut de o oră. | *Îl / Îi / Îmi / Lui | Is Mr Popescu here? I've been looking for him for an hour. | him, as direct object | a căuta takes a direct object: îl caut. Îi would be the dative. | Ich suche ihn.
 tr | I love you. | Te iubesc. / Eu te iubesc. | you = te | Short accusative before the verb. | Ich liebe dich. | x: ție, tu
 tr | We are waiting for you (plural) at the station. | Vă așteptăm la gară. / Noi vă așteptăm la gară. | you (plural) = vă | a aștepta takes a direct object: vă așteptăm, with no preposition (unlike "wait for"). | Wir warten auf euch. | x: vouă, pentru
+gap | Am un câine. ___ plimb în fiecare seară. | Îl | I have a dog. I walk him every evening. | him (câine, m.) | Masculine singular direct object: îl. |
+gap | Ne vezi? — Da, ___ văd. | vă | Can you see us? — Yes, I can see you. | you (plural) | Direct object "you (plural)" = vă. |
+mc | Unde sunt cheile? Nu ___ găsesc. | *le / îi / o / îl | Where are the keys? I can't find them. | chei = f. pl. | Feminine plural direct object: le. |
+mc | Mama ___ sună în fiecare duminică. | *mă / îmi / mie / eu | Mum calls me every Sunday. | me (direct object) | a suna pe cineva: mă sună. Îmi would be the dative. |
+tr | I know him. | Îl cunosc. / Îl știu. | him = îl | The direct object goes before the verb. | Ich kenne ihn. | x: lui, îi
+tr | Do you understand me? (tu) | Mă înțelegi? | me = mă | a înțelege + direct object: mă înțelegi. | Verstehst du mich? | x: îmi, mie
 
 ## pp-acc-strong
 gap | Cadoul ăsta e pentru ___, Maria. | tine | This present is for you, Maria. | you, after a preposition | After prepositions use the strong form: pentru tine. | für dich
@@ -23,6 +35,12 @@ mc | Nu pleca fără ___! | *mine / mă / eu / mie | Don't leave without me! | a
 mc | Vorbeau despre ___, nu despre tine. | *ea / o / îi / lui | They were talking about her, not about you. | after despre | despre + the strong form: despre ea. |
 tr | I'm thinking of you. | Mă gândesc la tine. | a se gândi la + strong form | After la use the strong form: la tine. | Ich denke an dich. | x: te, ție
 tr | Is this letter for him or for her? | Scrisoarea asta e pentru el sau pentru ea? / Scrisoarea asta este pentru el sau pentru ea? / Scrisoarea aceasta este pentru el sau pentru ea? / Scrisoarea aceasta e pentru el sau pentru ea? | after pentru | pentru + el / ea. | | x: lui, îl
+gap | Mă gândesc la ___ toată ziua. | voi | I think about you (plural) all day. | you (plural), after la | After prepositions use the strong form: la voi. |
+gap | Am cumpărat bilete și pentru ___. | ei | I bought tickets for them too. (men) | them (m.), after pentru | pentru ei. |
+mc | Locuiesc lângă ___. | *ei / îi / le / lor | I live next to them. | after lângă | After a preposition, the strong form: lângă ei. |
+mc | Ana a venit cu ___ la petrecere. | *mine / mă / eu / mie | Ana came to the party with me. | after cu | cu mine. |
+tr | Without you, I can't. (tu) | Fără tine nu pot. / Nu pot fără tine. | after fără | fără tine. | Ohne dich kann ich nicht. | x: te, ție
+tr | We're talking about them. (women) | Vorbim despre ele. | after despre | despre ele. | | x: le, lor
 
 ## pp-dat-clitic
 gap | ___ e frig. Poți să închizi fereastra? | Îmi | I'm cold. Can you close the window? | to me (short dative) | "I'm cold" = îmi e frig (or mi-e frig): the person is in the dative. | Mir ist kalt.
@@ -31,6 +49,12 @@ mc | Nu ___ place să mă trezesc devreme. | *îmi / mă / mie / eu | I don't li
 mc | Copiii au foame. ___ fac niște sandvișuri. | *Le / Îi / Îl / Lor | The children are hungry. I'll make them some sandwiches. | for them (dative plural) | Dative plural: le fac (I make for them). Îi is the singular dative. | Ich mache ihnen…
 tr | I like this city. | Îmi place orașul ăsta. / Îmi place acest oraș. / Îmi place orașul acesta. | a plăcea + dative | The person who likes is in the dative: îmi place. | Mir gefällt diese Stadt. | x: mă, eu
 tr | She is giving him a book. | Ea îi dă o carte. / Îi dă o carte. | to him = îi | Indirect object: îi dă. | Sie gibt ihm ein Buch. | x: îl, lui
+gap | ___ trimit un mesaj diseară. | Îți | I'll send you a message tonight. | to you (tu) | The short dative of tu: îți. |
+gap | Bunicii ___ povestesc copiilor multe istorii. | le | The grandparents tell the children lots of stories. | to them (copiilor) | Dative plural: le, doubling copiilor. |
+mc | Profesorul ___ explică regula din nou. | *ne / noi / nouă / ni | The teacher explains the rule to us again. | to us | The short dative of noi: ne. |
+mc | ___ place vinul roșu? | *Vă / Vouă / Voi / Ve | Do you like red wine? (polite or plural) | to you (plural or polite) | Short dative: vă. |
+tr | It seems to me that it's late. | Mi se pare că e târziu. / Mi se pare că este târziu. | to me + se pare | The dative mi + se pare. | Mir scheint, es ist spät. | x: mie, mă
+tr | I'll write to you tomorrow. (plural) | Vă scriu mâine. / Mâine vă scriu. | to you (plural) | Short dative: vă. | Ich schreibe euch morgen. | x: vouă, voi
 
 ## pp-dat-strong
 gap | ___ îmi place cafeaua, dar soției mele nu. | Mie | I like coffee, but my wife doesn't. | to me (strong, for emphasis) | The strong dative stresses the person, with the short form too: Mie îmi place. | Mir schmeckt Kaffee…
@@ -39,6 +63,12 @@ mc | ___ ne plac munții, iar vouă marea. | *Nouă / Noi / Ne / Pe noi | We lik
 mc | Asta ți-o spun numai ___. | *ție / tu / te / pe tine | I'm telling this only to you. | to you (strong) | The strong dative "ție" stresses who: numai ție. | nur dir
 tr | I like it, but she doesn't. | Mie îmi place, dar ei nu. / Mie îmi place, iar ei nu. | strong datives for the contrast | With a contrast use the strong forms: mie…, ei… | Mir gefällt es, ihr nicht. | x: eu, ea
 tr | To whom? To me! | Cui? Mie! | to me (strong form) | One-word answers use the strong dative: Mie! | Wem? Mir! | x: eu, mi
+gap | ___ nu-mi spune nimeni nimic! | Mie | Nobody tells me anything! | to me (strong, emphasis) | The strong form at the start stresses it: Mie nu-mi spune nimeni nimic. |
+gap | Cui i-ai dat cartea, lui sau ___? | ei | Who did you give the book to, him or her? | to her (strong) | ei = to her. |
+mc | ___ vă place mai mult marea sau muntele? | *Vouă / Voi / Vă / Pe voi | Which do you (plural) like more, the sea or the mountains? | to you (plural), strong | The strong dative of voi: vouă. |
+mc | Ție îți e frig, dar ___ mi-e cald. | *mie / eu / mă / pe mine | You're cold, but I'm warm. | to me, strong | A contrast: ție…, mie… |
+tr | To them, it's all the same. | Lor le e totuna. / Lor le este totuna. / Lor le e indiferent. | to them, strong | Lor le e…: the strong and the short dative. | Ihnen ist es egal. |
+tr | Not to me, to him! | Nu mie, lui! | strong datives | One-word datives: mie, lui. | Nicht mir, ihm! | x: eu, el
 
 ## pp-doubling
 gap | ___ văd pe Andrei în fiecare zi. | Îl | I see Andrei every day. | him (repeats "pe Andrei") | With pe + a person, a short pronoun repeats the object: Îl văd pe Andrei. |
@@ -47,6 +77,12 @@ mc | O aștept ___ Maria la cafenea. | *pe / la / cu / de | I'm waiting for Mari
 mc | ___ dau lui Ion cheile mâine. | *Îi / Îl / Le / Lui | I'll give Ion the keys tomorrow. | doubles "lui Ion" (dative) | Dative singular: îi dau lui Ion. Îl is accusative. |
 tr | I'm looking for the doctor. | Îl caut pe doctor. / Îl caut pe medic. | doubling with pe | A person as object: îl caut pe doctor. | Ich suche den Arzt. | x: la, lui
 tr | We are calling Elena tonight. | O sunăm pe Elena diseară. / Diseară o sunăm pe Elena. / O sunăm diseară pe Elena. | o … pe Elena | Doubling: o sunăm pe Elena. | | x: îi, la
+gap | ___ ajut pe colegii mei cu proiectul. | Îi | I'm helping my colleagues with the project. | them (repeats "pe colegii mei") | pe + persons is doubled by îi. |
+gap | ___ dăm bunicii flori de ziua ei. | Îi | We're giving grandma flowers for her birthday. | to her (repeats "bunicii") | A dative noun is doubled: îi dăm bunicii. |
+mc | O cunoști ___ vecina noastră? | *pe / la / cu / lui | Do you know our neighbour? | a person as object | pe + person: o cunoști pe vecina noastră. |
+mc | ___ spun copiilor o poveste. | *Le / Îi / Lor / Îl | I'm telling the children a story. | doubles "copiilor" (dative plural) | le spun copiilor. |
+tr | We're inviting Andrei and Ana. | Îi invităm pe Andrei și pe Ana. / Îi invităm pe Andrei și Ana. | doubling with pe | îi … pe Andrei și pe Ana. | | x: le, la
+tr | I'm sending my sister a parcel. | Îi trimit surorii mele un colet. / Îi trimit un colet surorii mele. | doubling of the dative | îi … surorii mele. |
 
 ## pp-cluster
 gap | Unde e cartea mea? — ___ dau imediat. | Ți-o | Where is my book? — I'll give it to you right away. | to you + it (carte, f.) | Dative before accusative: ți + o → ți-o. | Ich gebe sie dir.
@@ -55,6 +91,12 @@ mc | Când îmi aduci laptopul? — ___ aduc mâine. | *Ți-l / Îți îl / Ți-
 mc | Bunica vrea fotografiile. ___ trimit azi. | *I le / Îi le / Le le / I-o | Grandma wants the photos. I'm sending them to her today. | to her + them (f. pl.) | i + le → i le (written apart before le). |
 tr | He gave it to me yesterday. (it = the book) | Mi-a dat-o ieri. / Ieri mi-a dat-o. | to me + it (cartea) | In the perfect, o goes after the participle: mi-a dat-o. | | x: îmi, l-a
 tr | Can you explain it to me? (it = the rule) | Poți să mi-o explici? / Mi-o poți explica? | to me + it (regula, f.) | Dative + accusative: mi-o. |
+gap | Ai nevoie de bani? ___ dau eu. | Ți-i | Do you need money? I'll give it to you. | to you + them (bani, m. pl.) | ți + îi → ți-i. |
+gap | Copiii vor povestea? ___ citesc diseară. | Le-o | Do the children want the story? I'll read it to them tonight. | to them + it (poveste, f.) | le + o → le-o. |
+mc | Ți-a adus Ana cartea? — Da, ___ adus-o ieri. | *mi-a / îmi a / mi-am / m-a | Did Ana bring you the book? — Yes, she brought it to me yesterday. | to me + a | mi-a adus-o: the dative before a, o after the participle. |
+mc | Îmi împrumuți mașina? — ___ împrumut cu plăcere. | *Ți-o / Ți-l / Îți o / Te-o | Will you lend me the car? — I'll gladly lend it to you. | to you + it (mașina, f.) | ți + o → ți-o. |
+tr | I'll show it to you. (it = the photo, tu) | Ți-o arăt. / Ți-o voi arăta. / O să ți-o arăt. | to you + it (fotografia, f.) | ți-o. |
+tr | She gave them to us. (them = the keys) | Ni le-a dat. / Ea ni le-a dat. | to us + them (cheile, f. pl.) | ne + le → ni le. |
 
 ## dem-near
 gap | Care rochie îți place? — ___. | Aceasta / Asta | Which dress do you like? — This one. | this one (rochie, f.) | Standalone "this one", feminine: aceasta (colloquial: asta). |
@@ -63,6 +105,12 @@ mc | Ce pantofi iei? — ___ sunt mai comozi. | *Aceștia / Acestea / Acesta / A
 mc | Nu știu care e trenul meu. Poate ___? | *acesta / aceasta / acestea / aceștia | I don't know which is my train. Maybe this one? | tren = neuter singular | Neuter singular behaves like masculine: acesta. |
 tr | This one is mine. (a phone) | Acesta e al meu. / Acesta este al meu. / Ăsta e al meu. / Ăsta este al meu. | telefon is neuter | Neuter singular: acesta (colloquial ăsta); al meu agrees too. | | x: aceasta, a
 tr | These are my children. | Aceștia sunt copiii mei. / Ăștia sunt copiii mei. | copii = m. pl. | Masculine plural: aceștia. | | x: acestea, mele
+gap | Toate camerele sunt frumoase, dar ___ e cea mai mare. | aceasta / asta | All the rooms are nice, but this one is the biggest. | this one (cameră, f.) | Standalone feminine: aceasta. |
+gap | Vreau două bilete: ___ și încă unul. | acesta / ăsta | I want two tickets: this one and another one. | this one (bilet, n.) | Neuter singular standalone: acesta. |
+mc | Ce flori iei? — ___ sunt cele mai frumoase. | *Acestea / Aceștia / Aceasta / Acesta | Which flowers are you taking? — These are the most beautiful. | flori = f. pl. | Feminine plural: acestea. |
+mc | ___ e fratele meu, iar ea e sora mea. | *Acesta / Aceasta / Aceștia / Acestea | This is my brother, and she is my sister. | a man | Masculine singular: acesta. |
+tr | These are my keys. | Acestea sunt cheile mele. / Astea sunt cheile mele. | chei = f. pl. | Feminine plural: acestea. | | x: aceștia, mei
+tr | This one is cheaper. (a hotel) | Acesta e mai ieftin. / Acesta este mai ieftin. / Ăsta e mai ieftin. / Ăsta este mai ieftin. | hotel = n. | Neuter singular: acesta. | | x: aceasta, ieftină
 
 ## dem-far
 gap | Vrei mărul ăsta sau ___ de acolo? | acela / ăla | Do you want this apple or that one over there? | that one (măr, n.) | Neuter singular "that one": acela (colloquial ăla). |
@@ -71,6 +119,12 @@ mc | Nu bărbatul ăsta, ___ cu pălărie. | *acela / aceea / aceia / acelea | N
 mc | Cărțile astea sunt ale mele, ___ sunt ale tale. | *acelea / aceia / aceea / acela | These books are mine, those are yours. | cărți = f. pl. | Feminine plural: acelea. |
 tr | That one is better. (a car) | Aceea e mai bună. / Aceea este mai bună. / Aia e mai bună. / Aia este mai bună. | mașină is feminine | Feminine singular "that one": aceea (colloquial aia). | | x: acela, bun
 tr | Those are our neighbours. (men) | Aceia sunt vecinii noștri. / Ăia sunt vecinii noștri. | vecini = m. pl. | Masculine plural "those": aceia. | | x: acelea, noastre
+gap | Cine sunt ___ de lângă fereastră? | aceia / ăia | Who are those people by the window? | those (m. pl.) | Masculine plural "those": aceia. |
+gap | Nu vreau rochia asta, vreau ___ roșie. | aceea / aia | I don't want this dress, I want that red one. | that one (f.) | Feminine "that one": aceea. |
+mc | Băieții ăștia sunt din clasa mea, ___ sunt din alt liceu. | *aceia / acelea / aceea / acela | These boys are in my class, those are from another school. | băieți = m. pl. | Masculine plural: aceia. |
+mc | Nu vreau caietul ăsta, dă-mi-l pe ___. | *acela / aceea / aceia / acelea | I don't want this notebook, give me that one. | caiet = n. | Neuter singular "that one": acela. |
+tr | That one is my house. | Aceea e casa mea. / Aceea este casa mea. / Aia e casa mea. / Aia este casa mea. | casă = f. | Feminine: aceea. | | x: acela, meu
+tr | Those are cheaper. (shoes) | Aceia sunt mai ieftini. / Ăia sunt mai ieftini. | pantofi = m. pl. | Masculine plural: aceia. | | x: acelea, ieftine
 
 ## dem-oblique
 gap | I-am dat cheia ___, nu celuilalt. | acestuia | I gave the key to this one, not to the other one. | to this one (m.) | Dative of acesta: acestuia. | diesem
@@ -79,6 +133,12 @@ mc | Le-am mulțumit ___ pentru ajutor. | *acestora / acestor / aceștia / acest
 mc | Casa ___ e cea mai veche din sat. | *aceluia / acelui / acela / acel | That man's house is the oldest in the village. | of that one (m.), standalone | Genitive of acela: aceluia. "acelui" only goes before a noun (acelui om). |
 tr | Give the money to that one! (a man) | Dă-i banii aceluia! / Dă banii aceluia! | dative of acela | Standalone dative: aceluia. | | x: acela, lui
 tr | The name of this one is Ioana. (a woman) | Numele acesteia este Ioana. / Numele acesteia e Ioana. | genitive of aceasta | acesteia = of this one (f.). | | x: aceasta, acestei
+gap | Le-am dat bilete ___, nu celorlalți. | acestora | I gave tickets to these ones, not to the others. | to these (standalone, pl.) | Standalone dative plural: acestora. |
+gap | Vocea ___ e foarte frumoasă. | aceleia | That woman's voice is very beautiful. | of that one (f.) | The genitive of aceea: aceleia. |
+mc | Am vorbit cu părinții ___. | *aceluia / acelui / acela / aceleia | I talked to that boy's parents. | of that one (m.), standalone | Standalone masculine genitive: aceluia. |
+mc | Nu-i da nimic ___! | *acesteia / acestei / aceasta / acestuia | Don't give anything to this woman! | to this one (f.), standalone | Standalone feminine dative: acesteia. |
+tr | I explained the rule to those people. | Le-am explicat regula acelora. / Am explicat regula acelora. | the dative plural of aceia | acelora. | | x: aceia, lor
+tr | This man's idea is good. | Ideea acestuia e bună. / Ideea acestuia este bună. / Ideea acestui om e bună. / Ideea acestui om este bună. | the genitive of acesta | acestuia (standalone) or acestui om. | | x: acesta, idee
 
 ## dem-colloq
 gap | Ce-i ___? — Un cadou pentru tine. | asta | What's this? — A present for you. | this (colloquial, a thing) | Colloquial standalone "this" for a thing: asta. | Was ist das?
@@ -87,6 +147,12 @@ mc | ___ e prea scump, vreau ceva mai ieftin. | *Ăsta / Asta / Ăștia / Astea 
 mc | Cine sunt ___? — Colegele mele. | *astea / ăștia / ăsta / asta | Who are these? — My colleagues (women). | colege = f. pl. | Feminine plural, colloquial: astea. |
 tr | That one is mine. (colloquial, a bag) | Aia e a mea. / Aia este a mea. | geantă is feminine | Colloquial feminine "that one": aia. | | x: ăla, al
 tr | I don't want this one, I want that one. (a cake) | Nu vreau asta, vreau aia. / Nu o vreau pe asta, o vreau pe aia. | prăjitură = f. | Colloquial feminine: asta / aia. | | x: ăsta, ăla
+gap | ___ e mașina ta? | Aia | Is that one your car? | that one (f., colloquial) | Colloquial: aia. |
+gap | Cine sunt ___? — Prietenii fiului meu. | ăștia | Who are these? — My son's friends. | these (m. pl., colloquial) | Colloquial masculine plural: ăștia. |
+mc | Nu-mi place pixul ăsta, dă-mi-l pe ___. | *ăla / aia / ăia / alea | I don't like this pen, give me that one. | pix = n. sg. | Colloquial neuter singular: ăla. |
+mc | Ce sunt ___? — Niște scrisori vechi. | *alea / ăia / ăla / aia | What are those? — Some old letters. | scrisori = f. pl. | Colloquial feminine plural: alea. |
+tr | These are better. (apples, colloquial) | Astea sunt mai bune. | mere = n. pl. | Colloquial: astea. | | x: ăștia, buni
+tr | That one is ours. (a car, colloquial) | Aia e a noastră. / Aia este a noastră. | mașină = f. | Colloquial: aia. | | x: ăla, nostru
 
 ## dem-neutral
 gap | Nu înțeleg ___. Poți să repeți? | asta / aceasta / aia | I don't understand that. Can you repeat it? | that (an idea) | For an idea or fact use the feminine form: asta / aceasta. | Das verstehe ich nicht.
@@ -95,6 +161,12 @@ mc | ___ nu e adevărat! | *Asta / Ăsta / Acesta / Ăla | That's not true! | a 
 mc | Ne-am certat și după ___ nu ne-am mai văzut. | *aceea / acela / acel / ăla | We argued, and after that we didn't see each other again. | after that (an event) | după aceea = after that: the feminine form for a fact. | danach
 tr | That's why I'm learning Romanian. | De aceea învăț română. / De asta învăț română. / De aceea învăț limba română. / De asta învăț limba română. | that's why = de aceea | de aceea (colloquial de asta). | Deshalb lerne ich Rumänisch. | x: acela, pentru
 tr | I know that. | Știu asta. / Știu aceasta. / Asta știu. | that (a fact) | A fact: asta. | Das weiß ich. | x: ăsta, acel
+gap | ___ e problema: nu avem timp. | Asta / Aceasta | That's the problem: we don't have time. | that (a fact) | asta for a fact. |
+gap | Ploua, și din cauza ___ am rămas acasă. | asta / aceasta | It was raining, and because of that we stayed home. | that (the fact) | din cauza asta / aceasta. |
+mc | Mulțumesc pentru tot! — Nu-i nimic, ___ e normal. | *asta / ăsta / acesta / ăla | Thank you for everything! — It's nothing, that's normal. | a fact | asta. |
+mc | Ai uitat cheile? ___ nu e bine! | *Asta / Ăsta / Acela / Ăștia | You forgot the keys? That's not good! | a fact | Asta. |
+tr | I didn't say that. | N-am spus asta. / Nu am spus asta. / Nu am spus aceasta. | that (what was said) | asta. | Das habe ich nicht gesagt. | x: ăsta, acel
+tr | Is that true? | E adevărat asta? / Asta e adevărat? / Este adevărat asta? / Asta este adevărat? | that (a fact) | asta. | Stimmt das? | x: ăsta, acela
 
 ## dem-same
 gap | Avem ___ profesor ca anul trecut. | același | We have the same teacher as last year. | the same (m. sg.) | Masculine singular: același. | denselben
@@ -103,6 +175,12 @@ mc | Ei poartă ___ pantofi. | *aceiași / aceleași / același / aceeași | The
 mc | Facem mereu ___ greșeli. | *aceleași / aceiași / aceeași / același | We always make the same mistakes. | greșeli = f. pl. | Feminine plural: aceleași. |
 tr | It's the same thing. | E același lucru. / Este același lucru. | lucru = n. sg. | același lucru. | Das ist dasselbe. | x: aceeași, acel
 tr | We were born in the same year. | Ne-am născut în același an. | an = m. sg. | același an. | im selben Jahr | x: aceeași, un
+gap | Ea poartă ___ rochie ca ieri. | aceeași | She's wearing the same dress as yesterday. | the same (f.) | aceeași. |
+gap | Copiii au ___ profesori ca anul trecut. | aceiași | The children have the same teachers as last year. | the same (m. pl.) | aceiași. |
+mc | Locuim în ___ oraș de zece ani. | *același / aceeași / aceiași / aceleași | We've lived in the same town for ten years. | oraș = n. sg. | Neuter singular, like masculine: același. |
+mc | Am citit ___ cărți ca tine. | *aceleași / aceiași / aceeași / același | I read the same books as you. | cărți = f. pl. | aceleași. |
+tr | We have the same name. | Avem același nume. | nume = n. | același nume. | | x: aceeași, un
+tr | It's always the same story. | E mereu aceeași poveste. / Este mereu aceeași poveste. / E mereu aceeași istorie. | poveste = f. | aceeași. | | x: același, acea
 
 ## tt-before
 gap | ___ carte este foarte interesantă. | Această | This book is very interesting. | this (carte, f.) | Before the noun: această + the noun without article. | Dieses Buch…
@@ -111,6 +189,12 @@ mc | Îmi amintesc bine ___ vară. | *acea / aceea / acel / acele | I remember t
 mc | ___ orașe sunt foarte vechi. | *Aceste / Acești / Această / Acest | These towns are very old. | orașe = n. pl. | Neuter plural takes the feminine form: aceste orașe. |
 tr | This restaurant is expensive. | Acest restaurant e scump. / Acest restaurant este scump. / Restaurantul acesta e scump. / Restaurantul acesta este scump. / Restaurantul ăsta e scump. / Restaurantul ăsta este scump. | restaurant is neuter | acest + the noun without article. | | x: această, acel
 tr | Those days were beautiful. | Acele zile au fost frumoase. / Zilele acelea au fost frumoase. / Acele zile erau frumoase. / Zilele acelea erau frumoase. | zile = f. pl. | acele + the noun without article. | | x: acei, aceea
+gap | ___ băiat este nepotul meu. | Acest | This boy is my nephew. | this (băiat, m.) | acest + the noun without article. |
+gap | Nu înțeleg ___ cuvinte. | aceste | I don't understand these words. | these (cuvinte, n. pl.) | Neuter plural: aceste. |
+mc | ___ munți sunt foarte înalți. | *Acei / Acele / Acel / Acea | Those mountains are very high. | munți = m. pl. | Masculine plural, before the noun: acei. |
+mc | Cine a scris ___ scrisoare? | *această / aceasta / acest / aceste | Who wrote this letter? | before scrisoare (f.) | această (no final -a before a noun). |
+tr | This year is difficult. | Acest an e dificil. / Acest an este dificil. / Anul acesta e greu. / Anul acesta este greu. / Acest an e greu. / Anul acesta e dificil. | an = m. | acest an. | | x: această, anul
+tr | These children are very polite. | Acești copii sunt foarte politicoși. / Copiii aceștia sunt foarte politicoși. | copii = m. pl. | acești copii. | | x: aceste, copiii
 
 ## tt-after
 gap | Îmi place mult rochia ___. | aceasta / asta | I really like this dress. | this, after the noun | After a noun with its article: rochia aceasta (colloquial asta). |
@@ -119,6 +203,12 @@ mc | Cine locuiește în casa ___? | *aceea / acea / acel / acela | Who lives in
 mc | Florile ___ sunt pentru mama. | *acestea / aceste / aceștia / acesta | These flowers are for mum. | after florile | After the noun: florile acestea. |
 tr | I don't know that man. | Nu-l cunosc pe omul acela. / Nu-l cunosc pe acel om. / Nu cunosc omul acela. / Nu-l cunosc pe omul ăla. / Nu cunosc acel om. | after the noun: omul acela | The noun with its article + acela. |
 tr | This city is beautiful. | Orașul acesta e frumos. / Orașul acesta este frumos. / Acest oraș e frumos. / Acest oraș este frumos. / Orașul ăsta e frumos. / Orașul ăsta este frumos. | after the noun: orașul acesta | oraș is neuter: orașul acesta. | | x: aceasta, oraș
+gap | Cartea ___ e a mea. | aceea / aia | That book is mine. | that, after the noun (f.) | cartea aceea. |
+gap | Copiii ___ sunt foarte cuminți. | aceștia / ăștia | These children are very well-behaved. | these, after copiii | copiii aceștia. |
+mc | Mergem la restaurantul ___ de pe colț. | *acela / acel / aceea / aceia | We're going to that restaurant on the corner. | after restaurantul (n.) | restaurantul acela. |
+mc | Îmi plac pantofii ___. | *aceștia / acești / acestea / acesta | I like these shoes. | after pantofii | pantofii aceștia. |
+tr | That woman is my teacher. | Femeia aceea e profesoara mea. / Femeia aceea este profesoara mea. / Acea femeie e profesoara mea. / Acea femeie este profesoara mea. / Femeia aia e profesoara mea. | femeia aceea | The noun with its article + aceea. |
+tr | This street is long. | Strada aceasta e lungă. / Strada aceasta este lungă. / Această stradă e lungă. / Această stradă este lungă. / Strada asta e lungă. / Strada asta este lungă. | strada aceasta | The noun with its article + aceasta. | | x: acesta, lung
 
 ## tt-colloq
 gap | Filmul ___ e plictisitor. | ăsta | This film is boring. | this (colloquial, m./n.) | Colloquial, after the noun: filmul ăsta. |
@@ -127,6 +217,12 @@ mc | Cine e fata ___ de lângă tine? | *aia / ăla / alea / ăia | Who is that 
 mc | Nu-mi plac cărțile ___. | *astea / ăștia / asta / ăsta | I don't like these books. | cărțile = f. pl. | Colloquial feminine plural: cărțile astea. |
 tr | This coffee is cold. (colloquial) | Cafeaua asta e rece. / Cafeaua asta este rece. | cafea = f. | Colloquial: cafeaua asta. | | x: ăsta, aia
 tr | Those kids are loud. (colloquial) | Copiii ăia sunt gălăgioși. / Copiii ăia fac gălăgie. | copii = m. pl. | Colloquial: copiii ăia. | | x: alea, ăsta
+gap | Mașina ___ e a cui? | asta | Whose is this car? | this (colloquial, f.) | mașina asta. |
+gap | Băieții ___ joacă fotbal toată ziua. | ăia | Those boys play football all day. | those (colloquial, m. pl.) | băieții ăia. |
+mc | Nu mai vreau să aud cântecul ___! | *ăsta / asta / ăștia / astea | I don't want to hear this song any more! | cântec = n. sg. | cântecul ăsta. |
+mc | Florile ___ de acolo sunt artificiale. | *alea / ăia / aia / ăla | Those flowers over there are artificial. | flori = f. pl. | florile alea. |
+tr | This bread is fresh. (colloquial) | Pâinea asta e proaspătă. / Pâinea asta este proaspătă. | pâine = f. | pâinea asta. | | x: ăsta, proaspăt
+tr | Those cars are expensive. (colloquial) | Mașinile alea sunt scumpe. | mașini = f. pl. | mașinile alea. | | x: ăia, scumpi
 
 ## tt-oblique
 gap | Am dat de mâncare ___ câini. | acestor | I gave food to these dogs. | "these" before a dative noun (m. pl.) | Before a noun, dative plural: acestor câini. |
@@ -135,6 +231,12 @@ mc | Prețul ___ apartament e prea mare. | *acestui / acestuia / acest / acestei
 mc | I-am scris ___ firme de trei ori. | *acelei / aceleia / acea / acelui | I wrote to that company three times. | before the noun, f. sg. | Before a noun: acelei firme. Standalone: aceleia. |
 tr | I like the colour of this car. | Îmi place culoarea acestei mașini. / Îmi place culoarea mașinii acesteia. / Îmi place culoarea mașinii ăsteia. | the genitive of "this car" | acestei mașini. | | x: această, mașina
 tr | The parents of these children are here. | Părinții acestor copii sunt aici. / Părinții copiilor acestora sunt aici. | genitive plural: acestor | acestor copii. | | x: acești, copiii
+gap | Am dat mâncare ___ pisici. | acestei | I gave food to this cat. | "this" before a dative noun (f. sg.) | acestei pisici. |
+gap | Istoria ___ oraș e fascinantă. | acestui | The history of this town is fascinating. | "this" before a genitive noun (n. sg.) | acestui oraș. |
+mc | Le-am mulțumit ___ oameni pentru ajutor. | *acelor / acelora / acei / acel | I thanked those people for their help. | before the noun, plural | acelor oameni. |
+mc | Titlul ___ cărți e foarte lung. | *acestei / această / acesteia / acestui | The title of this book is very long. | before cărți (genitive f. sg.) | acestei cărți. |
+tr | I know the owner of that house. | Îl cunosc pe proprietarul acelei case. / Îl cunosc pe proprietarul casei aceleia. / Cunosc proprietarul acelei case. | acelei case | The genitive of "that house". |
+tr | I'm writing to this company. | Îi scriu acestei firme. / Scriu acestei firme. / Îi scriu acestei companii. | dative f. | acestei firme. | | x: această, firma
 
 ## tt-near-far
 gap | Vezi muntele ___ din depărtare? | acela / ăla | Do you see that mountain in the distance? | far away | Far = acela / ăla. |
@@ -143,6 +245,12 @@ mc | În ___ an, pe vremea copilăriei, am locuit la țară. | *acel / acest / a
 mc | Pe ___ masă de aici sunt documentele tale. | *această / acea / aceea / aceasta | Your documents are on this table here. | near (aici) | Near = această. |
 tr | Not this one, that one! (a book) | Nu asta, aia! / Nu aceasta, aceea! / Nu pe asta, pe aia! | near vs far (carte, f.) | Near: asta / aceasta; far: aia / aceea. | | x: ăsta, ăla
 tr | In those days there were no phones. | În acele zile nu existau telefoane. / În zilele acelea nu existau telefoane. / Pe vremea aceea nu existau telefoane. | far in time | acele zile. |
+gap | Ce e clădirea ___ de acolo, de pe deal? | aceea / aia | What is that building over there, on the hill? | far (acolo) | Far = aceea / aia. |
+gap | Prăjitura ___ de aici e cu mere. | aceasta / asta | This cake here is with apples. | near (aici) | Near = aceasta / asta. |
+mc | Vezi ___ casă albă de pe deal? | *acea / această / aceasta / aceea | Do you see that white house on the hill? | far, before the noun | Far, before the noun: acea. |
+mc | Pe vremea ___, oamenii nu aveau mașini. | *aceea / asta / aceasta / acesta | In those days, people didn't have cars. | far in time | pe vremea aceea = in those days. |
+tr | This chair here is broken. | Scaunul acesta de aici e stricat. / Scaunul ăsta de aici e stricat. / Scaunul acesta de aici este stricat. / Acest scaun de aici este stricat. | near | Near: acesta / ăsta. |
+tr | That year was hard. | Anul acela a fost greu. / Acel an a fost greu. / Anul ăla a fost greu. | far in time | acela / acel. |
 
 ## poss-forms
 gap | Mama ___ e profesoară. | mea | My mother is a teacher. | my (mama, f.) | The possessive agrees with the thing owned: mama mea. |
@@ -151,6 +259,12 @@ mc | Prietenii ___ vin diseară. | *noștri / noastre / nostru / noastră | Our 
 mc | Copiii ___ sunt foarte simpatici. | *voștri / voastre / vostru / voastră | Your children are very nice. (you = plural) | your (voi), m. pl. | voștri. |
 tr | My brother lives in Cluj. | Fratele meu locuiește în Cluj. / Fratele meu stă în Cluj. | frate = m. | fratele meu. | Mein Bruder… | x: mea, mei
 tr | Their house is big. | Casa lor e mare. / Casa lor este mare. | lor doesn't change | lor is invariable: casa lor, copiii lor. | | x: ei, sa
+gap | Tatăl ___ e medic. | meu | My father is a doctor. | my (tată, m.) | tatăl meu. |
+gap | Copiii ___ sunt foarte frumoși. | tăi | Your children are very beautiful. | your (tu), m. pl. | Masculine plural: tăi. |
+mc | Țara ___ e foarte frumoasă. | *voastră / vostru / voștri / voastre | Your country is very beautiful. (you = plural) | țară = f. sg. | Feminine singular: voastră. |
+mc | Prietenele ___ vin la cină. | *mele / mei / mea / meu | My friends (women) are coming to dinner. | prietene = f. pl. | Feminine plural: mele. |
+tr | Our flat is small. | Apartamentul nostru e mic. / Apartamentul nostru este mic. | apartament = n. | nostru. | | x: noastră, noștri
+tr | Where is your car? (tu) | Unde e mașina ta? / Unde este mașina ta? | mașină = f. | ta. | | x: tău, tale
 
 ## poss-al
 gap | Un prieten ___ meu lucrează la Berlin. | al | A friend of mine works in Berlin. | al / a / ai / ale (prieten, m.) | After an indefinite noun: un prieten al meu. |
@@ -159,6 +273,12 @@ mc | Pantofii ăștia sunt ___. | *ai mei / ale mele / al meu / a mea | These sh
 mc | Două colege ___ au venit la nunta noastră. | *ale mele / ai mei / a mea / ale meu | Two of my colleagues came to our wedding. | colege = f. pl. | Feminine plural: ale mele. |
 tr | This car is ours. | Mașina asta e a noastră. / Mașina asta este a noastră. / Mașina aceasta este a noastră. / Mașina aceasta e a noastră. | mașină is feminine | Standalone: a noastră. | | x: al, nostru
 tr | A colleague of mine is from Iași. (a man) | Un coleg al meu e din Iași. / Un coleg al meu este din Iași. | after un coleg | un coleg al meu. | | x: a, mea
+gap | O colegă ___ mea vine azi. | a | A colleague of mine is coming today. (a woman) | al / a / ai / ale (colegă, f.) | o colegă a mea. |
+gap | Telefonul ăsta e ___ tău? | al | Is this phone yours? | al / a / ai / ale (telefon, n.) | al tău. |
+mc | Cheile acestea sunt ___? | *ale tale / ai tăi / a ta / al tău | Are these keys yours? | chei = f. pl. | ale tale. |
+mc | Doi prieteni ___ locuiesc în Spania. | *ai noștri / ale noastre / al nostru / a noastră | Two friends of ours live in Spain. | prieteni = m. pl. | ai noștri. |
+tr | This room is mine. | Camera asta e a mea. / Camera aceasta este a mea. / Camera asta este a mea. / Camera aceasta e a mea. | cameră = f. | a mea. | | x: al, meu
+tr | A cousin of hers is coming tomorrow. (a man) | Un văr al ei vine mâine. / Mâine vine un văr al ei. | al ei | un văr al ei. | | x: a, lui
 
 ## poss-gd
 gap | Casa părinților ___ e la țară. | mei | My parents' house is in the countryside. | my, after părinților (genitive plural) | Masculine genitive plural: părinților mei. |
@@ -167,6 +287,12 @@ mc | Mașina fratelui ___ e roșie. | *meu / mei / mele / mea | My brother's car
 mc | Le-am trimis o felicitare colegelor ___. | *tale / tăi / ta / tău | I sent a card to your colleagues. (women) | colegelor = f. pl. dative | Feminine plural: colegelor tale. |
 tr | I gave the book to my sister. | I-am dat cartea surorii mele. / Am dat cartea surorii mele. | dative f.: surorii mele | soră → surorii (dative); possessive mele. | meiner Schwester | x: sora, mea
 tr | Our children's teacher is very good. | Profesorul copiilor noștri e foarte bun. / Profesorul copiilor noștri este foarte bun. / Profesoara copiilor noștri e foarte bună. / Profesoara copiilor noștri este foarte bună. | genitive plural: copiilor noștri | copiilor noștri. | | x: copiii, noastre
+gap | Am scris o scrisoare bunicii ___. | mele | I wrote a letter to my grandmother. | my, after bunicii | bunicii mele. |
+gap | Numele câinelui ___ e Rex. | nostru | Our dog's name is Rex. | our, after câinelui | câinelui nostru. |
+mc | Le-am arătat orașul prietenilor ___. | *mei / mele / meu / mea | I showed the town to my friends. | prietenilor = m. pl. | prietenilor mei. |
+mc | Mașina surorii ___ e nouă. | *tale / ta / tăi / tău | Your sister's car is new. | surorii = f. sg. genitive | surorii tale. |
+tr | I called my brother's wife. | Am sunat-o pe soția fratelui meu. / Am sunat pe soția fratelui meu. | the genitive: fratelui meu | fratelui meu. |
+tr | I like the colour of your eyes. (tu) | Îmi place culoarea ochilor tăi. | genitive plural m. | ochilor tăi. | | x: ochii, tale
 
 ## poss-3rd
 gap | Ana și-a pierdut telefonul. Telefonul ___ e nou. | ei | Ana lost her phone. Her phone is new. | her (everyday) | Everyday "her" = ei (invariable): telefonul ei. |
@@ -175,6 +301,12 @@ mc | Andrei mi-a arătat casa ___. | *lui / ei / lor / său | Andrei showed me h
 mc | Doamna Ionescu a venit cu soțul ___. | *ei / lui / ea / sa | Mrs Ionescu came with her husband. | her | Everyday "her" = ei: soțul ei (formal: soțul său). |
 tr | His wife is a doctor. | Soția lui e medic. / Soția lui este medic. / Soția lui e doctoriță. / Soția lui este doctoriță. / Soția sa este medic. / Soția sa e medic. | his = lui | Everyday: soția lui; formal: soția sa. | | x: ei, său
 tr | Their flat is near the park. | Apartamentul lor e lângă parc. / Apartamentul lor este lângă parc. / Apartamentul lor e aproape de parc. / Apartamentul lor este aproape de parc. | their = lor | lor. | | x: ei, lui
+gap | Ion a venit cu soția ___. | lui | Ion came with his wife. | his | soția lui. |
+gap | Elena și-a vândut casa. Casa ___ era foarte veche. | ei | Elena sold her house. Her house was very old. | her | casa ei. |
+mc | Vecinii noștri și-au luat câine. Câinele ___ latră toată noaptea. | *lor / lui / ei / săi | Our neighbours got a dog. Their dog barks all night. | their | lor. |
+mc | Directorul a vorbit despre planurile ___ pentru firmă. | *sale / săi / sa / său | The director spoke about his plans for the company. (formal) | planuri = n. pl., formal | The formal possessive agrees with planuri: sale. |
+tr | Her brother lives in Italy. | Fratele ei locuiește în Italia. / Fratele ei stă în Italia. | her = ei | Everyday "her" = ei. | | x: lui, său
+tr | Their children are at school. | Copiii lor sunt la școală. | their = lor | lor is invariable. | | x: ei, săi
 
 ## rel-care
 gap | Femeia ___ vorbește acum e directoarea. | care | The woman who is speaking now is the director. | who (subject) | care as subject: femeia care vorbește. |
@@ -183,6 +315,12 @@ mc | Am un prieten ___ lucrează la bancă. | *care / pe care / căruia / cine |
 mc | Nu-mi plac filmele ___ durează trei ore. | *care / cu care / pe care / cine | I don't like films that last three hours. | the subject of "last" | The films do the lasting: care. |
 tr | The man who lives here is a doctor. | Omul care locuiește aici e doctor. / Omul care locuiește aici este doctor. / Bărbatul care locuiește aici e doctor. / Bărbatul care locuiește aici este doctor. / Omul care stă aici e doctor. / Omul care stă aici este doctor. | care as subject | care. | | x: pe, cine
 tr | I'm reading a book that is very funny. | Citesc o carte care e foarte amuzantă. / Citesc o carte care este foarte amuzantă. / Citesc o carte care e foarte haioasă. | care as subject | care for things. | | x: pe, ce
+gap | Autobuzul ___ merge la gară vine acum. | care | The bus that goes to the station is coming now. | subject | care. |
+gap | Cunosc o fată ___ vorbește cinci limbi. | care | I know a girl who speaks five languages. | subject | care. |
+mc | Copiii ___ se joacă afară sunt ai vecinilor. | *care / pe care / cărora / ce care | The children who are playing outside are the neighbours'. | subject | care. |
+mc | Cartea ___ e pe masă e a mea. | *care / pe care / căreia / cui | The book that is on the table is mine. | subject | care. |
+tr | I have a colleague who lives in Sibiu. | Am un coleg care locuiește în Sibiu. / Am un coleg care stă în Sibiu. / Am o colegă care locuiește în Sibiu. | care | care as subject. | | x: pe, cine
+tr | The shop that sells bread is closed. | Magazinul care vinde pâine e închis. / Magazinul care vinde pâine este închis. | care | care as subject. | | x: pe, ce
 
 ## rel-pecare
 gap | Omul ___ l-am văzut ieri e vecinul tău. | pe care | The man I saw yesterday is your neighbour. | whom (object) | Direct object: pe care, doubled by l-: pe care l-am văzut. |
@@ -191,6 +329,12 @@ mc | Prietenii ___ i-am invitat n-au venit. | *pe care / care / cărora / cu car
 mc | Casa pe care ___ vedeți e a bunicilor mei. | *o / îl / le / îi | The house you see belongs to my grandparents. | doubling for casa (f.) | Feminine singular: pe care o vedeți. |
 tr | The woman I love is from Brașov. | Femeia pe care o iubesc e din Brașov. / Femeia pe care o iubesc este din Brașov. | object → pe care + o | pe care o iubesc. | | x: cine, îl
 tr | The cake you made is delicious. | Prăjitura pe care ai făcut-o e delicioasă. / Prăjitura pe care ai făcut-o este delicioasă. / Tortul pe care l-ai făcut e delicios. / Tortul pe care l-ai făcut este delicios. | object → pe care … -o / l- | The object is repeated: ai făcut-o. |
+gap | Pantofii ___ i-am cumpărat sunt prea mici. | pe care | The shoes I bought are too small. | object | pe care, doubled by i-. |
+gap | Fata pe care ___ iubește Andrei e din Iași. | o | The girl Andrei loves is from Iași. | doubling (fata, f.) | pe care o iubește. |
+mc | Prietenul ___ l-am sunat nu a răspuns. | *pe care / care / căruia / cu care | The friend I called didn't answer. | object | pe care l-am sunat. |
+mc | Florile pe care ___ adus sunt minunate. | *le-ai / le ai / i-ai / l-ai | The flowers you brought are wonderful. | doubling for flori (f. pl.) | le-ai adus. |
+tr | The man you see is my father. | Omul pe care îl vezi e tatăl meu. / Omul pe care îl vezi este tatăl meu. / Bărbatul pe care îl vezi e tatăl meu. / Bărbatul pe care îl vezi este tatăl meu. | pe care îl | Object + doubling. | | x: cine, o
+tr | The letter I wrote is long. | Scrisoarea pe care am scris-o e lungă. / Scrisoarea pe care am scris-o este lungă. | pe care … scris-o | Object + doubling after the participle. |
 
 ## rel-prep
 gap | Prietena cu ___ merg în vacanță e din Cluj. | care | The friend I'm going on holiday with is from Cluj. | after cu | Preposition + care: cu care. | mit der
@@ -199,6 +343,12 @@ mc | Acesta e omul despre ___ ți-am vorbit. | *care / cine / pe care / căruia 
 mc | Nu știu ora ___ care începe concertul. | *la / în / cu / pe | I don't know the time the concert starts. | "at which time" | la care: ora la care începe. |
 tr | The colleague I work with is nice. | Colegul cu care lucrez e simpatic. / Colegul cu care lucrez este simpatic. / Colega cu care lucrez e simpatică. / Colega cu care lucrez este simpatică. | cu care | The preposition comes before care. | | x: pe, cine
 tr | This is the house I grew up in. | Aceasta e casa în care am crescut. / Asta e casa în care am crescut. / Aceasta este casa în care am crescut. / Asta este casa în care am crescut. | în care | The preposition goes before care, never at the end. |
+gap | Asta e firma la ___ lucrez. | care | This is the company I work at. | after la | la care. |
+gap | Cartea ___ care ți-am spus e la bibliotecă. | despre | The book I told you about is at the library. | about | despre care. |
+mc | Casa în ___ m-am născut e acum un muzeu. | *care / ce / cine / pe care | The house I was born in is now a museum. | after în | în care. |
+mc | Omul ___ care am vorbit e directorul. | *cu / pe / la / de | The man I spoke with is the director. | with | cu care. |
+tr | The town I come from is small. | Orașul din care vin e mic. / Orașul din care vin este mic. / Orașul de unde vin e mic. | din care | The preposition goes before care. | | x: pe, cine
+tr | The friends I went on holiday with are from Cluj. | Prietenii cu care am fost în vacanță sunt din Cluj. | cu care | The preposition goes before care. |
 
 ## rel-dat
 gap | Băiatul ___ i-am dat cartea e nepotul meu. | căruia | The boy I gave the book to is my nephew. | to whom (m. sg.) | Masculine dative relative: căruia, doubled by i-. |
@@ -207,6 +357,12 @@ mc | Doamna ___ i-am vândut mașina e mulțumită. | *căreia / căruia / căro
 mc | Elevul căruia ___ explicat regula a înțeles-o. | *i-am / l-am / le-am / am | The pupil I explained the rule to understood it. | the doubling for căruia | The dative is doubled: căruia i-am explicat. |
 tr | The friend I wrote to didn't answer. (a woman) | Prietena căreia i-am scris nu a răspuns. / Prietena căreia i-am scris n-a răspuns. | căreia i-am | Dative relative + doubling. | | x: care, căruia
 tr | The children I gave sweets to were happy. | Copiii cărora le-am dat bomboane erau fericiți. / Copiii cărora le-am dat dulciuri erau fericiți. / Copiii cărora le-am dat bomboane au fost fericiți. | cărora le-am | Dative plural relative + doubling. |
+gap | Colega ___ i-am împrumutat cartea nu mi-a dat-o înapoi. | căreia | The colleague I lent the book to didn't give it back. | to whom (f.) | căreia. |
+gap | Omul căruia ___ vândut mașina e mulțumit. | i-am | The man I sold the car to is happy. | doubling for căruia | căruia i-am vândut. |
+mc | Elevii ___ le-am dat teme au lucrat bine. | *cărora / căruia / căreia / care | The pupils I gave homework to worked well. | plural | cărora. |
+mc | Vecinul ___ i-am dat cheile e plecat. | *căruia / căreia / cărora / pe care | The neighbour I gave the keys to is away. | m. sg. | căruia. |
+tr | The woman I showed the photos to is my aunt. | Femeia căreia i-am arătat pozele e mătușa mea. / Femeia căreia i-am arătat pozele este mătușa mea. / Femeia căreia i-am arătat fotografiile este mătușa mea. | căreia i-am | Dative relative + doubling. |
+tr | The friends I sent postcards to were happy. | Prietenii cărora le-am trimis vederi s-au bucurat. / Prietenii cărora le-am trimis cărți poștale s-au bucurat. | cărora le-am | Dative plural relative + doubling. |
 
 ## rel-gen
 gap | Am un prieten ___ soră e actriță. | a cărui | I have a friend whose sister is an actress. | whose (owner m., thing f.) | a agrees with soră (f.); cărui with prieten (m.). |
@@ -215,6 +371,12 @@ mc | Scriitorul ___ cărți le citesc e român. | *ale cărui / ale cărei / al 
 mc | Colega mea, ___ copii sunt mici, lucrează de acasă. | *ai cărei / ai cărui / ale cărei / al cărei | My colleague, whose children are small, works from home. | copii = m. pl.; colega = f. | ai (copii) + cărei (colega). |
 tr | The man whose car is red is my uncle. | Omul a cărui mașină e roșie e unchiul meu. / Omul a cărui mașină este roșie este unchiul meu. / Bărbatul a cărui mașină e roșie e unchiul meu. / Bărbatul a cărui mașină este roșie este unchiul meu. | a (mașină) cărui (om) | The first part agrees with the thing, the second with the owner. | | x: al, cărei
 tr | I know a girl whose father is a pilot. | Cunosc o fată al cărei tată e pilot. / Cunosc o fată al cărei tată este pilot. | al (tată) cărei (fată) | The first part agrees with the thing, the second with the owner. | | x: a, cărui
+gap | Am un vecin ___ câine latră toată ziua. | al cărui | I have a neighbour whose dog barks all day. | owner m., thing m. | al (câine) + cărui (vecin). |
+gap | Fata a ___ mamă e profesoară e în clasa mea. | cărei | The girl whose mother is a teacher is in my class. | the owner is a girl | a (mamă) + cărei (fată). |
+mc | Satul ___ case sunt vechi e foarte frumos. | *ale cărui / ale cărei / al cărui / ai cărui | The village whose houses are old is very beautiful. | case = f. pl.; sat = n. | ale (case) + cărui (sat). |
+mc | Omul ___ fiică s-a mutat la Paris e trist. | *a cărui / a cărei / al cărui / ale cărui | The man whose daughter moved to Paris is sad. | fiică = f.; om = m. | a (fiică) + cărui (om). |
+tr | The woman whose car was stolen called the police. | Femeia a cărei mașină a fost furată a sunat la poliție. | a cărei | a (mașină) + cărei (femeie). |
+tr | I have a friend whose parents are doctors. | Am un prieten ai cărui părinți sunt medici. / Am un prieten ai cărui părinți sunt doctori. | ai (părinți) + cărui (prieten) | The first part agrees with the thing, the second with the owner. | | x: al, cărei
 
 ## rel-ceeace
 gap | ___ vrea să vină e binevenit. | Cine | Whoever wants to come is welcome. | whoever | cine = whoever (a free relative). | Wer kommen will…
@@ -223,6 +385,12 @@ mc | A promis că vine, ___ e foarte bine. | *ceea ce / ce / care / cine | He pr
 mc | Fă ___ crezi că e mai bine. | *ce / cine / care / căruia | Do what you think is best. | what | ce = what. |
 tr | Whoever finishes first wins. | Cine termină primul câștigă. / Cine termină primul, câștigă. | whoever = cine | cine. | Wer zuerst fertig ist, gewinnt. | x: care, ce
 tr | He didn't come, which surprised me. | N-a venit, ceea ce m-a surprins. / Nu a venit, ceea ce m-a surprins. | ceea ce | ceea ce refers back to the whole fact. | | x: care, cine
+gap | Am uitat ___ voiam să spun. | ce / ceea ce | I've forgotten what I wanted to say. | what | ce = what. |
+gap | ___ nu muncește nu mănâncă. | Cine | Whoever doesn't work doesn't eat. | whoever | cine. |
+mc | A plouat toată ziua, ___ ne-a stricat planurile. | *ceea ce / ce / care / cine | It rained all day, which spoiled our plans. | which (the whole fact) | ceea ce. |
+mc | Nu știu ___ a sunat. | *cine / cui / căruia / ceea ce | I don't know who called. | who | cine. |
+tr | Tell me what you want. | Spune-mi ce vrei. / Zi-mi ce vrei. / Spuneți-mi ce vreți. | ce | ce = what. | | x: care, cine
+tr | She is always late, which annoys me. | Întârzie mereu, ceea ce mă enervează. / Ea întârzie mereu, ceea ce mă enervează. | ceea ce | ceea ce refers to the whole fact. |
 
 ## neg-words
 gap | Nu e ___ acasă. | nimeni | Nobody is at home. | nobody | nimeni = nobody (with nu). | niemand
@@ -231,6 +399,12 @@ mc | Nu găsesc cheile ___. | *nicăieri / niciodată / nimic / nimeni | I can't
 mc | Nu i-am spus ___ secretul. | *nimănui / nimeni / nimic / niciunul | I didn't tell the secret to anyone. | to nobody (dative) | The dative of nimeni: nimănui. | niemandem
 tr | I know nothing. | Nu știu nimic. | nimic + nu | nimic, and nu with the verb. | Ich weiß nichts. | x: nimeni, niciodată
 tr | Nobody called. | Nu a sunat nimeni. / N-a sunat nimeni. / Nimeni nu a sunat. / Nimeni n-a sunat. | nimeni + nu | nimeni, and nu with the verb. | | x: nimic, niciun
+gap | Nu am mâncat ___ azi. | nimic | I haven't eaten anything today. | nothing | nimic. |
+gap | ___ nu m-a ajutat. | Nimeni | Nobody helped me. | nobody | Nimeni. |
+mc | Nu fumez ___. | *niciodată / nimic / nimeni / nicăieri | I never smoke. | never | niciodată. |
+mc | ___ nu e perfect. | *Nimeni / Nimănui / Niciodată / Nicăieri | Nobody is perfect. | nobody | Nimeni. |
+tr | I'm not going anywhere. | Nu merg nicăieri. / Nu plec nicăieri. | nowhere | nicăieri. | Ich gehe nirgendwohin. | x: niciodată, undeva
+tr | Nobody knows. | Nu știe nimeni. / Nimeni nu știe. | nobody | nimeni + nu. | Niemand weiß es. | x: nimic, știu
 
 ## neg-double
 gap | ___ vine nimeni la petrecere? | Nu | Is nobody coming to the party? | the verb needs it too | nu stays with the verb, even with nimeni. |
@@ -239,6 +413,12 @@ mc | ___ mâncat nimic de dimineață. | *N-am / Am / Nu-am / Nici am | I haven'
 mc | Nu merge ___ în vacanță anul ăsta. | *nicăieri / undeva / oriunde / peste tot | He isn't going anywhere on holiday this year. | with nu | nu… nicăieri. undeva = somewhere (positive). |
 tr | I didn't see anyone. | Nu am văzut pe nimeni. / N-am văzut pe nimeni. | nu… pe nimeni | A person as object: pe nimeni. | Ich habe niemanden gesehen. | x: nimic, cineva
 tr | She never says anything. | Ea nu spune niciodată nimic. / Nu spune niciodată nimic. / Ea nu zice niciodată nimic. | several negative words | nu + niciodată + nimic. | Sie sagt nie etwas. | x: ceva, mereu
+gap | Nu-mi place ___ din meniu. | nimic | I don't like anything on the menu. | nothing | nu… nimic. |
+gap | ___ am fost niciodată la Paris. | Nu | I've never been to Paris. | the verb needs it too | nu + niciodată. |
+mc | Nimeni ___ a sunat. | *nu / ne / nici / non | Nobody called. | the verb needs it too | Nimeni nu a sunat: nu stays with the verb. |
+mc | Nu vrea să vorbească cu ___. | *nimeni / niciun / nimănui / nicio | He doesn't want to talk to anyone. | with nu | nu… nimeni. |
+tr | I didn't buy anything. | Nu am cumpărat nimic. / N-am cumpărat nimic. | nu… nimic | Double negation. | | x: ceva, nimeni
+tr | Nobody ever calls me. | Nu mă sună nimeni niciodată. / Nimeni nu mă sună niciodată. | nu + nimeni + niciodată | Several negative words, nu with the verb. |
 
 ## neg-niciun
 gap | Nu am ___ chef de muncă azi. | niciun | I'm not in the mood for work at all today. | no (chef, n.) | Masculine and neuter: niciun. | keine Lust
@@ -247,6 +427,12 @@ mc | Ai vreo întrebare? — Nu, ___. | *niciuna / nicio / niciun / niciunul | D
 mc | Câți frați ai? — ___. | *Niciunul / Niciun / Nicio / Niciuna | How many brothers do you have? — None. | standalone; frați is masculine | Standalone masculine: niciunul. |
 tr | I have no idea. | Nu am nicio idee. / N-am nicio idee. / Habar n-am. | idee = f. | nicio + a feminine noun. | Keine Ahnung. | x: niciun, nimic
 tr | There is no bus today. | Nu e niciun autobuz azi. / Nu este niciun autobuz azi. / Azi nu e niciun autobuz. / Astăzi nu e niciun autobuz. / Nu există niciun autobuz azi. | autobuz = n. | niciun + a masculine or neuter noun. | | x: nicio, nimic
+gap | Nu am ___ frate. | niciun | I don't have any brothers. | no (frate, m.) | niciun. |
+gap | Nu e ___ farmacie deschisă. | nicio | There's no pharmacy open. | no (farmacie, f.) | nicio. |
+mc | Nu am primit ___ mesaj. | *niciun / nicio / niciunul / nimic | I didn't get any message. | mesaj = n. | niciun. |
+mc | Ai găsit vreo cameră liberă? — Nu, ___. | *niciuna / niciunul / nicio / niciun | Did you find a free room? — No, none. | cameră = f., standalone | niciuna. |
+tr | I have no questions. | Nu am nicio întrebare. / N-am nicio întrebare. / Nu am întrebări. | întrebare = f. | nicio. | | x: niciun, nimic
+tr | None of my friends came. | Niciunul dintre prietenii mei n-a venit. / Niciunul dintre prietenii mei nu a venit. | niciunul dintre | Standalone masculine: niciunul. |
 
 ## neg-numai
 gap | Nu ___ fumez de doi ani. | mai | I haven't smoked for two years. (I no longer smoke) | no longer | nu mai = no longer. | nicht mehr
@@ -255,6 +441,12 @@ mc | Ai terminat? — Nu, ___. | *încă nu / nu mai / niciodată / deja | Have 
 mc | Eu nu beau cafea. — Nici ___. | *eu / mie / mine / mă | I don't drink coffee. — Me neither. | me neither | Nici eu = me neither (subject form). | Ich auch nicht.
 tr | I don't live in Bucharest any more. | Nu mai locuiesc în București. / Nu mai stau în București. | no longer = nu mai | nu mai + verb. | Ich wohne nicht mehr in Bukarest. | x: încă, decât
 tr | He has only one sister. | Nu are decât o soră. / Are doar o soră. / Are numai o soră. / El nu are decât o soră. / El are doar o soră. | nu… decât, or doar | nu… decât = only. | Er hat nur eine Schwester. | x: mai, încă
+gap | Nu ___ am bani. | mai | I don't have any money left. | no longer | nu mai. |
+gap | ___ nu am terminat. | Încă | I haven't finished yet. | yet | încă nu = not yet. |
+mc | Nu beau ___ apă. | *decât / cât / ca / dacă | I only drink water. | only (with nu) | nu… decât = only. |
+mc | Nu-mi place cafeaua. — Nici ___. | *mie / eu / mine / mă | I don't like coffee. — Me neither. | a dative verb (a plăcea) | With a plăcea: Nici mie. |
+tr | She doesn't work here any more. | Nu mai lucrează aici. / Ea nu mai lucrează aici. | nu mai | nu mai = no longer. | Sie arbeitet nicht mehr hier. | x: încă, decât
+tr | I only drink tea. | Nu beau decât ceai. / Beau doar ceai. / Beau numai ceai. | nu… decât, or doar | nu… decât = only. | | x: mai, încă
 
 ## qw-basic
 gap | ___ pleacă trenul? — La ora nouă. | Când | When does the train leave? — At nine. | asks for a time | când = when. |
@@ -263,6 +455,12 @@ mc | ___ nu ai venit ieri? | *De ce / Ce / Cum / Când | Why didn't you come yes
 mc | ___ dintre aceste rochii îți place? | *Care / Ce / Cine / Cum | Which of these dresses do you like? | which (of several) | care = which (a choice). |
 tr | Where do you live? | Unde locuiești? / Unde stai? / Tu unde locuiești? / Unde locuiți? / Unde stați? | where = unde | unde. | | x: când, cum
 tr | Who is that man? | Cine e omul acela? / Cine este omul acela? / Cine e bărbatul acela? / Cine este bărbatul acela? / Cine e omul ăla? / Cine e bărbatul ăla? | who = cine | cine. | | x: ce, care
+gap | ___ faci diseară? | Ce | What are you doing tonight? | what | ce. |
+gap | ___ e toaleta, vă rog? | Unde | Where is the toilet, please? | where | unde. |
+mc | ___ a câștigat meciul? | *Cine / Ce / Unde / Cum | Who won the match? | who | cine. |
+mc | ___ ți-a plăcut filmul? | *Cum / Cine / Unde / Când | How did you like the film? | how | cum. |
+tr | When does the shop open? | Când se deschide magazinul? / Când deschide magazinul? | when = când | când. | | x: unde, cum
+tr | Why are you laughing? | De ce râzi? / De ce râdeți? | why = de ce | de ce. | | x: cum, cine
 
 ## qw-cat
 gap | ___ costă biletul? | Cât | How much does the ticket cost? | how much (a price) | Cât costă? cât doesn't change for a price. |
@@ -271,6 +469,12 @@ mc | ___ zahăr pui în cafea? | *Cât / Câtă / Câți / Câte | How much suga
 mc | ___ apă bei pe zi? | *Câtă / Cât / Câți / Câte | How much water do you drink a day? | apă = f. sg. | Feminine singular: câtă. |
 tr | How many children do you have? | Câți copii ai? / Câți copii aveți? | copii = m. pl. | câți. | | x: câte, cât
 tr | How many cities did you visit? | Câte orașe ai vizitat? / Câte orașe ați vizitat? | orașe = n. pl. | Neuter plural takes câte. | | x: câți, cât
+gap | ___ persoane sunteți? | Câte | How many people are you? | persoane = f. pl. | câte. |
+gap | ___ timp ai nevoie? | Cât | How much time do you need? | timp = n. sg. | cât. |
+mc | ___ prieteni ai invitat? | *Câți / Câte / Cât / Câtă | How many friends did you invite? | prieteni = m. pl. | câți. |
+mc | ___ răbdare ai! | *Câtă / Cât / Câți / Câte | How patient you are! | răbdare = f. sg. | câtă. |
+tr | How many brothers do you have? | Câți frați ai? / Câți frați aveți? | frați = m. pl. | câți. | | x: câte, cât
+tr | How much does the bread cost? | Cât costă pâinea? | a price | cât. | | x: câtă, câte
 
 ## qw-case
 gap | Pe ___ aștepți? | cine | Who are you waiting for? | whom (with pe) | A person as object: pe cine. | Auf wen wartest du?
@@ -279,6 +483,12 @@ mc | A ___ e geanta asta? | *cui / cine / care / ce | Whose bag is this? | whose
 mc | ___ sunt pantofii aceștia? | *Ai cui / A cui / Al cui / Ale cui | Whose shoes are these? | pantofi = m. pl. | Masculine plural: ai cui. |
 tr | Whose car is this? | A cui e mașina asta? / A cui este mașina asta? / A cui e mașina aceasta? / A cui este mașina aceasta? | mașină = f. → a cui | a cui. | Wessen Auto ist das? | x: al, cine
 tr | Who are you writing to? | Cui îi scrii? / Cui scrii? / Cui îi scrieți? | to whom = cui (+ îi) | cui, often doubled by îi. | Wem schreibst du? | x: cine, pe
+gap | Pe ___ ai invitat la nuntă? | cine | Who did you invite to the wedding? | whom | pe cine. |
+gap | ___ îi trimiți flori? | Cui | Who are you sending flowers to? | to whom | cui. |
+mc | ___ e câinele acesta? | *Al cui / A cui / Ai cui / Ale cui | Whose dog is this? | câine = m. sg. | al cui. |
+mc | ___ i-ai spus secretul? | *Cui / Cine / Pe cine / Care | Who did you tell the secret to? | to whom | cui. |
+tr | Whose keys are these? | Ale cui sunt cheile astea? / Ale cui sunt cheile acestea? | chei = f. pl. → ale cui | ale cui. | Wessen Schlüssel sind das? | x: ai, cine
+tr | Who are you looking for? | Pe cine cauți? / Pe cine căutați? | whom = pe cine | pe cine. | Wen suchst du? | x: cui, care
 
 ## qw-prep
 gap | De ___ ești? — Din Germania. | unde | Where are you from? — From Germany. | from where | de unde = from where. | Woher?
@@ -287,3 +497,9 @@ mc | La ___ oră începe filmul? | *ce / cât / care / cine | What time does the
 mc | ___ mergi? — Spre casă. | *Încotro / De unde / Cu cine / Pentru ce | Where are you heading? — Home. | the direction | încotro = where to. | Wohin?
 tr | What is this for? | Pentru ce e asta? / Pentru ce este asta? / La ce folosește asta? | for what = pentru ce | pentru ce. | Wofür ist das? | x: cine, care
 tr | Who do you live with? | Cu cine locuiești? / Cu cine stai? / Cu cine locuiți? | with whom = cu cine | cu cine. | Mit wem wohnst du? | x: pe, cui
+gap | Pentru ___ ai cumpărat cadoul? | cine | Who did you buy the present for? | for whom | pentru cine. |
+gap | De ___ timp locuiești aici? | cât | How long have you lived here? | how long = de … timp | de cât timp. |
+mc | Cu ___ mergi la birou? — Cu bicicleta. | *ce / cine / care / cât | How do you get to the office? — By bike. | with what | cu ce. |
+mc | ___ cine e scrisoarea? | *De la / Din / De pe / La | Who is the letter from? | from a person | de la cine. |
+tr | Where are you coming from? | De unde vii? / De unde veniți? | from where | de unde. | Woher kommst du? | x: încotro, la
+tr | Who are you talking about? | Despre cine vorbești? / Despre cine vorbiți? | about whom | despre cine. | Über wen redest du? | x: cui, pe

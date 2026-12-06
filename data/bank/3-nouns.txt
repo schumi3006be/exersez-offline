@@ -7,6 +7,12 @@ gap | Am două scaune ___. | frumoase | I have two beautiful chairs. | frumos, a
 gap | Am un pix ___. | negru | I have a black pen. | negru, agreeing with pix (n. sg.) | Neuter singular behaves like masculine: un pix negru. |
 tr | The museums are beautiful. | Muzeele sunt frumoase. | muzeu is neuter | Neuter plural takes feminine agreement: muzeele sunt frumoase. | | x: frumoși, muzeul
 tr | The office is small and cold. | Biroul e mic și rece. / Biroul este mic și rece. | birou is neuter | Neuter singular behaves like masculine: mic. | | x: mică, biroua
+gap | Avem un hotel ___ lângă gară. | nou | We have a new hotel near the station. | nou, agreeing with hotel (n. sg.) | Neuter singular behaves like masculine: un hotel nou. |
+gap | În sat sunt două hoteluri ___. | mici | There are two small hotels in the village. | mic, agreeing with hoteluri (n. pl.) | Neuter plural behaves like feminine: hoteluri mici (the f. pl. of mic is also mici). |
+mc | Am primit ___ cadou frumos. | *un / o / unei / ale | I got a nice present. | cadou is neuter | Neuter singular takes un. |
+mc | Ouăle sunt ___. | *proaspete / proaspeți / proaspăt / proaspătă | The eggs are fresh. | ouă = n. pl. | Neuter plural takes the feminine form: proaspete. |
+tr | The rooms are clean. | Camerele sunt curate. | cameră is feminine | curate (f. pl.). | | x: curați, camera
+tr | The windows are open. | Ferestrele sunt deschise. / Geamurile sunt deschise. | fereastră is feminine, geam neuter | Both take deschise in the plural. | | x: deschiși, fereastra
 
 ## case-plural
 gap | Am doi ___ și o fiică. | băieți | I have two sons and a daughter. | băiat, plural | -i plural: băiat → băieți (t becomes ț). |
@@ -15,6 +21,12 @@ mc | Câte ___ pleacă azi spre Cluj? | *trenuri / trene / treni / trenii | How 
 mc | Am cumpărat trei ___. | *cărți / carte / cartă / cărțe | I bought three books. | carte, plural | carte → cărți. |
 tr | I have two cats. | Am două pisici. | pisică, plural | pisică → pisici. | | x: pisică, doi
 tr | The children are in the gardens. | Copiii sunt în grădini. | grădină, plural | grădină → grădini. | | x: grădinile, copii
+gap | Am cumpărat două ___ de pâine. | pâini | I bought two loaves of bread. | pâine, plural | pâine → pâini. |
+gap | Toți ___ mei locuiesc în Iași. | prieteni | All my friends live in Iași. | prieten, plural | -i plural: prieten → prieteni. |
+mc | Pe masă sunt trei ___. | *pahare / paharuri / paharii / pahară | There are three glasses on the table. | pahar, plural | pahar → pahare. |
+mc | În parc sunt mulți ___. | *copaci / copace / copacuri / copacii | There are many trees in the park. | copac, plural | copac → copaci. |
+tr | I need two tickets for the train. | Am nevoie de două bilete de tren. / Îmi trebuie două bilete de tren. | bilet, plural | bilet → bilete. | | x: bileturi, doi
+tr | The shops are closed on Sunday. | Magazinele sunt închise duminica. / Duminica magazinele sunt închise. | magazin, plural | magazin → magazine → magazinele. | | x: magazinuri, închiși
 
 ## case-def
 gap | ___ este pe masă. | Cartea | The book is on the table. | carte + the | Feminine -e → -ea: cartea. |
@@ -23,6 +35,12 @@ mc | ___ se joacă în parc. | *Copiii / Copii / Copilului / Copiilor | The chil
 mc | Îmi plac ___ tale. | *florile / florii / flori / floarea | I like your flowers. | flori + the | Feminine plural article: -le: florile. |
 tr | The house is old. | Casa e veche. / Casa este veche. | the house | casă → casa. | | x: casă, vechi
 tr | The dog is sleeping. | Câinele doarme. | the dog | câine → câinele (-le after -e). | | x: câinul, câine
+gap | Unde este ___? | gara | Where is the station? | gară + the | gară → gara. |
+gap | ___ nu merge. | Telefonul | The phone isn't working. | telefon + the | Neuter: -ul: telefonul. |
+mc | ___ e deschisă. | *Ușa / Ușă / Ușii / Ușile | The door is open. | ușă + the | ușă → ușa. |
+mc | Unde sunt ___? | *cheile / cheie / cheii / cheia | Where are the keys? | chei + the | Feminine plural: -le: cheile. |
+tr | The coffee is cold. | Cafeaua e rece. / Cafeaua este rece. | the coffee | cafea → cafeaua. | | x: cafea, cafeana
+tr | The teachers are at school. | Profesorii sunt la școală. | the teachers | profesori + -i → profesorii. | | x: profesori, profesorul
 
 ## case-gd-m
 gap | Am dat mâncare ___. | câinelui | I gave food to the dog. | câine (dative) | Masculine in -e: câinelui. |
@@ -31,6 +49,12 @@ mc | I-am spus ___ adevărul. | *profesorului / profesorul / profesorii / profes
 mc | Casa ___ meu e în centru. | *fratelui / fratele / fraților / frate | My brother's house is in the centre. | frate (genitive) | frate → fratelui. |
 tr | I'm writing to the doctor. | Îi scriu doctorului. / Îi scriu medicului. / Scriu doctorului. | dative masculine | doctor → doctorului. | | x: doctorul, lui
 tr | I didn't like the end of the film. | Nu mi-a plăcut sfârșitul filmului. / Nu mi-a plăcut finalul filmului. | genitive neuter | film → filmului. | | x: filmul, filmei
+gap | Mama ___ e profesoară. | băiatului | The boy's mother is a teacher. | băiat (genitive) | băiat → băiatului. |
+gap | Ușa ___ e stricată. | magazinului | The shop's door is broken. | magazin (genitive) | Neuter: -ului: magazinului. |
+mc | Ai trimis scrisoarea ___? | *directorului / directorul / directori / directorii | Did you send the letter to the director? | director (dative) | directorului. |
+mc | Numele ___ e lung. | *orașului / orașul / orașei / orașe | The town's name is long. | oraș (genitive) | oraș → orașului. |
+tr | I gave the ball to the child. | I-am dat mingea copilului. / Am dat mingea copilului. | dative masculine | copil → copilului. | | x: copilul, copilei
+tr | The price of the ticket is small. | Prețul biletului e mic. / Prețul biletului este mic. | genitive neuter | bilet → biletului. | | x: biletul, biletei
 
 ## case-gd-f
 gap | Am cumpărat un cadou ___. | mamei | I bought a present for mum. | mamă (dative) | Feminine dative: mame + -i → mamei. |
@@ -39,6 +63,12 @@ mc | Am vorbit cu directorul ___. | *școlii / școala / școlei / școli | I sp
 mc | I-am mulțumit ___ pentru cină. | *gazdei / gazda / gazdă / gazdelor | I thanked the hostess for the dinner. | gazdă (dative) | gazdă → gazde → gazdei. |
 tr | I'm giving the flowers to my grandmother. | Îi dau florile bunicii. / Dau florile bunicii. / Îi dau florile bunicii mele. / Dau florile bunicii mele. | dative feminine | bunică → bunici → bunicii. | | x: bunica, bunicei
 tr | The door of the house is open. | Ușa casei e deschisă. / Ușa casei este deschisă. | genitive feminine | casă → casei. | | x: casa, casii
+gap | Am vorbit cu sora ___. | prietenei | I spoke to the friend's sister. (a female friend) | prietenă (genitive) | prietenă → prietene → prietenei. |
+gap | Centrul ___ e frumos. | capitalei | The centre of the capital is beautiful. | capitală (genitive) | capitală → capitale → capitalei. |
+mc | Cheia ___ e pe masă. | *mașinii / mașina / mașinei / mașini | The car key is on the table. | mașină (genitive) | mașină → mașini → mașinii. |
+mc | Am dat un telefon ___. | *surorii / sora / sorei / surori | I phoned my sister. | soră (dative) | soră → surori → surorii. |
+tr | The end of the week was quiet. | Sfârșitul săptămânii a fost liniștit. / Finalul săptămânii a fost liniștit. | genitive feminine | săptămână → săptămâni → săptămânii. | | x: săptămâna, săptămânei
+tr | I told the neighbour everything. (a woman) | I-am spus vecinei tot. / I-am spus vecinei totul. / I-am povestit vecinei tot. | dative feminine | vecină → vecine → vecinei. | | x: vecina, vecinii
 
 ## case-gd-pl
 gap | Le-am dat bomboane ___. | copiilor | I gave sweets to the children. | copii (dative plural) | Dative plural: -lor: copiilor. |
@@ -47,6 +77,12 @@ mc | Am scris un e-mail ___. | *colegilor / colegii / colegul / colegului | I wr
 mc | Camera ___ e la etaj. | *fetelor / fetele / fetei / fete | The girls' room is upstairs. | fete (genitive plural) | fete → fetelor. |
 tr | I explained the rules to the students. | Le-am explicat regulile studenților. / Le-am explicat regulile elevilor. / Am explicat regulile studenților. | dative plural | studenți → studenților. | | x: studenții, lor
 tr | The children's toys are everywhere. | Jucăriile copiilor sunt peste tot. | genitive plural | copiilor. | | x: copiii, copii
+gap | Le-am mulțumit ___ pentru ajutor. | vecinilor | I thanked the neighbours for their help. | vecini (dative plural) | vecini → vecinilor. |
+gap | Culorile ___ sunt superbe toamna. | pădurilor | The colours of the forests are superb in autumn. | păduri (genitive plural) | păduri → pădurilor. |
+mc | Am trimis poze ___. | *bunicilor / bunicii / bunicul / bunicului | I sent photos to my grandparents. | bunici (dative plural) | bunici → bunicilor. |
+mc | Prețurile ___ au scăzut. | *biletelor / biletele / biletului / bilete | Ticket prices have gone down. | bilete (genitive plural) | bilete → biletelor. |
+tr | We gave presents to the guests. | Le-am dat cadouri invitaților. / Am dat cadouri invitaților. / Le-am dat cadouri oaspeților. | dative plural | invitați → invitaților. | | x: invitații, lor
+tr | The streets of the towns are narrow. | Străzile orașelor sunt înguste. | genitive plural | orașe → orașelor. | | x: orașele, orașului
 
 ## case-indef
 gap | Am un frate și ___ soră. | o | I have a brother and a sister. | a (soră, f.) | Feminine: o. |
@@ -55,6 +91,12 @@ mc | I-am dat cartea ___ prieten. | *unui / unei / un / unor | I gave the book t
 mc | Am vorbit cu mama ___ eleve. | *unei / unui / o / unor | I spoke to a pupil's mother. | the genitive of o | o → unei (genitive-dative). |
 tr | I'm looking for a pharmacy. | Caut o farmacie. | o + a feminine noun | o farmacie. | | x: un, farmacia
 tr | She gave flowers to some friends. | A dat flori unor prieteni. / Ea a dat flori unor prieteni. / Le-a dat flori unor prieteni. | the dative plural of niște | niște → unor. | | x: niște, prietenilor
+gap | Am primit un mesaj de la ___ coleg. | un | I got a message from a colleague. | a (coleg, m.) | Masculine: un. |
+gap | Avem nevoie de ___ ouă. | niște | We need some eggs. | some | niște + plural. |
+mc | Am dat sfaturi ___ studentă. | *unei / unui / o / unor | I gave advice to a student. (a woman) | the dative of o | o → unei. |
+mc | Am vorbit cu părinții ___ copii. | *unor / unui / unei / niște | I spoke to some children's parents. | the genitive of niște | niște → unor. |
+tr | I have a question. | Am o întrebare. | o + a feminine noun | o întrebare. | | x: un, întrebarea
+tr | It's the car of a friend. (a man) | E mașina unui prieten. / Este mașina unui prieten. | the genitive of un | un → unui. | | x: unei, prietenului
 
 ## case-names
 gap | I-am dat cheia ___ Andrei. | lui | I gave the key to Andrei. | the dative of a man's name | Men's names: lui + name. |
@@ -63,6 +105,12 @@ mc | Am trimis o felicitare ___. | *Ioanei / Ioana / lui Ioana / Ioanii | I sent
 mc | Telefonul ___ Mihai sună. | *lui / al / a / lu | Mihai's phone is ringing. | the genitive of a man's name | lui Mihai. |
 tr | This is Elena's house. | Aceasta e casa Elenei. / Asta e casa Elenei. / Aceasta este casa Elenei. / Asta este casa Elenei. | Elena (genitive) | Elena → Elenei. | | x: lui, Elena
 tr | Give the book to Dan! | Dă-i cartea lui Dan! / Dă cartea lui Dan! | the dative of Dan | lui Dan. | | x: Danului, al
+gap | Telefonul ___ Ana e nou. | Anei | Ana's phone is new. | Ana (genitive) | Ana → Anei. |
+gap | Am trimis un mesaj ___ George. | lui | I sent a message to George. | the dative of a man's name | lui + name. |
+mc | E casa ___. | *Ioanei / Ioana / lui Ioana / a Ioana | It's Ioana's house. | Ioana (genitive) | Ioana → Ioanei. |
+mc | I-am dat cartea ___. | *lui Radu / Radului / la Radu / pe Radu | I gave the book to Radu. | Radu (dative) | Men's names: lui Radu. |
+tr | Elena's brother is a doctor. | Fratele Elenei e medic. / Fratele Elenei este medic. / Fratele Elenei e doctor. | Elena (genitive) | Elena → Elenei. | | x: lui, Elena
+tr | I called Mihai's mother. | Am sunat-o pe mama lui Mihai. / Am telefonat mamei lui Mihai. | lui Mihai | lui + a man's name. | | x: Mihaiului, al
 
 ## case-al
 gap | E o prietenă ___ Mariei. | a | She's a friend of Maria's. | al / a / ai / ale (prietenă, f.) | After an indefinite noun, the genitive needs al / a / ai / ale: o prietenă a Mariei. |
@@ -71,6 +119,12 @@ mc | Un coleg ___ fratelui meu lucrează aici. | *al / a / ai / ale | A colleagu
 mc | Niște prieteni ___ părinților mei vin la noi. | *ai / ale / al / a | Some friends of my parents' are coming to see us. | prieteni = m. pl. | ai. |
 tr | This is a neighbour of Ion's. (a man) | Acesta e un vecin al lui Ion. / Acesta este un vecin al lui Ion. / El e un vecin al lui Ion. / Ăsta e un vecin al lui Ion. | al + genitive | un vecin al lui Ion. | | x: a, ai
 tr | This bag is Ana's. | Geanta asta e a Anei. / Geanta aceasta este a Anei. / Geanta asta este a Anei. / Geanta aceasta e a Anei. | a (geantă, f.) + genitive | Standalone: a Anei. | | x: al, Ana
+gap | Este un prieten ___ familiei. | al | He's a friend of the family. | al / a / ai / ale (prieten, m.) | Masculine singular: al. |
+gap | Am întâlnit niște colege ___ Anei. | ale | I met some colleagues of Ana's. (women) | al / a / ai / ale (colege, f. pl.) | Feminine plural: ale. |
+mc | Este o carte ___ unui scriitor cunoscut. | *a / al / ai / ale | It's a book by a well-known writer. | carte = f. sg. | a. |
+mc | Aceste chei sunt ___ vecinului. | *ale / a / al / ai | These keys are the neighbour's. | chei = f. pl. | Standalone: ale vecinului. |
+tr | This phone is Andrei's. | Telefonul acesta e al lui Andrei. / Telefonul ăsta e al lui Andrei. / Telefonul acesta este al lui Andrei. / Acest telefon e al lui Andrei. | al (telefon, n.) | Standalone: al lui Andrei. | | x: a, lui Andrei al
+tr | Two friends of mine are coming. (men) | Vin doi prieteni ai mei. / Doi prieteni ai mei vin. | ai (m. pl.) | ai mei. | | x: al, ale
 
 ## case-pe
 gap | Îl caut ___ domnul Ionescu. | pe | I'm looking for Mr Ionescu. | before a person as object | pe + a person (direct object). |
@@ -79,6 +133,12 @@ mc | ___ Andrei îl cunosc de mult. | *Pe / La / Lui / De | I've known Andrei fo
 mc | L-am întâlnit ___ ieri. | *pe Mihai / Mihai / lui Mihai / la Mihai | I met Mihai yesterday. | a person as object | pe Mihai, doubled by l-. |
 tr | I'm waiting for my wife. | O aștept pe soția mea. / Îmi aștept soția. / O aștept pe nevasta mea. | pe + a person | o aștept pe soția mea. | | x: la, soției
 tr | Do you know Elena? | O cunoști pe Elena? / O știi pe Elena? | pe + a person | o cunoști pe Elena. | | x: lui, Elenei
+gap | O ajut ___ mama mea. | pe | I'm helping my mother. | before a person | pe + a person. |
+gap | Îl conduc ___ fratele meu la aeroport. | pe | I'm driving my brother to the airport. | before a person | pe + a person, doubled by îl. |
+mc | L-am sunat ___ ieri. | *pe tata / tata / tatei / la tata | I called Dad yesterday. | a person as object | pe tata, doubled by l-. |
+mc | ___ cine ai invitat? | *Pe / Cu / La / De | Who did you invite? | who, as object | pe cine. |
+tr | I love my children. | Îi iubesc pe copiii mei. / Îmi iubesc copiii. | pe + people | îi iubesc pe copiii mei. | | x: la, copiilor
+tr | We saw Maria at the cinema. | Am văzut-o pe Maria la cinema. / Am văzut-o pe Maria la cinematograf. | pe + a person | am văzut-o pe Maria. | | x: Mariei, lui
 
 ## case-adj
 gap | I-am dat flori fetei ___. | frumoase | I gave flowers to the beautiful girl. | frumos, agreeing with fetei (dative f.) | A feminine gen-dat singular adjective: frumoase. |
@@ -87,6 +147,12 @@ mc | Le-am cumpărat jucării copiilor ___. | *mici / micilor / micii / mic | I 
 mc | Am vorbit cu mama prietenei ___. | *noi / nouă / nou / noului | I spoke to the new friend's mother. (a female friend) | nou, after prietenei | Feminine gen-dat singular: prietenei noi. |
 tr | I like the colour of the red car. | Îmi place culoarea mașinii roșii. | genitive f. + adjective | mașinii roșii. | | x: roșie, mașina
 tr | I gave the keys to the tall man. | I-am dat cheile bărbatului înalt. / Am dat cheile bărbatului înalt. / I-am dat cheile omului înalt. | dative m. + adjective | bărbatului înalt. | | x: înaltului, bărbatul
+gap | Am cumpărat un cadou fetiței ___. | mici | I bought a present for the little girl. | mic, agreeing with fetiței (dative f.) | Feminine gen-dat singular: mici. |
+gap | Grădina casei ___ e mare. | vechi | The old house's garden is big. | vechi, after casei | vechi stays vechi. |
+mc | Am dat apă câinelui ___. | *bătrân / bătrânului / bătrâna / bătrâne | I gave water to the old dog. | bătrân, after câinelui | Masculine gen-dat: the adjective stays plain: bătrân. |
+mc | Camera fetei ___ e la etaj. | *mari / mare / marea / marei | The older girl's room is upstairs. | mare, after fetei | Feminine gen-dat singular: mari. |
+tr | I wrote to the old friends. | Le-am scris prietenilor vechi. / Am scris prietenilor vechi. | dative plural + adjective | prietenilor vechi. | | x: vechilor, prietenii
+tr | The roof of the white house is red. | Acoperișul casei albe e roșu. / Acoperișul casei albe este roșu. | genitive f. + adjective | casei albe. | | x: albă, casa
 
 ## voc-m
 gap | ___, vino aici! | Ioane | Ion, come here! | Ion (vocative) | Masculine names ending in a consonant: -e: Ioane! |
@@ -95,6 +161,12 @@ mc | ___, ați uitat portofelul! | *Domnule / Domnul / Domn / Domnului | Sir, yo
 mc | Ce faci, ___? | *omule / omul / om / omului | What are you doing, man? | om (vocative) | om → omule! |
 tr | Thank you, doctor! (to a male doctor) | Mulțumesc, domnule doctor! / Vă mulțumesc, domnule doctor! | the vocative of domn | domnule doctor. | | x: domnul, doctorul
 tr | Radu, where are you? | Radule, unde ești? / Radu, unde ești? | Radu (vocative) | Names in -u: Radule! (or just Radu). | | x: Radul, e
+gap | ___, ai dreptate! | Tată / Tati | Dad, you're right! | tată (vocative) | tată stays tată! |
+gap | ___, deschide ușa! | Vecine | Neighbour, open the door! | vecin (vocative) | -e: vecine! |
+mc | ___, unde ai fost? | *Băiete / Băiatul / Băiatului / Băiat | Boy, where have you been? | băiat (vocative) | băiat → băiete! |
+mc | Ce mai faci, ___? | *Mihai / Mihaiule / Mihaiului / lui Mihai | How are you, Mihai? | Mihai | Names in -i usually stay the same: Mihai! |
+tr | Come here, Petru! | Vino aici, Petre! / Vino încoace, Petre! / Vino aici, Petru! | Petru (vocative) | Petru → Petre! |
+tr | Thank you, my friend! (to a man) | Mulțumesc, prietene! / Mersi, prietene! / Îți mulțumesc, prietene! | prieten (vocative) | prietene! | | x: prietenul, prietenului
 
 ## voc-f
 gap | ___, ce faci? | Mario / Maria | Maria, how are you? | Maria (vocative) | Colloquial: Mario! Neutral: Maria! |
@@ -103,6 +175,12 @@ mc | ___, vino la masă! | *Ioano / Ioanei / Ioanului / Ioanule | Ioana, come an
 mc | ___, unde ești? | *Bunico / Bunicii / Bunicule / Bunicilor | Grandma, where are you? | bunică (vocative) | bunică → bunico! |
 tr | Thank you, madam! | Mulțumesc, doamnă! / Vă mulțumesc, doamnă! | doamnă | doamnă stays the same. | | x: doamna, doamnei
 tr | Mum, I'm hungry! | Mamă, mi-e foame! / Mamă, îmi e foame! / Mami, mi-e foame! | mamă (vocative) | mamă! (the same as the base form). | | x: mama, mamei
+gap | ___, te iubesc! | Mamă / Mami | Mum, I love you! | mamă (vocative) | mamă! |
+gap | ___ Elena, aveți un minut? | Doamnă | Mrs Elena, do you have a minute? | doamnă | doamnă + name. |
+mc | ___, mai stai puțin! | *Ano / Anei / Anule / Anelor | Ana, stay a bit longer! | Ana (colloquial vocative) | Colloquial: Ano! |
+mc | ___, ce faci diseară? | *Fato / Fetei / Fetelor / Fata | Girl, what are you doing tonight? | fată (colloquial vocative) | fată → fato! |
+tr | Grandma, come and eat! | Bunico, vino la masă! / Bunică, vino la masă! / Buni, vino la masă! | bunică (vocative) | bunico! | | x: bunica, bunicii
+tr | Good morning, Mrs Ionescu! | Bună dimineața, doamnă Ionescu! | doamnă + surname | doamnă stays the same. | | x: doamna, doamnei
 
 ## voc-pl
 gap | Doamnelor și ___! | domnilor | Ladies and gentlemen! | domni (vocative plural) | Plural vocative: -lor: domnilor! |
@@ -111,6 +189,12 @@ mc | Bună dimineața, ___! | *colegilor / colegii / colegi / colegule | Good mo
 mc | Dragi ___, vă mulțumesc că ați venit! | *prieteni / prietenilor / prietenii / prietene | Dear friends, thank you for coming! | after dragi | After dragi the noun stays plain: dragi prieteni! |
 tr | Boys, come here! | Băieți, veniți aici! / Băieților, veniți aici! / Băieți, veniți încoace! | băieți (vocative) | Băieților! or just Băieți! | | x: vino, băiatule
 tr | Good evening, ladies! | Bună seara, doamnelor! | doamne (vocative plural) | doamnelor! | | x: doamnele, doamnă
+gap | ___, vă rog să luați loc! | Doamnelor | Ladies, please take a seat! | doamne (vocative plural) | doamnelor! |
+gap | Haideți, ___! | fetelor | Come on, girls! | fete (vocative plural) | fetelor! |
+mc | ___, mulțumesc pentru tot! | *Prietenilor / Prietenii / Prieteni de / Prietenule | Friends, thanks for everything! | prieteni (vocative plural) | prietenilor! |
+mc | Dragi ___, vă scriu din Iași. | *colegi / colegilor / colegii / colegule | Dear colleagues, I'm writing from Iași. | after dragi | After dragi: plain plural: dragi colegi. |
+tr | Children, it's time for bed! | Copii, e timpul de culcare! / Copiilor, e ora de culcare! / Copiilor, e timpul de culcare! | copii (vocative) | copiilor! or copii! |
+tr | Gentlemen, welcome! | Domnilor, bine ați venit! | domni (vocative plural) | domnilor! | | x: domnii, domnule
 
 ## voc-formal
 gap | ___ domnule director, … | Stimate | Dear Director, … (at the start of a letter) | stimat (vocative, m.) | Formal letters: Stimate domnule…! |
@@ -119,6 +203,12 @@ mc | Bună ziua, ___ profesoară! | *doamnă / doamna / doamnei / doamno | Good 
 mc | ___ doamnă, vă scriu în legătură cu… | *Stimată / Stimate / Stimat / Stimatei | Dear Madam, I'm writing regarding… | a formal letter, f. | Feminine: Stimată doamnă. |
 tr | Good morning, Mr Popescu! | Bună dimineața, domnule Popescu! | domnule + surname | domnule Popescu. | | x: domnul, lui
 tr | Excuse me, doctor! (to a woman) | Scuzați-mă, doamnă doctor! / Mă scuzați, doamnă doctor! | doamnă doctor | doamnă doctor. | | x: doamna, doctoriță
+gap | ___ doamnă Popescu, vă mulțumesc pentru răspuns. | Stimată | Dear Mrs Popescu, thank you for your reply. | stimat (f.) | Stimată doamnă…! |
+gap | Bună seara, ___ profesor! | domnule | Good evening, Professor! (to a man) | domn (vocative) | domnule + title. |
+mc | ___ prietene, îți scriu din Cluj. | *Dragă / Drag / Dragule / Dragului | Dear friend, I'm writing to you from Cluj. | dear | dragă for men and women. |
+mc | ___ domnule Ionescu, … | *Stimate / Stimată / Stimat / Stimatul | Dear Mr Ionescu, … (in a letter) | m. | Stimate domnule. |
+tr | Thank you, Professor! (to a woman) | Mulțumesc, doamnă profesoară! / Vă mulțumesc, doamnă profesoară! | doamnă profesoară | doamnă + title. |
+tr | Dear Ion, thank you for the invitation. | Dragă Ioane, mulțumesc pentru invitație. / Dragă Ion, mulțumesc pentru invitație. / Dragă Ioane, îți mulțumesc pentru invitație. | dragă + name | Dragă Ioane, (or Ion). |
 
 ## num-gender
 gap | Am ___ frați. | doi | I have two brothers. | two (frați, m.) | Masculine: doi. |
@@ -127,6 +217,12 @@ mc | În clasă sunt ___ eleve. | *douăsprezece / doisprezece / doisprezeci / d
 mc | Am stat ___ zile la mare. | *douăzeci și una de / douăzeci și unu de / douăzeci și una / douăzeci unu de | We stayed 21 days at the seaside. | zile = f. | Feminine: douăzeci și una de zile. |
 tr | I have two children. | Am doi copii. | copii = m. | doi. | | x: două, copiii
 tr | We need two tickets. | Avem nevoie de două bilete. / Ne trebuie două bilete. | bilete = n. pl. | Neuter plural takes the feminine: două bilete. | | x: doi, biletele
+gap | Am ___ surori. | două | I have two sisters. | two (surori, f.) | Feminine: două. |
+gap | Am citit ___ capitole azi. | două | I read two chapters today. | two (capitole, n. pl.) | Neuter plural counts like feminine: două. |
+mc | Avem ___ băieți și o fată. | *doi / două / doua / doilea | We have two boys and a girl. | băieți = m. | doi. |
+mc | Clasa are ___ elevi. | *doisprezece / douăsprezece / doisprezeci / douăsprezece de | The class has twelve pupils. | elevi = m. | Masculine: doisprezece. |
+tr | I bought two shirts. | Am cumpărat două cămăși. | cămăși = f. | două. | | x: doi, cămașă
+tr | Twenty-two men came. | Au venit douăzeci și doi de bărbați. | m. + de from 20 | douăzeci și doi de bărbați. | | x: două, din
 
 ## num-de
 gap | Am plătit douăzeci ___ lei. | de | I paid twenty lei. | from 20 on | From 20 on, add de before the noun. |
@@ -135,6 +231,12 @@ mc | Am ___ cărți acasă. | *treizeci de / treizeci / treizeci din / trei zeci
 mc | Biletul costă ___ lei. | *nouăsprezece / nouăsprezece de / nouăzeci / nouă de | The ticket costs nineteen lei. | 19 | Below 20: no de. |
 tr | I have fifty euros. | Am cincizeci de euro. | 50 + de | cincizeci de euro. | | x: din, cinci
 tr | The town has two thousand inhabitants. | Orașul are două mii de locuitori. | 2000 + de | două mii de locuitori. | | x: doi, mie
+gap | Am așteptat douăzeci și cinci ___ minute. | de | I waited twenty-five minutes. | from 20 on | From 20 on: de. |
+gap | Cartea are trei sute ___ pagini. | de | The book has three hundred pages. | after sute | trei sute de pagini. |
+mc | Am ___ prieteni pe Facebook. | *două sute de / două sute / doi sute de / două sută de | I have two hundred friends on Facebook. | 200 | două sute de. |
+mc | Sunt ___ studenți în grupă. | *cincisprezece / cincisprezece de / cinci zeci / cincizeci | There are fifteen students in the group. | 15 | Below 20: no de. |
+tr | The bag costs forty lei. | Geanta costă patruzeci de lei. | 40 + de | patruzeci de lei. | | x: din, patru
+tr | There are eleven players. | Sunt unsprezece jucători. / Există unsprezece jucători. | 11, no de | Below 20: no de. | | x: de, unu
 
 ## num-ord
 gap | Locuim la etajul al ___. | treilea | We live on the third floor. | third (m./n.) | Masculine and neuter: al treilea. |
@@ -143,6 +245,12 @@ mc | Aceasta e a ___ mea vizită în România. | *doua / doilea / două / doi | 
 mc | Ana a terminat ___ la concurs. | *prima / primul / întâi / unu | Ana finished first in the competition. | Ana is a woman | Feminine: prima. |
 tr | It was the fifth day of the trip. | A fost a cincea zi a călătoriei. / Era a cincea zi a călătoriei. | a cincea (zi, f.) | Feminine ordinal: a cincea. | | x: al, cincilea
 tr | He was the first. | El a fost primul. / A fost primul. | primul | Masculine: primul. | | x: prima, unu
+gap | Este al ___ copil al lor. | doilea | He's their second child. | second (m.) | al doilea. |
+gap | Luni e ___ zi a săptămânii. | prima | Monday is the first day of the week. | first (zi, f.) | prima zi. |
+mc | Am ajuns al ___. | *patrulea / patra / patru / patrulei | I came fourth. (a man) | m. | al patrulea. |
+mc | Locuiește pe a ___ stradă la dreapta. | *treia / treilea / trei / treie | She lives on the third street on the right. | stradă = f. | a treia. |
+tr | It's the tenth time! | E a zecea oară! / Este a zecea oară! | a zecea (oară, f.) | a zecea. | | x: al, zecelea
+tr | The second film was better. | Al doilea film a fost mai bun. | al doilea (film, n.) | al doilea. | | x: doua, doilei
 
 ## num-time
 gap | Filmul începe la ora opt și ___. | jumătate | The film starts at half past eight. | half | și jumătate = half past. |
@@ -151,6 +259,12 @@ mc | Am ___ ani. | *treizeci de / treizeci / de treizeci / treizeci din | I am t
 mc | Ne vedem la ora ___. | *trei fără un sfert / trei minus sfert / trei și minus / un sfert trei | See you at a quarter to three. | a quarter to | fără un sfert = a quarter to. |
 tr | It's five o'clock. | E ora cinci. / Este ora cinci. / E cinci. | the time | E ora cinci. | Es ist fünf Uhr. | x: oră, la
 tr | The shop opens at nine. | Magazinul se deschide la ora nouă. / Magazinul se deschide la nouă. / Magazinul deschide la ora nouă. | at nine | la ora nouă. |
+gap | Trenul pleacă la ora șapte ___ un sfert. | și | The train leaves at a quarter past seven. | past | și un sfert = a quarter past. |
+gap | Câți ___ ai? | ani | How old are you? | age | Câți ani ai? |
+mc | E ora două ___ zece. | *fără / minus / mai puțin / până | It's ten to two. | to | fără = to (before the hour). |
+mc | Ne vedem ___ 1 mai. | *pe / la / în / de | See you on the 1st of May. | dates | pe + date. |
+tr | She is twenty years old. | Are douăzeci de ani. / Ea are douăzeci de ani. | age with a avea | are douăzeci de ani. | Sie ist zwanzig. | x: este, douăzeci ani
+tr | What time is it? | Cât e ceasul? / Cât este ceasul? / Ce oră e? / Cât e ora? | the time | Cât e ceasul? | | x: Ce, timp
 
 ## comp-mai
 gap | Ana e ___ înaltă decât sora ei. | mai | Ana is taller than her sister. | more | mai + adjective + decât. |
@@ -159,6 +273,12 @@ mc | Apartamentul nostru e ___ mare decât al vostru. | *mai puțin / mai puțin
 mc | Azi e mai cald ___ ieri. | *decât / de / cât / la | It's warmer today than yesterday. | than | decât = than. |
 tr | Romanian is easier than Hungarian. | Româna e mai ușoară decât maghiara. / Româna este mai ușoară decât maghiara. / Limba română e mai ușoară decât limba maghiară. | mai ușor + decât | ușoară agrees with româna (f.). | | x: ca, ușor
 tr | My brother is younger than me. | Fratele meu e mai tânăr decât mine. / Fratele meu este mai tânăr decât mine. / Fratele meu e mai mic decât mine. | decât mine | After decât: mine (the strong form). | | x: eu, ca
+gap | Casa voastră e ___ mare decât a noastră. | mai | Your house is bigger than ours. | more | mai mare. |
+gap | Iarna e mai frig ___ toamna. | decât | Winter is colder than autumn. | than | decât. |
+mc | Cafeaua e mai ieftină ___ ceaiul aici. | *decât / ca / cât / de | Coffee is cheaper than tea here. | than | decât. |
+mc | Acest exercițiu e ___ ușor. | *mai puțin / mai puțină / puțin mai mult / cel mai puțin de | This exercise is less easy. | less | mai puțin + adjective. |
+tr | The bus is slower than the train. | Autobuzul e mai lent decât trenul. / Autobuzul este mai lent decât trenul. / Autobuzul e mai încet decât trenul. | mai + decât | mai lent decât. | | x: ca, cel
+tr | Maria is older than you. | Maria e mai mare decât tine. / Maria este mai mare decât tine. / Maria e mai în vârstă decât tine. | decât tine | After decât: tine. | | x: tu, ca
 
 ## comp-sup
 gap | Este ___ mai bun restaurant din oraș. | cel | It's the best restaurant in town. | the (m./n. sg.) | cel mai + adjective. |
@@ -167,6 +287,12 @@ mc | Ei sunt ___ mai buni prieteni ai mei. | *cei / cele / cel / cea | They are 
 mc | Ea e ___ fată din clasă. | *cea mai deșteaptă / cel mai deștept / cea mai deștept / cele mai deștepte | She is the smartest girl in the class. | fată = f. sg. | cea mai deșteaptă. |
 tr | This is the longest river in Romania. | Acesta e cel mai lung râu din România. / Acesta este cel mai lung râu din România. / Ăsta e cel mai lung râu din România. | cel mai + adjective | din = in (a group or place). | | x: cea, lungă
 tr | I want the cheapest room. | Vreau cea mai ieftină cameră. / Vreau camera cea mai ieftină. | cameră = f. | cea mai ieftină. | | x: cel, ieftin
+gap | E ___ mai lungă zi a anului. | cea | It's the longest day of the year. | the (f. sg.) | cea mai. |
+gap | Ei sunt ___ mai buni jucători. | cei | They are the best players. | the (m. pl.) | cei mai. |
+mc | Acesta e ___ mai înalt munte din România. | *cel / cea / cei / cele | This is the highest mountain in Romania. | munte = m. sg. | cel mai. |
+mc | Sunt ___ mai bune prăjituri. | *cele / cei / cel / cea | They're the best cakes. | prăjituri = f. pl. | cele mai. |
+tr | She is the best student in the class. | Ea e cea mai bună elevă din clasă. / Este cea mai bună elevă din clasă. / E cea mai bună studentă din clasă. | cea mai bună | din clasă. | | x: cel, bun
+tr | It's the most beautiful city in the world. | E cel mai frumos oraș din lume. / Este cel mai frumos oraș din lume. | cel mai (oraș, n.) | din lume. | | x: cea, frumoasă
 
 ## comp-eq
 gap | Ea e la fel de înaltă ___ fratele ei. | ca / ca și | She is as tall as her brother. | as … as = la fel de … | la fel de + adjective + ca. |
@@ -175,6 +301,12 @@ mc | Nu sunt ___ obosit ca tine. | *atât de / la fel / tot / cât de | I'm not 
 mc | Mașina mea e ___ de rapidă ca a ta. | *la fel / la fel ca / mai / tot | My car is as fast as yours. | la fel de | la fel de + adjective. |
 tr | Bucharest is as big as Budapest. | Bucureștiul e la fel de mare ca Budapesta. / Bucureștiul este la fel de mare ca Budapesta. / Bucureștiul e la fel de mare ca și Budapesta. | la fel de … ca | la fel de mare ca. | | x: decât, mai
 tr | My sister speaks as well as you. | Sora mea vorbește la fel de bine ca tine. / Sora mea vorbește la fel de bine ca și tine. | la fel de bine ca | After ca: the strong pronoun tine. | | x: tu, decât
+gap | Ion e la fel de harnic ___ și tatăl lui. | ca | Ion is as hard-working as his father. | as | la fel de … ca (și). |
+gap | Nu e ___ de greu cum pare. | atât | It's not as hard as it looks. | as … as | atât de … cum / ca. |
+mc | Ceaiul e la fel de bun ___ cafeaua. | *ca / decât / cât / de | Tea is as good as coffee. | as | la fel de … ca. |
+mc | Fratele meu e ___ înalt ca mine. | *la fel de / la fel ca / atât / tot de | My brother is as tall as me. | as … as | la fel de. |
+tr | The room is as big as the kitchen. | Camera e la fel de mare ca bucătăria. / Camera este la fel de mare ca bucătăria. / Camera e la fel de mare ca și bucătăria. | la fel de … ca | la fel de mare ca. | | x: decât, mai
+tr | I'm not as fast as him. | Nu sunt atât de rapid ca el. / Nu sunt la fel de rapid ca el. / Nu sunt atât de rapidă ca el. | atât de … ca | (nu) atât de … ca. | | x: decât, mai
 
 ## comp-adv
 gap | Vorbești ___ bine românește! | foarte | You speak Romanian very well! | very | foarte = very. |
@@ -183,3 +315,9 @@ mc | Acum mă simt ___. | *mai bine / mai bun / cel mai bun / bine mai | Now I f
 mc | Ea gătește ___ din familie. | *cel mai bine / cea mai bună / mai bine / cel mai bun | She cooks the best in the family. | the best (how?) | The adverb superlative: cel mai bine (invariable). |
 tr | It's too expensive. | E prea scump. / Este prea scump. | prea = too | prea + adjective. | | x: foarte, mult
 tr | He drives very slowly. | Conduce foarte încet. / El conduce foarte încet. | foarte + adverb | foarte încet. | | x: prea, încetă
+gap | Mergi ___ încet, te rog! | mai | Walk more slowly, please! | more | mai încet. |
+gap | E ___ târziu, trebuie să plec. | prea | It's too late, I have to go. | too | prea târziu. |
+mc | Ea cântă ___. | *foarte frumos / foarte frumoasă / prea frumoasă / frumoasă foarte | She sings very beautifully. | how? (an adverb) | Adverb: frumos (invariable). |
+mc | Azi m-am simțit ___ decât ieri. | *mai rău / mai rea / cel mai rău / mai răul | Today I felt worse than yesterday. | worse (how?) | Adverb: mai rău. |
+tr | You speak too fast. (tu) | Vorbești prea repede. | prea repede | prea + adverb. | | x: foarte, rapidă
+tr | She works the hardest. | Ea muncește cel mai mult. / Muncește cel mai mult. / Ea lucrează cel mai mult. | cel mai mult | The adverb superlative is invariable. | | x: cea, multă

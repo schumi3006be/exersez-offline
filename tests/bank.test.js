@@ -16,12 +16,12 @@ const { chromium, APP, OUT } = require('./helpers');
 
     // The bank loads and covers every rule; every exercise survives the app's own validation.
     const info=await p.evaluate(async()=>{ await loadBank();
-      const thin=Object.keys(RULES).filter(k=>(BANK.by[k]||[]).length<4);
+      const thin=Object.keys(RULES).filter(k=>(BANK.by[k]||[]).length<12);
       const mcOk=BANK.all.filter(x=>x.type==='mc').every(x=>x.options.includes(x.answers[0]));
       const gapOk=BANK.all.filter(x=>x.type==='gap').every(x=>x.prompt.split('___').length===2&&x.ro===x.prompt.replace('___',x.answers[0]));
       return {n:BANK.all.length, raw:window.RO_BANK.length, thin, mcOk, gapOk, ids:new Set(BANK.all.map(x=>x.bid)).size} });
     console.log(scheme,'bank',JSON.stringify(info));
-    assert.ok(info.n>=700); assert.strictEqual(info.n,info.raw); assert.deepStrictEqual(info.thin,[]);
+    assert.ok(info.n>=1300); assert.strictEqual(info.n,info.raw); assert.deepStrictEqual(info.thin,[]);
     assert.ok(info.mcOk&&info.gapOk); assert.strictEqual(info.ids,info.n);
 
     // Type conversions: a translation with distractors becomes word tiles, any sentence with English a dictation.

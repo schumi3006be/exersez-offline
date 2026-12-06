@@ -73,7 +73,7 @@ This is **Exersez offline**, a copy of the Exersez repository (`schumi3006be/exe
 
 ## Roadmap
 
-**Offline edition** (`docs/specs/offline-edition.md`): 1. repository ✓ · 2. no runtime AI, local progress, PWA ✓ · 3. Wiktionary dictionary and verb tables ✓ · 4. a pre-built exercise bank ✓ (first pass, 700) · 5. local grading with several accepted answers and "I was right" · 6. Read/Listen libraries and scripted role-plays · 7. hosting · 8. optional Play Store release (Trusted Web Activity). Tech-stack direction (stay web, data files, modules) is in the same spec.
+**Offline edition** (`docs/specs/offline-edition.md`): 1. repository ✓ · 2. no runtime AI, local progress, PWA ✓ · 3. Wiktionary dictionary and verb tables ✓ · 4. a pre-built exercise bank ✓ (second pass, 1,390, ≥12 per rule) · 5. local grading with several accepted answers and "I was right" · 6. Read/Listen libraries and scripted role-plays · 7. hosting · 8. optional Play Store release (Trusted Web Activity). Tech-stack direction (stay web, data files, modules) is in the same spec.
 
 The Exersez roadmap below is inherited; its AI-based items only work with an AI.
 

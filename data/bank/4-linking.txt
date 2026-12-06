@@ -7,6 +7,12 @@ mc | Mâine merg ___ doctor. | *la / în / pe / din | Tomorrow I'm going to the 
 mc | E frig ___ casă. | *în / la / pe / de | It's cold in the house. | inside | în = inside. |
 tr | We are going to a concert tonight. | Mergem la un concert diseară. / Diseară mergem la un concert. / Mergem la concert diseară. | an event | la + an event. | | x: în, pe
 tr | My brother is in the garden. | Fratele meu e în grădină. / Fratele meu este în grădină. | inside an area | în grădină. | | x: la, pe
+gap | Lucrez ___ o bancă. | la | I work at a bank. | a workplace | la + a workplace. |
+gap | Am pus laptele ___ frigider. | în | I put the milk in the fridge. | inside | în = inside. |
+mc | Duminica mergem ___ biserică. | *la / pe / din / de | On Sundays we go to church. | to an institution | la biserică (for the service). |
+mc | Locuim ___ Cluj de doi ani. | *în / pe / de / din | We've lived in Cluj for two years. | a town | în + a town. |
+tr | She is at the hairdresser's. | E la coafor. / Este la coafor. / Ea e la coafor. / E la frizer. | la + a person or shop | la coafor. |
+tr | There are many people in the room. | Sunt mulți oameni în cameră. / În cameră sunt mulți oameni. / Sunt multe persoane în cameră. | inside | în cameră. |
 
 ## prep-pe
 gap | Cartea e ___ masă. | pe | The book is on the table. | on a surface | pe = on. |
@@ -15,6 +21,12 @@ mc | Am lăsat telefonul ___ pat. | *pe / în / la / din | I left the phone on t
 mc | Merg ___ jos până la gară. | *pe / în / la / cu | I'm walking to the station. (on foot) | on foot = … jos | pe jos = on foot. | zu Fuß
 tr | The cat is on the roof. | Pisica e pe acoperiș. / Pisica este pe acoperiș. | on | pe. | | x: în, la
 tr | There is a lot of snow on the street. | E multă zăpadă pe stradă. / Este multă zăpadă pe stradă. | on the street | pe stradă. | | x: în, la
+gap | Tabloul e ___ perete. | pe | The picture is on the wall. | on a surface | pe perete. |
+gap | Am cumpărat-o ___ internet. | pe | I bought it on the internet. | online | pe internet. |
+mc | Mergem la munte ___ două săptămâni. | *pe / la / din / de | We're going to the mountains for two weeks. | for a period | pe = for (a planned period). |
+mc | Nu mai pune picioarele ___ canapea! | *pe / în / la / din | Stop putting your feet on the sofa! | on top | pe canapea. |
+tr | I met her on the bus. | Am cunoscut-o în autobuz. / Am întâlnit-o în autobuz. | in a vehicle | în autobuz (inside). |
+tr | The keys are on the shelf. | Cheile sunt pe raft. | on | pe raft. | | x: în, la
 
 ## prep-from
 gap | Vin ___ România. | din | I come from Romania. | from (inside a country) | din = from inside (a country, a city, a room). |
@@ -23,6 +35,12 @@ mc | Am primit un mesaj ___ mama. | *de la / din / de pe / la | I got a message 
 mc | Ia cana ___ masă, te rog. | *de pe / din / de la / pe la | Take the mug off the table, please. | from a surface | de pe = off (a surface). |
 tr | She took the keys out of the bag. | A scos cheile din geantă. / Ea a scos cheile din geantă. / A luat cheile din geantă. | from inside | din. | | x: de, pe
 tr | I'm back from the doctor's. | M-am întors de la doctor. / M-am întors de la medic. / Vin de la doctor. | from a person or place | de la. | | x: din, pe
+gap | Am cumpărat pâine ___ brutărie. | de la | I bought bread from the bakery. | from a place | de la + a shop. |
+gap | Paharul a căzut ___ masă. | de pe | The glass fell off the table. | off a surface | de pe. |
+mc | Prietena mea e ___ Italia. | *din / de la / de pe / de | My girlfriend is from Italy. | from a country | din. |
+mc | Am un cadou ___ bunica. | *de la / din / de pe / dintre | I have a present from grandma. | from a person | de la. |
+tr | He came out of the house. | A ieșit din casă. / El a ieșit din casă. | from inside | din casă. | | x: de la, de pe
+tr | I'm coming home from school. | Vin de la școală. / Mă întorc de la școală. / Vin acasă de la școală. | from a place | de la școală. |
 
 ## prep-article
 gap | Telefonul e pe ___. | birou | The phone is on the desk. | birou: with or without the article? | After pe, în, la… a plain noun drops the article: pe birou. |
@@ -31,6 +49,12 @@ mc | Am pus florile pe ___ mea. | *masa / masă / mesei / mese | I put the flowe
 mc | Locuiesc în ___ vechi. | *orașul / oraș / orașului / orașe | I live in the old town. | with an adjective after it | în orașul vechi (with an adjective: article). |
 tr | The dog is sleeping under the table. | Câinele doarme sub masă. | sub + a plain noun | After sub the noun has no article: sub masă. | | x: masa, pe
 tr | I go to school by bus. | Merg la școală cu autobuzul. | cu + article | la școală (no article), but cu autobuzul (article). | | x: școala, autobuz
+gap | Pisica doarme pe ___ mea. | patul | The cat is sleeping on my bed. | pat, with a possessive after it | With a possessive: patul meu. |
+gap | Am venit cu ___. | mașina | I came by car. | mașină, after cu | cu mașina. |
+mc | Cartea e pe ___. | *raft / raftul / raftului / rafturi | The book is on the shelf. | a plain noun after pe | pe raft (no article). |
+mc | Ne vedem în ___ central. | *parcul / parc / parcului / parcuri | See you in the central park. | with an adjective after it | în parcul central. |
+tr | I put the bag on the chair. | Am pus geanta pe scaun. | pe + a plain noun | pe scaun. | | x: scaunul, scaunului
+tr | We go to the seaside by train. | Mergem la mare cu trenul. | cu + article | cu trenul. | | x: tren, marea
 
 ## prep-basic
 gap | Cafea ___ zahăr, vă rog. | fără | Coffee without sugar, please. | without | fără = without. |
@@ -39,6 +63,12 @@ mc | Farmacia e ___ bancă. | *lângă / sub / prin / spre | The pharmacy is nex
 mc | Mergem ___ parc, e mai scurt. | *prin / spre / sub / lângă | Let's go through the park, it's shorter. | through | prin = through. |
 tr | I'm waiting until five. | Aștept până la cinci. / Aștept până la ora cinci. | until | până la. | | x: după, spre
 tr | We'll see each other after dinner. | Ne vedem după cină. | after | după. | | x: până, înainte
+gap | Am mers ___ râu. | spre / către | We walked towards the river. | towards | spre = towards. |
+gap | Pisica e ___ pat. | sub | The cat is under the bed. | under | sub = under. |
+mc | Am învățat ___ examen toată noaptea. | *pentru / sub / deasupra / spre | I studied for the exam all night. | for | pentru = for. |
+mc | Merg la cinema ___ prietenii mei. | *cu / sub / deasupra / până | I'm going to the cinema with my friends. | with | cu = with. |
+tr | I'll call you before the meeting. (tu) | Te sun înainte de ședință. / Te sun înaintea ședinței. / Te sun înainte de întâlnire. | before | înainte de. |
+tr | The cake is for you. (tu) | Prăjitura e pentru tine. / Prăjitura este pentru tine. / Tortul e pentru tine. | for | pentru tine. | | x: tu, cu
 
 ## prep-dat
 gap | Am reușit ___ ajutorului tău. | datorită / mulțumită / grație | I succeeded thanks to your help. | thanks to (+ dative) | datorită / mulțumită + dative. |
@@ -47,6 +77,12 @@ mc | Am ajuns la timp ___ prietenului meu. | *datorită / din cauza / împotriva
 mc | ___ regulilor, nu ai voie să fumezi aici. | *Conform / În fața / Deasupra / Lângă | According to the rules, you're not allowed to smoke here. | according to | conform + dative. |
 tr | Thanks to the rain, the garden is green. | Datorită ploii, grădina e verde. / Datorită ploii, grădina este verde. / Mulțumită ploii, grădina e verde. | datorită + dative | ploaie → ploii. | | x: ploaia, din
 tr | According to the doctor, it's nothing serious. | Potrivit doctorului, nu e nimic grav. / Conform doctorului, nu e nimic grav. / Potrivit medicului, nu e nimic grav. | potrivit + dative | doctorului. |
+gap | Am ajuns acasă ___ unui vecin. | datorită / mulțumită / grație | I got home thanks to a neighbour. | thanks to | datorită + dative. |
+gap | ___ legii, ai dreptul la concediu. | Conform / Potrivit | According to the law, you're entitled to leave. | according to | conform + dative. |
+mc | Am câștigat ___ ție. | *datorită / împotriva / în fața / din cauza | We won thanks to you. | with the dative ție | Only datorită (+ dative) fits ție; împotriva and în fața need ta: împotriva ta. |
+mc | Datorită ___, am învățat repede. | *profesorului / profesorul / profesori / profesor | Thanks to the teacher, I learnt quickly. | the dative after datorită | profesorului. |
+tr | According to the map, we're close. | Conform hărții, suntem aproape. / Potrivit hărții, suntem aproape. | conform + dative | hartă → hărții. | | x: harta, din
+tr | Thanks to you, I found the house. (tu) | Datorită ție, am găsit casa. / Mulțumită ție, am găsit casa. | datorită + ție | The dative pronoun: ție. | | x: tine, tu
 
 ## prep-gen
 gap | Ne întâlnim în fața ___. | teatrului | We'll meet in front of the theatre. | teatru (genitive) | în fața + genitive: teatrului. |
@@ -55,6 +91,12 @@ mc | Parcarea e în spatele ___. | *clădirii / clădirea / clădire / clădiri 
 mc | Am adormit în timpul ___. | *filmului / filmul / film / filmele | I fell asleep during the film. | film (genitive) | în timpul + genitive. |
 tr | There is a lamp above the table. | Deasupra mesei e o lampă. / Deasupra mesei este o lampă. / E o lampă deasupra mesei. / Este o lampă deasupra mesei. | deasupra + genitive | masă → mesei. | | x: masa, pe
 tr | They are against the plan. | Sunt împotriva planului. / Ei sunt împotriva planului. | împotriva + genitive | planului. | | x: planul, contra
+gap | Am stat în jurul ___. | focului | We sat around the fire. | foc (genitive) | în jurul + genitive. |
+gap | Magazinul e vizavi ___. | de bancă / băncii | The shop is opposite the bank. | opposite | vizavi de / vizavi + genitive. |
+mc | Copiii se joacă în fața ___. | *casei / casa / casă / case | The children are playing in front of the house. | casă (genitive) | în fața casei. |
+mc | Am întârziat din cauza ___. | *traficului / traficul / trafic / traficuri | I was late because of the traffic. | trafic (genitive) | din cauza traficului. |
+tr | The car is behind the house. | Mașina e în spatele casei. / Mașina este în spatele casei. | în spatele + genitive | casei. | | x: casa, după
+tr | He spoke during the meeting. | A vorbit în timpul ședinței. / El a vorbit în timpul ședinței. / A vorbit în timpul întâlnirii. | în timpul + genitive | ședinței. |
 
 ## conj-and-but
 gap | Eu beau ceai, ___ el bea cafea. | iar | I drink tea, and (whereas) he drinks coffee. | whereas (a contrast) | iar = and/whereas, for a contrast between two subjects. | während
@@ -63,6 +105,12 @@ mc | Nu e profesor, ___ doctor. | *ci / dar / iar / și | He isn't a teacher, bu
 mc | Am cumpărat pâine ___ lapte. | *și / iar / ci / dar | I bought bread and milk. | and | și = and (simply adding). |
 tr | She is tired but happy. | E obosită, dar fericită. / Este obosită, dar fericită. / E obosită, însă fericită. | dar | dar = but. | | x: ci, iar
 tr | Not today, but tomorrow. | Nu azi, ci mâine. / Nu astăzi, ci mâine. | ci after a negation | ci. | nicht heute, sondern morgen | x: dar, iar
+gap | El e înalt, ___ fratele lui e scund. | iar | He is tall, whereas his brother is short. | whereas | iar for a contrast. |
+gap | E scump, ___ merită. | dar / însă | It's expensive, but it's worth it. | but | dar = but. |
+mc | Nu vreau ceai, ___ cafea. | *ci / iar / și / dar și | I don't want tea, but coffee. | after a negation | ci. |
+mc | Ana citește, ___ Ion se uită la televizor. | *iar / ci / nici / sau | Ana is reading, and Ion is watching TV. | a contrast between two people | iar. |
+tr | I called, but nobody answered. | Am sunat, dar n-a răspuns nimeni. / Am sunat, dar nu a răspuns nimeni. / Am sunat, însă n-a răspuns nimeni. | dar | dar = but. |
+tr | It's not red, but orange. | Nu e roșu, ci portocaliu. / Nu este roșu, ci portocaliu. | ci after a negation | ci. | nicht rot, sondern orange | x: dar, iar
 
 ## conj-or
 gap | Vrei ceai ___ cafea? | sau / ori | Do you want tea or coffee? | or | sau = or. |
@@ -71,6 +119,12 @@ mc | Vii azi ___ mâine? | *ori / nici / ci / iar | Are you coming today or tomo
 mc | Nu am ___ timp, nici bani. | *nici / sau / ori / și | I have neither time nor money. | neither | nici…, nici… |
 tr | Do you want to stay or leave? | Vrei să rămâi sau să pleci? / Vrei să stai sau să pleci? | sau | sau = or. | | x: nici, ci
 tr | Neither he nor she knows. | Nu știe nici el, nici ea. / Nici el, nici ea nu știu. / Nici el, nici ea nu știe. | nici…, nici… | nici…, nici… with nu. |
+gap | Mergem cu trenul ___ cu mașina? | sau / ori | Are we going by train or by car? | or | sau = or. |
+gap | Ori nu vine, ___ întârzie. | ori / sau | Either he's not coming or he's late. | either … or | ori…, ori… = either…, or… |
+mc | Nu mănânc ___ carne, nici pește. | *nici / sau / ori / iar | I eat neither meat nor fish. | neither | nici…, nici… |
+mc | Ori vii acum, ___ plec fără tine. | *ori / nici / ci / iar | Either you come now or I'm leaving without you. | either … or | ori…, ori… |
+tr | Is it true or not? | E adevărat sau nu? / Este adevărat sau nu? | sau | sau = or. | | x: nici, ci
+tr | I don't have a car or a bike. | Nu am nici mașină, nici bicicletă. / N-am nici mașină, nici bicicletă. | nici…, nici… | nici…, nici… |
 
 ## conj-ca-sa
 gap | Știu ___ ai dreptate. | că | I know you're right. | a statement | că = that (a fact). |
@@ -79,6 +133,12 @@ mc | Am venit ___ să te ajut. | *ca / că / să / de | I came to help you. | pu
 mc | Mi-a spus ___ e bolnav. | *că / să / ca / ca să | He told me he's ill. | a statement | că = that (a reported fact). |
 tr | I hope you're well. | Sper că ești bine. / Sper că sunteți bine. / Sper să fii bine. | că (a fact) | sper că + indicative. |
 tr | He says he's coming. | Spune că vine. / El spune că vine. / Zice că vine. | că | că = that. | | x: să, ca
+gap | Cred ___ va ploua. | că | I think it will rain. | a statement | că. |
+gap | Te rog ___ închizi ușa. | să | Please close the door. | a request | să after a te rog. |
+mc | Sper ___ te văd curând. | *să / ca / de / pe | I hope to see you soon. | hope + subjunctive | sper să te văd. |
+mc | Am auzit ___ te-ai mutat. | *că / să / ca / ca să | I heard you've moved. | a reported fact | că. |
+tr | I think you're right. (tu) | Cred că ai dreptate. | că | cred că. | | x: să, ca
+tr | She asked me to wait. | M-a rugat să aștept. / Ea m-a rugat să aștept. | să | a ruga + să. | | x: că, ca
 
 ## conj-cause
 gap | Nu vin, ___ sunt bolnav. | pentru că / fiindcă / deoarece / că | I'm not coming because I'm ill. | because | pentru că / fiindcă / deoarece = because. |
@@ -87,6 +147,12 @@ mc | Am luat umbrela ___ ploua. | *pentru că / deși / dacă / deci | I took th
 mc | Nu am cumpărat-o, ___ era prea scumpă. | *deoarece / deși / încât / dacă | I didn't buy it because it was too expensive. | because (formal) | deoarece = because (more formal). |
 tr | I'm learning Romanian because I like it. | Învăț română pentru că îmi place. / Învăț română fiindcă îmi place. / Învăț limba română pentru că îmi place. / Învăț română deoarece îmi place. | because | pentru că. | | x: deși, dacă
 tr | We stayed at home because it was cold. | Am stat acasă pentru că era frig. / Am stat acasă fiindcă era frig. / Am rămas acasă pentru că era frig. / Am stat acasă deoarece era frig. | because | pentru că. | | x: deși, deci
+gap | Am deschis fereastra ___ era cald. | pentru că / fiindcă / deoarece / că | I opened the window because it was warm. | because | pentru că. |
+gap | ___ e duminică, magazinele sunt închise. | Fiindcă / Deoarece / Pentru că / Cum | Since it's Sunday, the shops are closed. | since / because | Fiindcă… at the start. |
+mc | Nu am ieșit ___ era prea frig. | *fiindcă / deși / încât / ca să | I didn't go out because it was too cold. | because | fiindcă. |
+mc | Mănânc ___ mi-e foame. | *pentru că / deși / deci / ca să | I'm eating because I'm hungry. | because | pentru că. |
+tr | I'm tired because I worked a lot. | Sunt obosit pentru că am muncit mult. / Sunt obosit fiindcă am lucrat mult. / Sunt obosită pentru că am muncit mult. / Sunt obosit pentru că am lucrat mult. | pentru că | pentru că = because. |
+tr | Since you're here, help me! (tu) | Dacă tot ești aici, ajută-mă! / Fiindcă ești aici, ajută-mă! / Pentru că ești aici, ajută-mă! | fiindcă / dacă tot | dacă tot = since (as it is). |
 
 ## conj-concess
 gap | ___ era obosit, a mers la petrecere. | Deși / Cu toate că | Although he was tired, he went to the party. | although | deși = although. | obwohl
@@ -95,6 +161,12 @@ mc | ___ e scump, îl cumpăr. | *Deși / Pentru că / Dacă / Deci | Although i
 mc | Cu toate ___ am învățat, n-am trecut examenul. | *că / să / ca / dacă | Although I studied, I didn't pass the exam. | cu toate … | cu toate că = although. |
 tr | Although it was raining, we went for a walk. | Deși ploua, ne-am plimbat. / Deși ploua, am ieșit la plimbare. / Cu toate că ploua, ne-am plimbat. | deși | deși = although. |
 tr | Even if you don't want to, you have to come. | Chiar dacă nu vrei, trebuie să vii. | chiar dacă | chiar dacă = even if. | | x: deși, că
+gap | ___ e bolnav, merge la serviciu. | Deși / Cu toate că | Although he's ill, he goes to work. | although | deși. |
+gap | Vin chiar ___ e târziu. | dacă | I'll come even if it's late. | even if | chiar dacă. |
+mc | ___ am dormit mult, sunt obosit. | *Deși / Fiindcă / Ca / Deci | Although I slept a lot, I'm tired. | although | deși. |
+mc | Chiar ___ nu-ți place, mănâncă! | *dacă / că / să / deși | Even if you don't like it, eat! | even if | chiar dacă. |
+tr | Although it was late, they kept talking. | Deși era târziu, au continuat să vorbească. / Cu toate că era târziu, au continuat să vorbească. | deși | deși = although. |
+tr | Even if it's expensive, I want it. | Chiar dacă e scump, îl vreau. / Chiar dacă este scump, îl vreau. | chiar dacă | chiar dacă = even if. | | x: deși, că
 
 ## conj-time
 gap | ___ eram mic, locuiam la țară. | Când | When I was little, I lived in the countryside. | when | când = when. |
@@ -103,6 +175,12 @@ mc | ___ am mâncat, am ieșit la plimbare. | *După ce / Înainte să / Până 
 mc | ___ eu gătesc, tu pui masa. | *În timp ce / După ce / Până / Înainte să | While I cook, you set the table. | while | în timp ce = while. |
 tr | Call me when you arrive. | Sună-mă când ajungi. / Dă-mi un telefon când ajungi. | când | când + the present for the future. |
 tr | I read while I wait. | Citesc în timp ce aștept. | în timp ce | în timp ce = while. | | x: după, până
+gap | ___ ce termin, te sun. | După | After I finish, I'll call you. | after | după ce. |
+gap | Spală-te pe mâini ___ să mănânci! | înainte | Wash your hands before you eat! | before | înainte să. |
+mc | ___ ajungi acasă, scrie-mi! | *Când / După / În timp / Înainte | When you get home, text me! | when | când. |
+mc | Am așteptat ___ a venit autobuzul. | *până / până să / în timp / înainte | I waited until the bus came. | until | până a venit. |
+tr | I'll wait until you're ready. (tu) | Aștept până ești gata. / Te aștept până ești gata. / Aștept până când ești gata. | până | până = until. |
+tr | After we arrived, it started to rain. | După ce am ajuns, a început să plouă. / După ce am sosit, a început să plouă. | după ce | după ce = after. |
 
 ## conj-daca
 gap | ___ ai timp, vino la noi. | Dacă | If you have time, come over. | if | dacă = if. |
@@ -111,6 +189,12 @@ mc | Mă întreb ___ e acasă. | *dacă / că / să / ca | I wonder whether he's
 mc | ___ plouă, rămânem acasă. | *Dacă / Deși / Deci / Ca | If it rains, we'll stay at home. | if | dacă = if. |
 tr | Ask him if he wants a coffee. | Întreabă-l dacă vrea o cafea. / Întreabă-l dacă vrea cafea. | whether = dacă | dacă. | | x: că, să
 tr | If you want, we can go. | Dacă vrei, putem merge. / Dacă vrei, putem să mergem. | dacă | dacă = if. | | x: deși, că
+gap | Te sun ___ am vești. | dacă | I'll call you if I have news. | if | dacă. |
+gap | M-a întrebat ___ sunt căsătorit. | dacă | He asked me whether I'm married. | whether | dacă. |
+mc | ___ ești obosit, culcă-te. | *Dacă / Să / Ca / Deci | If you're tired, go to bed. | if | dacă. |
+mc | Nu sunt sigur ___ e bine. | *dacă / să / ca / ca să | I'm not sure whether it's right. | whether | dacă. |
+tr | If it's nice tomorrow, we'll go to the beach. | Dacă e frumos mâine, mergem la plajă. / Dacă mâine e frumos, mergem la plajă. / Dacă e vreme frumoasă mâine, mergem la plajă. | dacă + present | dacă e frumos. |
+tr | I don't know if I can. | Nu știu dacă pot. | dacă = whether | dacă. | | x: că, să
 
 ## conj-result
 gap | Era târziu, ___ am luat un taxi. | așa că / deci | It was late, so we took a taxi. | so | așa că / deci = so. |
@@ -119,6 +203,12 @@ mc | Nu am bani, ___ nu pot să vin. | *deci / deși / pentru că / dacă | I ha
 mc | A plouat atât de mult ___ s-a inundat strada. | *încât / deci / așa / pentru că | It rained so much that the street flooded. | so … that | atât de … încât. |
 tr | I'm hungry, so I'm making a sandwich. | Mi-e foame, așa că îmi fac un sandviș. / Mi-e foame, deci îmi fac un sandviș. / Îmi e foame, așa că îmi fac un sandviș. | așa că | așa că = so. |
 tr | So you're from Germany! | Deci ești din Germania! / Deci sunteți din Germania! | deci | deci = so (drawing a conclusion). | Du bist also aus Deutschland! | x: așa, încât
+gap | Am pierdut trenul, ___ am venit cu taxiul. | așa că / deci | I missed the train, so I came by taxi. | so | așa că. |
+gap | Era atât de cald ___ n-am putut dormi. | încât | It was so hot that I couldn't sleep. | so … that | încât. |
+mc | E târziu, ___ hai acasă. | *deci / deși / fiindcă / încât | It's late, so let's go home. | so | deci. |
+mc | Vorbea atât de repede ___ nu înțelegeam nimic. | *încât / deci / așa că / fiindcă | He spoke so fast that I didn't understand anything. | so … that | încât. |
+tr | It was raining, so we stayed at home. | Ploua, așa că am stat acasă. / Ploua, deci am stat acasă. / Ploua, așa că am rămas acasă. | așa că | așa că = so. |
+tr | The film was so long that I fell asleep. | Filmul a fost atât de lung încât am adormit. / Filmul era atât de lung încât am adormit. | atât de … încât | încât. |
 
 ## ff-en
 mc | Care este situația actuală? | *What is the current situation? / What is the real situation? / What is the situation in fact? / What is the final situation? | | actual ≠ actual | actual = current, present-day. "Actually" = de fapt. |
@@ -133,6 +223,12 @@ gap | Am citit un articol într-o ___. | revistă | I read an article in a magaz
 gap | ___, nu am timp mâine. | De fapt | Actually, I don't have time tomorrow. | actually | actually = de fapt; actual = current. |
 tr | I'm going to the library. | Merg la bibliotecă. | library ≠ librărie | library = bibliotecă. | | x: librărie, în
 tr | Eventually, he understood. | În cele din urmă, a înțeles. / Până la urmă, a înțeles. / În final, a înțeles. | eventually ≠ eventual | eventually = în cele din urmă. |
+mc | Facem o excursie în weekend. | *We're going on a trip at the weekend. / We're making an excuse at the weekend. / We're going for a walk at the weekend. / We're having an exam at the weekend. | | excursie | excursie = a trip, an outing. |
+mc | Am o problemă cu actualizarea aplicației. | *I have a problem with updating the app. / I have a problem with the actual app. / I have a problem with activating the app. / I have a problem with the current app. | | actualizare | actualizare = an update (actual = current). |
+mc | Ea e foarte simpatică. | *She is very nice. / She is very sympathetic. / She is very sad. / She is very sensitive. | | simpatic | simpatic = nice, likeable (not sympathetic = înțelegător). |
+mc | Am un abonament la sală. | *I have a gym membership. / I have a subscription to a newspaper. / I have an appointment at the gym. / I have a gym class. | | abonament | abonament = subscription, membership, a season ticket. |
+gap | Ce ___! Ne-am întâlnit din nou. | coincidență | What a coincidence! We met again. | coincidence | coincidență (true friend). |
+tr | I'm very sensitive to the cold. | Sunt foarte sensibil la frig. / Sunt foarte sensibilă la frig. | sensitive = sensibil | sensibil = sensitive (sensible = rezonabil). | | x: rezonabil, de
 
 ## ff-de
 mc | Am chef de o plimbare. | *I feel like going for a walk. / My boss wants a walk. / I have a cook for the walk. / I'm tired of walking. | | chef ≠ Chef | chef = mood, desire (a avea chef de = to feel like). Boss = șef. | Chef = șef
@@ -145,3 +241,9 @@ gap | ___ meu e în concediu. | Șeful | My boss is on holiday. | boss (not chef
 gap | Am stat trei nopți la o ___ la munte. | pensiune | We stayed three nights at a guesthouse in the mountains. | guesthouse | guesthouse = pensiune; pensie = retirement pension. | Pension = pensiune
 tr | I don't feel like working. | Nu am chef de muncă. / N-am chef de muncă. / Nu am chef să lucrez. / N-am chef să lucrez. | to feel like = a avea chef | a avea chef de / să. | Ich habe keine Lust zu arbeiten.
 tr | I have an appointment at ten. | Am o programare la ora zece. / Am o programare la zece. | appointment = programare | programare = Termin. | Ich habe um zehn einen Termin. | x: termen, un
+mc | Am făcut o probă la croitor. | *I had a fitting at the tailor's. / I had a rehearsal at the tailor's. / I had a test at the tailor's. / I had a problem at the tailor's. | | probă | probă = a fitting, a sample (Probe = repetiție). |
+mc | Am un concediu de două săptămâni. | *I have two weeks' holiday. / I have a two-week course. / I have two weeks' notice. / I have a two-week concert. | | concediu | concediu = time off, holiday (not Kündigung = demisie / concediere). |
+mc | Mi-a dat un cadou frumos. | *He gave me a nice present. / He gave me a nice cadre. / He gave me a nice frame. / He gave me a nice card. | | cadou | cadou = a present (Geschenk). |
+mc | Fiica mea face sport la gimnaziu. | *My daughter does sport at middle school. / My daughter does sport at grammar school. / My daughter does sport at the gym. / My daughter does sport at the stadium. | | gimnaziu | gimnaziu = middle school (Gymnasium = liceu). |
+gap | Am uitat ___ de vineri. | termenul | I forgot Friday's deadline. | deadline (Termin ≠ termen) | termen = a deadline; Termin = programare. | Frist = termen
+tr | My son is at secondary school. (Gymnasium) | Fiul meu e la liceu. / Fiul meu este la liceu. | Gymnasium = liceu | liceu = Gymnasium; gimnaziu = middle school. | Mein Sohn ist auf dem Gymnasium. | x: gimnaziu, sală

@@ -9,7 +9,7 @@ Goal: the same trainer without any AI at runtime, so it runs without a Claude su
 | 1 | Separate private repository, copied from Exersez with its history | done (Dec 2026) |
 | 2 | No runtime AI, progress on the device, installable offline web app (PWA) | done (Dec 2026) |
 | 3 | Offline dictionary and verb tables from Wiktionary | done (Dec 2026) |
-| 4 | A pre-built exercise bank (written once with AI help, checked, stored in the repo) | first pass done (Dec 2026): 700 exercises |
+| 4 | A pre-built exercise bank (written once with AI help, checked, stored in the repo) | second pass done (Dec 2026): 1,390 exercises, at least 12 per rule |
 | 5 | Local grading: several accepted answers per exercise, "I was right" to overrule a verdict | next |
 | 6 | Read/Listen libraries (pre-written texts with questions) and scripted role-plays for Talk | |
 | 7 | Hosting on a free static host, update flow | |
@@ -44,7 +44,7 @@ Tests: `tests/offline.test.js` (plus the inherited suite).
 
 ## Step 4: the exercise bank
 
-The exercises are written in plain text, one per line, in `data/bank/*.txt` (pronouns, verbs, nouns, linking words and false friends), under a `## rule-key` heading per rule. `scripts/build-bank.js` checks every line and writes `app/data/bank.js` (`window.RO_BANK`, about 240 KB) and `data/bank-report.txt` (count per rule and type); nothing is written when a line is wrong. Format (fields separated by `|`, alternatives by ` / `):
+The exercises are written in plain text, one per line, in `data/bank/*.txt` (pronouns, verbs, nouns, linking words and false friends), under a `## rule-key` heading per rule. `scripts/build-bank.js` checks every line and writes `app/data/bank.js` (`window.RO_BANK`, about 450 KB) and `data/bank-report.txt` (count per rule and type); nothing is written when a line is wrong. Format (fields separated by `|`, alternatives by ` / `):
 
 ```
 gap | Am dat cartea ___. | fetei | I gave the book to the girl. | fata (dative) | explanation | German (optional)
@@ -55,7 +55,7 @@ tr  | English | Romanian / other Romanian | hint | explanation | German | x: wro
 
 `gap+prep-gen` adds a second rule. `x:` (translations only) gives 2–3 wrong words, so the sentence can also be a word-tile exercise. The check refuses unknown rules, a cedilla ş/ţ, a gap without exactly one `___`, a multiple choice without exactly one `*` or with repeated options, a translation without end punctuation, a distractor that is a word of the answer, and the same sentence twice.
 
-First pass: 700 exercises, at least 6 for each of the 115 rules (2 gap, 2 multiple choice, 2 translations, most with distractors; false friends 12 each), written to the rules' descriptions and checked by reading. Multiple-choice distractors are chosen so that none of them also makes a correct sentence for the English given.
+First pass: 700 exercises, 6 for each of the 115 rules. Second pass (Dec 2026): 6 more per rule, so 1,390 in all: at least 12 per rule (4 gap, 4 multiple choice, 4 translations, most with distractors; false friends 18 each), written to the rules' descriptions and checked by reading. The report lists any rule with fewer than 12 (`THIN` in the build script). Multiple-choice distractors are chosen so that none of them also makes a correct sentence for the English given.
 
 In the app (without an AI):
 - `loadBank()` loads the file at start-up (a script tag, works from `file://`); sessions that start before it has loaded wait for it.
@@ -66,7 +66,7 @@ In the app (without an AI):
 - Speak takes its sentences from the bank too.
 - The 12 + 8 built-in exercises stay as a last resort if the bank file is missing.
 
-Still to do: more exercises per rule (a dozen or more, so a rule doesn't come back to the same sentence within a few weeks), mini-texts with a question (with step 6), and writing tasks with a model answer for the Deep tier.
+Still to do: more exercises for the rules that come up most (20 or more, so a common rule doesn't repeat a sentence within a few weeks), mini-texts with a question (with step 6), and writing tasks with a model answer for the Deep tier.
 
 Tests: `tests/bank.test.js`.
 

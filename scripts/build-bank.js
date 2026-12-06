@@ -90,10 +90,11 @@ for (const file of files) {
 
 // Report: exercises per rule and type.
 const per = {}; for (const it of items) for (const k of it.rules) { per[k] = per[k] || { gap: 0, mc: 0, translate: 0, tiles: 0 }; per[k][it.type]++; if (it.x) per[k].tiles++ }
-const thin = [...RULES].filter(k => !per[k] || per[k].gap + per[k].mc + per[k].translate < 4);
+const THIN = 12; // the report lists rules with fewer exercises than this
+const thin = [...RULES].filter(k => !per[k] || per[k].gap + per[k].mc + per[k].translate < THIN);
 const report = [`Exercise bank: ${items.length} exercises in ${files.length} files, ${Object.keys(per).length} of ${RULES.size} rules.`,
   `By type: gap ${items.filter(i => i.type === 'gap').length}, mc ${items.filter(i => i.type === 'mc').length}, translate ${items.filter(i => i.type === 'translate').length} (${items.filter(i => i.x).length} also as tiles).`,
-  thin.length ? `Rules with fewer than 4 exercises: ${thin.join(', ')}` : 'Every rule has at least 4 exercises.', '',
+  thin.length ? `Rules with fewer than ${THIN} exercises: ${thin.join(', ')}` : `Every rule has at least ${THIN} exercises.`, '',
   'rule\tgap\tmc\ttranslate\ttiles', ...[...RULES].map(k => [k, ...(per[k] ? [per[k].gap, per[k].mc, per[k].translate, per[k].tiles] : [0, 0, 0, 0])].join('\t'))].join('\n');
 
 if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s); nothing written.`); process.exit(1) }
