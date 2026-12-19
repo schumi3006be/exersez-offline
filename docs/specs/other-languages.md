@@ -107,7 +107,7 @@ and, for UI items, a 360×740 screenshot (light and dark).
    `tests/journey.test.js`, the journey parts of `build-site.js`, CLAUDE.md and `docs/specs/journey.md` (note that
    it lives on in Exersez). `P.jStep`/`P.journeyCount` stay in `normalize()` untouched, so progress imported from
    Exersez keeps them and a later export gives them back. Words saved with `ctx.src='journey'` keep working. (M)
-4. **`LANG` settings object** with the Romanian values; replace the hard-coded `ro-RO`, `/^ro/`, `DICT_LANG`,
+4. ~~**`LANG` settings object**~~ — done 19 Dec 2026 (`tests/lang-settings.test.js` compares answer checks, word splits and look-ups with the version before; only change: words with letters outside Romanian's alphabet, like *café*, are no longer cut). Content and AI prompts still say Romanian (item 10). with the Romanian values; replace the hard-coded `ro-RO`, `/^ro/`, `DICT_LANG`,
    `DIAC_RE`, `CED`, `WORD_RE`, punctuation, `ART_EXEMPT`, final-letters rule, placeholders and `lang="ro"` with
    reads from it; words as `\p{L}\p{M}`. Test: the whole suite passes unchanged. (M)
 5. **Answer-checking rules from the pack**: `articleSlip()` becomes "meaningful accent pairs and endings" driven

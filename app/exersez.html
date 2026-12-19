@@ -680,6 +680,26 @@ circle.grow{animation:ringGrow .9s cubic-bezier(.3,1.25,.5,1)}
 </nav>
 
 <script>
+/* ---------------- Language settings ----------------
+   Everything the engine needs to know about the language being learned (docs/specs/other-languages.md, item 4).
+   Romanian for now; later this object comes from the language pack (item 10). UI text stays English. */
+const LANG={
+  code:'ro', name:'Romanian', own:'Română', tts:'ro-RO',
+  special:'ăâîșțşţ',                          // letters with diacritics: "typed with diacritics", "this is target-language text"
+  fix:{'ş':'ș','Ş':'Ș','ţ':'ț','Ţ':'Ț'},       // old or wrong code points → the standard ones (cedilla → comma below)
+  punct:'.,!?;:„“”"«»()…',                    // ignored when answers are compared
+  join:'-',                                    // joins parts of one word (clitic clusters: s-a, mi-ar, dă-mi)
+  ending:2,                                    // the last letters carry grammar: no typo forgiveness there
+  noTypo:/-/,                                  // never forgive a typo in words containing this (s-a / și-a, l-aș / i-aș)
+  slip:{plain:'a', marked:'ă',                 // a final plain ↔ marked letter that is grammar (casă / casa): an error
+    exempt:['să','că','dacă','până','după','două','nouă','încă','acasă','totuși'], skip:/(ează|ească)$/},
+  say:{sample:'Bună ziua, ce mai faci?', greet:['Bună dimineața','Bună ziua','Bună seara'], writeHere:'Scrie aici…',
+    perfect:'Zi perfectă!', done:'Gata pe azi!'},
+};
+const reClass=s=>'['+String(s).replace(/[\\\]^-]/g,'\\$&')+']';
+const FIX_RE=new RegExp(reClass(Object.keys(LANG.fix).join('')||'\\u0000'),'g'), PUNCT_RE=new RegExp(reClass(LANG.punct),'g');
+const fixChars=s=>String(s).replace(FIX_RE,c=>LANG.fix[c]);
+const lower=s=>String(s).toLocaleLowerCase(LANG.code);
 /* ---------------- Content ---------------- */
 const GROUPS = [
   {name:'Pronouns & determiners', ids:['pp','dem','tt','poss','rel','neg','qw']},
@@ -2309,13 +2329,12 @@ async function initRuntimeInner(){
 /* ---------------- Helpers ---------------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CED={'ş':'ș','Ş':'Ș','ţ':'ț','Ţ':'Ț'};
-function norm(s){return String(s||'').normalize('NFC').replace(/[şŞţŢ]/g,c=>CED[c]).toLowerCase()
-  .replace(/[’‘`´]/g,"'").replace(/[–—‑]/g,'-').replace(/[.,!?;:„“”"«»()…]/g,' ').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').trim()}
+function norm(s){return lower(fixChars(String(s||'').normalize('NFC')))
+  .replace(/[’‘`´]/g,"'").replace(/[–—‑]/g,'-').replace(PUNCT_RE,' ').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').trim()}
 function fold(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'')}
 // Answer checking: typos and diacritics are shown but forgiven; a changed feminine article (-a / -ă) counts as an error.
-const DIAC_RE=/[ăâîșțşţ]/i;
-const ART_EXEMPT=new Set(['să','că','dacă','până','după','două','nouă','încă','acasă','totuși']);
+const DIAC_RE=new RegExp(reClass(LANG.special),'i');
+const ART_EXEMPT=new Set(LANG.slip?LANG.slip.exempt:[]);
 function osa(a,b){ // optimal string alignment distance, capped at 2
   if(Math.abs(a.length-b.length)>1)return 2;
   const d=[]; for(let i=0;i<=a.length;i++){d[i]=[i]} for(let j=0;j<=b.length;j++)d[0][j]=j;
@@ -2328,15 +2347,15 @@ function osa(a,b){ // optimal string alignment distance, capped at 2
 }
 function isTypo(u,a){ // u, a folded words; one slip, not in the ending (the last two letters carry the grammar)
   if(a.length<4||u.length<3)return false;
-  if(a.includes('-')||u.includes('-'))return false;   // pronoun clusters (s-a / și-a, l-aș / i-aș): one letter is the grammar
+  if(LANG.noTypo&&(LANG.noTypo.test(a)||LANG.noTypo.test(u)))return false;   // pronoun clusters (s-a / și-a, l-aș / i-aș): one letter is the grammar
   if(osa(u,a)!==1)return false;
-  return u.slice(-2)===a.slice(-2);
+  return u.slice(-LANG.ending)===a.slice(-LANG.ending);
 }
 function articleSlip(u,a,usesDiac){ // u, a normed (with diacritics); same letters, final a vs ă
-  if(a.length<3||ART_EXEMPT.has(a)||/(ează|ească)$/.test(a))return false;  // -ează / -ească are verb forms, not articles
+  const sl=LANG.slip; if(!sl||a.length<3||ART_EXEMPT.has(a)||(sl.skip&&sl.skip.test(a)))return false;  // -ează / -ească are verb forms, not articles
   const ue=u.slice(-1), ae=a.slice(-1);
-  if(ue==='ă'&&ae==='a')return true;            // added ă where the article -a belongs
-  if(ue==='a'&&ae==='ă')return usesDiac;         // left out ă: counts only if the learner types diacritics
+  if(ue===sl.marked&&ae===sl.plain)return true;   // added ă where the article -a belongs
+  if(ue===sl.plain&&ae===sl.marked)return usesDiac;   // left out ă: counts only if the learner types diacritics
   return false;
 }
 function matchOne(input,answer){
@@ -2446,15 +2465,15 @@ function weakWords(limit){
 let roVoice=null, roVoices=[];
 const VKEY='exersez-voice';
 function savedVoice(){try{return localStorage.getItem(VKEY)||''}catch(e){return ''}}
-function loadVoices(){ try{const vs=speechSynthesis.getVoices(); roVoices=vs.filter(v=>/^ro(-|_|$)/i.test(v.lang)); const want=savedVoice(); roVoice=roVoices.find(v=>v.name===want)||roVoices[0]||null}catch(e){} }
+function loadVoices(){ try{const vs=speechSynthesis.getVoices(); roVoices=vs.filter(v=>new RegExp('^'+LANG.code+'(-|_|$)','i').test(v.lang)); const want=savedVoice(); roVoice=roVoices.find(v=>v.name===want)||roVoices[0]||null}catch(e){} }
 const RATES=[[.75,'Slow'],[.92,'Relaxed'],[1,'Normal'],[1.1,'Fast']];
 function voiceRate(){return typeof P.voiceRate==='number'&&P.voiceRate>=.5&&P.voiceRate<=1.5?P.voiceRate:.92}
 function voiceHTML(){
   if(!('speechSynthesis' in window))return `<div class="label">Voice</div><p class="muted">This browser can't read text aloud.</p>`;
-  if(!roVoices.length)return `<div class="label">Voice</div><p class="muted">No Romanian voice found on this device. On Android: Settings → Text-to-speech output → Google engine → Install voice data → Romanian. Then reopen the app.</p>`;
+  if(!roVoices.length)return `<div class="label">Voice</div><p class="muted">No ${LANG.name} voice found on this device. On Android: Settings → Text-to-speech output → Google engine → Install voice data → ${LANG.name}. Then reopen the app.</p>`;
   const r=voiceRate();
   return `<div class="label">Voice</div><div class="card" style="gap:12px">
-    ${roVoices.length>1?`<div class="field"><span class="label">Romanian voice on this device</span><div class="seg vlist" role="group" aria-label="Voice">${roVoices.map((v,i)=>`<button data-act="voicePick" data-i="${i}" aria-pressed="${v===roVoice}">${esc(v.name.replace(/\s*\(.*?\)\s*/g,' ').trim()||'Voice '+(i+1))}${v.localService===false?' · online':''}</button>`).join('')}</div></div>`:`<p class="tmeta">Voice: ${esc(roVoice.name)}. Install more Romanian voices in your phone's text-to-speech settings to choose between them.</p>`}
+    ${roVoices.length>1?`<div class="field"><span class="label">${LANG.name} voice on this device</span><div class="seg vlist" role="group" aria-label="Voice">${roVoices.map((v,i)=>`<button data-act="voicePick" data-i="${i}" aria-pressed="${v===roVoice}">${esc(v.name.replace(/\s*\(.*?\)\s*/g,' ').trim()||'Voice '+(i+1))}${v.localService===false?' · online':''}</button>`).join('')}</div></div>`:`<p class="tmeta">Voice: ${esc(roVoice.name)}. Install more Romanian voices in your phone's text-to-speech settings to choose between them.</p>`}
     <div class="field"><span class="label">Speed</span><div class="seg vrate" role="group" aria-label="Speed">${RATES.map(([v,l])=>`<button data-act="voiceRate" data-r="${v}" aria-pressed="${Math.abs(v-r)<.01}">${l}</button>`).join('')}</div></div>
     <button class="btn small secondary" data-act="voiceTest" style="align-self:flex-start">▶ Test the voice</button>
     <p class="tmeta">“Slow” buttons in listening exercises play at about two thirds of this speed. The voice choice is kept per device; the speed follows you.</p></div>`;
@@ -2462,7 +2481,7 @@ function voiceHTML(){
 if('speechSynthesis' in window){loadVoices(); speechSynthesis.onvoiceschanged=()=>{const had=!!roVoice, n=roVoices.length; loadVoices(); if((had!==!!roVoice&&(view==='home'||view==='words'||view==='daily'))||(view==='progress'&&n!==roVoices.length&&!userIsTyping()))render()}}
 function speak(text,rate){
   if(!('speechSynthesis' in window)||!text)return;
-  try{speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ro-RO'; if(roVoice)u.voice=roVoice; u.rate=rate||voiceRate(); speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=LANG.tts; if(roVoice)u.voice=roVoice; u.rate=rate||voiceRate(); speechSynthesis.speak(u)}catch(e){}
 }
 const listeningOn=()=>P.audio && !!roVoice;
 const AUDIO_ON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
@@ -2497,7 +2516,7 @@ function appearanceHTML(){
   return `<div class="inner" style="gap:14px"><div class="lem"><span style="font-family:var(--ui);font-size:1.2rem;font-weight:700">Appearance</span><button class="close" data-act="closeSheet">Close</button></div>
     <div class="themes" role="radiogroup" aria-label="Theme">${opt('device','Follow device','#FBF3E8','#1A1314')}${opt('light','Light','#FBF3E8','#F3D9C4')}${opt('dark','Dark','#1A1314','#3A2826')}</div>
     <p class="tmeta">${m==='device'?'Switches with your phone: light by day, dark when Android is in dark mode.':m==='light'?'Always light, whatever the phone is set to.':'Always dark, whatever the phone is set to.'}</p>
-    <button class="switchrow" role="switch" aria-checked="${!!P.audio}" data-act="audioToggle"><span><b>Read Romanian aloud</b><small>${roVoice?'Voice on this device: '+esc(roVoice.name):'Needs a Romanian text-to-speech voice'}</small></span><span class="switch" aria-hidden="true"></span></button>
+    <button class="switchrow" role="switch" aria-checked="${!!P.audio}" data-act="audioToggle"><span><b>Read ${LANG.name} aloud</b><small>${roVoice?'Voice on this device: '+esc(roVoice.name):'Needs a '+LANG.name+' text-to-speech voice'}</small></span><span class="switch" aria-hidden="true"></span></button>
     ${roVoices.length?`<div class="field"><span class="label">Voice speed</span><div class="seg vrate" role="group" aria-label="Speed">${RATES.map(([v,l])=>`<button data-act="voiceRate" data-r="${v}" aria-pressed="${Math.abs(v-r)<.01}">${l}</button>`).join('')}</div></div>`:''}
     <div class="field"><span class="label">Text size</span><div class="seg tsize" role="group" aria-label="Text size">${SIZES.map(([v,l])=>`<button data-act="textSize" data-s="${v}" aria-pressed="${textSize()===v}">${l}</button>`).join('')}</div></div>
     <button class="switchrow" role="switch" aria-checked="${solidBars()}" data-act="solidBars"><span><b>Solid bars</b><small>Less glass: the top bar, tab bar and sheets get a plain background</small></span><span class="switch" aria-hidden="true"></span></button>
@@ -2541,7 +2560,7 @@ function contrastsHTML(){
   return `<div class="stack"><div class="sbar"><button class="quit" data-act="tab" data-v="practice">‹ Practice</button></div><h2 class="h2">Contrast sets</h2>
     <p class="muted">Two rules you know on their own, mixed so that each sentence makes you choose. Once you know both sides of a pair, it also turns up in the daily set.</p>
     ${CONTRASTS.map(c=>{const ready=contrastReady(c), st=P.contrasts[c.id], todo=c.rules.filter(k=>!ruleLearned(k));
-      return `<button class="rowcard contrast" data-act="contrastGo" data-c="${c.id}"><span><b>${esc(c.label)}</b><small lang="ro" class="rotxt">${esc(c.ex)}</small>
+      return `<button class="rowcard contrast" data-act="contrastGo" data-c="${c.id}"><span><b>${esc(c.label)}</b><small lang="${LANG.code}" class="rotxt">${esc(c.ex)}</small>
         <small>${ready?(st&&st.seen?`${Math.round(st.correct/st.seen*100)}% right in ${st.seen} · last ${fmtAgo(st.last,now)}`:'Ready to mix'):`Learn first: ${todo.map(k=>esc(RULES[k].label)).join(', ')}`}</small></span>
         ${ready?'<span class="pill">Ready</span>':''}<span class="chev" aria-hidden="true">›</span></button>`}).join('')}
   </div>`;
@@ -2900,7 +2919,7 @@ Reply with only JSON: {"items":[{"i":number,"ro":"…","en":"…"}]}`;
 }
 // Replace the form with ___ when it occurs exactly once as a whole word (or phrase); otherwise null.
 function nounGapSentence(ro,form,lemma){
-  ro=String(ro).normalize('NFC').replace(/[şŞţŢ]/g,c=>CED[c]).trim(); if(ro.length>140)return null;
+  ro=fixChars(String(ro).normalize('NFC')).trim(); if(ro.length>140)return null;
   const esc2=form.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const re=new RegExp('(^|[^\\p{L}])('+esc2+')(?=$|[^\\p{L}])','giu');
   const hits=[...ro.matchAll(re)]; if(hits.length!==1||hits[0][2].toLowerCase()!==form.toLowerCase())return null;
@@ -3175,10 +3194,10 @@ function render(){
   else if(view==='session')renderSession();
   syncHistory();
 }
-function greeting(){const h=new Date().getHours(); return h<11?'Bună dimineața':h<18?'Bună ziua':'Bună seara'}
+function greeting(){const h=new Date().getHours(), g=LANG.say.greet; return h<11?g[0]:h<18?g[1]:g[2]}
 function audioNote(){
   if(!P.audio)return `<p class="tmeta">Turn audio on to get listening exercises.</p>`;
-  if(!roVoice)return `<p class="tmeta">For listening exercises, add a Romanian voice in your phone's text-to-speech settings.</p>`;
+  if(!roVoice)return `<p class="tmeta">For listening exercises, add a ${LANG.name} voice in your phone's text-to-speech settings.</p>`;
   return '';
 }
 function topicRow(t){
@@ -3353,7 +3372,7 @@ function renderSession(){
     return;
   }
   if(item.type==='listen'&&!P.audio&&!S.answered){
-    item.type='translate'; item.instruction='Translate into Romanian'; item.hint=item.hint?('Starts with: '+item.hint):''; item.en='';
+    item.type='translate'; item.instruction='Translate into '+LANG.name; item.hint=item.hint?('Starts with: '+item.hint):''; item.en='';
     if(S.kind==='daily'&&P.daily&&P.daily.items[S.idx]){P.daily.items[S.idx]=cleanItem(item); save()}
   }
   const comboN=S.kind==='daily'&&P.daily?(P.daily.combo||0):0;
@@ -3362,15 +3381,15 @@ function renderSession(){
   let body='', instr=item.instruction;
   if(item.type==='mc'){
     const hasBlank=item.prompt.includes('___');
-    const isRo=hasBlank||!!item.passage||/[ăâîșțşţ]/i.test(item.prompt)||norm(item.prompt)===norm(item.ro);
-    body=`${item.passage?`<div class="para" style="display:flex;gap:10px;align-items:flex-start"><p class="passage" lang="ro" style="flex:1;min-width:0">${esc(item.passage)}</p><button class="speak" data-act="sayText" data-text="${esc(item.passage)}" aria-label="Listen to the text">${SPEAK_SVG}</button></div>`:''}<p class="sentence${isRo?'':' en'}">${blanked(item.prompt)}</p>${item.en&&hasBlank?`<p class="en">${lkText(item,item.en)}</p>`:''}
+    const isRo=hasBlank||!!item.passage||DIAC_RE.test(item.prompt)||norm(item.prompt)===norm(item.ro);
+    body=`${item.passage?`<div class="para" style="display:flex;gap:10px;align-items:flex-start"><p class="passage" lang="${LANG.code}" style="flex:1;min-width:0">${esc(item.passage)}</p><button class="speak" data-act="sayText" data-text="${esc(item.passage)}" aria-label="Listen to the text">${SPEAK_SVG}</button></div>`:''}<p class="sentence${isRo?'':' en'}">${blanked(item.prompt)}</p>${item.en&&hasBlank?`<p class="en">${lkText(item,item.en)}</p>`:''}
       <div class="opts${item.options.some(o=>String(o).length>18)?' one':''}">${shuffleOnce(item,'_opts',item.options).map((o,i)=>`<button class="opt${isEnglishText(o)?' en':''}" data-act="mc" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
   } else if(item.type==='gap'){
     body=`<p class="sentence">${blanked(item.prompt)}</p>${item.en?`<p class="en">${lkText(item,item.en)}</p>`:''}
-      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ro" placeholder="Type the missing word"></form>`;
+      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" placeholder="Type the missing word"></form>`;
   } else if(item.type==='word'){
     body=`<p class="sentence en">${esc(item.prompt)}</p>
-      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ro" placeholder="In Romanian"></form>`;
+      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" placeholder="In ${LANG.name}"></form>`;
   } else if(item.type==='tiles'){
     const tiles=shuffleOnce(item,'_tiles',item.tiles);
     body=`<p class="sentence en">${lkText(item,item.prompt)}</p>
@@ -3379,16 +3398,16 @@ function renderSession(){
   } else if(item.type==='listen'){
     instr=instr||'Type what you hear';
     body=`<div class="play"><button class="playbtn" data-act="listen">${SPEAK_SVG} Play</button><button class="playbtn slow" data-act="listenSlow">Slower</button></div>
-      <textarea class="answer" id="ans" autocapitalize="sentences" spellcheck="false" lang="ro" placeholder="Write the Romanian sentence you hear"></textarea>`;
+      <textarea class="answer" id="ans" autocapitalize="sentences" spellcheck="false" lang="${LANG.code}" placeholder="Write the ${LANG.name} sentence you hear"></textarea>`;
     if(!item.hint&&item.prompt)item.hint=item.prompt;
   } else if(item.type==='nform'){
     const n=item.noun;
     body=`<p class="verbhead">${esc(n.l)}<small>${esc(NGEN[NOUNS[n.l][NF.g]])} · ${esc(nounGloss(n.l))}</small></p><p class="ncue">${esc(NCELL[n.cell].cue)}</p>
-      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ro" placeholder="Type the form"></form>`;
+      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" placeholder="Type the form"></form>`;
   } else if(item.type==='ngap'){
     const n=item.noun;
     body=`<p class="sentence">${blanked(item.prompt)}</p>${item.en?`<p class="en">${esc(item.en)}</p>`:''}<p class="ncue"><span class="ex">${esc(n.l)}</span> · ${esc(NCELL[n.cell].cue)}</p>
-      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ro" placeholder="Type the form"></form>`;
+      <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" placeholder="Type the form"></form>`;
   } else if(item.type==='nal'){
     item._opts=item.options;
     body=`<p class="sentence">${blanked(item.prompt)}</p>${item.en?`<p class="en">${esc(item.en)}</p>`:''}
@@ -3396,23 +3415,23 @@ function renderSession(){
   } else if(item.type==='ntable'){
     const n=item.noun;
     body=`<p class="verbhead">${esc(n.l)}<small>${esc(NGEN[NOUNS[n.l][NF.g]])} · ${esc(nounGloss(n.l))}</small></p>
-      <div class="conjtbl" id="conjtbl">${n.cells.map((c,i)=>`<label for="c${i}">${esc(NCELL[c].cue)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ro" autocomplete="off">`).join('')}</div>`;
+      <div class="conjtbl" id="conjtbl">${n.cells.map((c,i)=>`<label for="c${i}">${esc(NCELL[c].cue)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" autocomplete="off">`).join('')}</div>`;
   } else if(item.type==='conj'){
     const t=TENSES[item.tense]; const labels=t.persons||PERSONS;
     instr=`Conjugate in the ${t.label.toLowerCase()}`;
     body=`<p class="verbhead">${esc(item.verb)}<small>${esc(item.verbEn)}</small></p>
-      <div class="conjtbl" id="conjtbl">${labels.map((l,i)=>`<label for="c${i}">${esc(l)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ro" autocomplete="off">`).join('')}</div>`;
+      <div class="conjtbl" id="conjtbl">${labels.map((l,i)=>`<label for="c${i}">${esc(l)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" autocomplete="off">`).join('')}</div>`;
   } else if(item.type==='write'){
     body=`<p class="sentence en">${esc(item.prompt)}</p>
-      <textarea class="answer write" id="ans" rows="6" autocapitalize="sentences" spellcheck="false" lang="ro" placeholder="Scrie aici…"></textarea>
+      <textarea class="answer write" id="ans" rows="6" autocapitalize="sentences" spellcheck="false" lang="${LANG.code}" placeholder="${esc(LANG.say.writeHere)}"></textarea>
       <p class="tmeta">No right or wrong here: finishing it counts. Claude corrects it with as few changes as possible.</p>`;
   } else if(item.type==='fix'){
     instr=instr||'Correct this sentence';
     body=`<p class="sentence">${esc(item.prompt)}</p>${item.en?`<p class="en">${esc(item.en)}</p>`:''}
-      <textarea class="answer" id="ans" autocapitalize="sentences" spellcheck="false" lang="ro">${esc(item.prompt)}</textarea>`;
+      <textarea class="answer" id="ans" autocapitalize="sentences" spellcheck="false" lang="${LANG.code}">${esc(item.prompt)}</textarea>`;
   } else {
     body=`<p class="sentence en">${lkText(item,item.prompt)}</p>
-      <textarea class="answer" id="ans" autocapitalize="sentences" spellcheck="false" lang="ro" placeholder="Write it in Romanian"></textarea>`;
+      <textarea class="answer" id="ans" autocapitalize="sentences" spellcheck="false" lang="${LANG.code}" placeholder="Write it in ${LANG.name}"></textarea>`;
   }
   const check=(item.type==='mc'||item.type==='nal')?'':`<button class="btn primary" id="checkBtn" data-act="check" style="text-align:center">Check</button>`;
   v.innerHTML=`<div class="stack exstack">${bar}${banner}
@@ -3435,7 +3454,7 @@ function renderSession(){
   S.renderedIdx=S.idx;
   if(S.retry&&S.retry.idx===S.idx)renderRetry(false);
 }
-function isEnglishText(t){ t=String(t); return !/[ăâîșțşţ]/i.test(t)&&/\b(the|an?|is|are|was|were|I|you|he|she|it|we|they|to|of|in|and|will|my|at|on|for|with|this|that|have|has|do|does)\b/.test(t) }
+function isEnglishText(t){ t=String(t); return !DIAC_RE.test(t)&&/\b(the|an?|is|are|was|were|I|you|he|she|it|we|they|to|of|in|and|will|my|at|on|for|with|this|that|have|has|do|does)\b/.test(t) }
 function shuffleOnce(item,key,arr){ if(!item[key])item[key]=shuffle(arr); return item[key] }
 
 const RETRY_TYPES=['gap','word','translate','fix','listen','nform','ngap'];   // typed answers get one more try before the reveal
@@ -3865,7 +3884,7 @@ function writeFeedbackHTML(item,res,given){
   if(res.ungraded) h+=`<p class="tmeta">Claude isn't available right now, so your text wasn't corrected. It still counts.</p>`;
   if(res.correct&&norm(res.correct)!==norm(given)){
     const d=diffHTML(given,res.correct);
-    h+=d.noisy?`<p><span class="dl">Corrected</span></p><p class="ro" lang="ro">${esc(res.correct)}</p>`:`<div class="diff"><p><span class="dl">You wrote</span><span class="ro">${d.mine}</span></p><p><span class="dl">Corrected</span><span class="ro">${d.fixed}</span></p></div>`;
+    h+=d.noisy?`<p><span class="dl">Corrected</span></p><p class="ro" lang="${LANG.code}">${esc(res.correct)}</p>`:`<div class="diff"><p><span class="dl">You wrote</span><span class="ro">${d.mine}</span></p><p><span class="dl">Corrected</span><span class="ro">${d.fixed}</span></p></div>`;
   }
   h+=editsHTML(res.edits);
   if(slips.length) h+=`<p class="note"><b>Small slips (not counted):</b> ${slips.map(e=>`<span class="ex">${esc(e.from)}</span> → <span class="ex">${esc(e.to)}</span>`).join(', ')}</p>`;
@@ -4161,7 +4180,7 @@ Write a short, warm, honest coach note in English. Reply with only this JSON:
 function reportHTML(){
   const R=CHAT.report; if(!R)return '';
   const note=R.note==='loading'?`<p class="typing">Writing your coach note…</p>`:R.note?`<div class="coach"><p>${esc(R.note.well)}</p>
-    ${R.note.keep?`<div class="keep"><span class="dl">A phrase to keep</span><div class="full"><span lang="ro">${esc(R.note.keep.ro)}</span><button class="speak" data-act="sayText" data-text="${esc(R.note.keep.ro)}" aria-label="Listen">${SPEAK_SVG}</button></div>${R.note.keep.en?`<span class="tmeta">${esc(R.note.keep.en)}</span>`:''}</div>`:''}
+    ${R.note.keep?`<div class="keep"><span class="dl">A phrase to keep</span><div class="full"><span lang="${LANG.code}">${esc(R.note.keep.ro)}</span><button class="speak" data-act="sayText" data-text="${esc(R.note.keep.ro)}" aria-label="Listen">${SPEAK_SVG}</button></div>${R.note.keep.en?`<span class="tmeta">${esc(R.note.keep.en)}</span>`:''}</div>`:''}
     ${R.note.next?`<p><b>Next time:</b> ${esc(R.note.next)}</p>`:''}</div>`:'';
   const items=R.picks.map(p=>{const t=CHAT.turns[p.i]; if(!t||!t.check)return ''; const errs=chatErrs(t); const d=diffHTML(t.text,t.check.corrected);
     return `<li><span class="dl">You wrote</span><span class="ro">${esc(t.text)}</span><span class="dl">Better</span><span class="ro">${d.noisy?esc(t.check.corrected):d.fixed}</span>${p.n>1?`<span class="tmeta">This kind of mistake came up ${p.n} times.</span>`:''}${t.check.edits?editsHTML(errs):''}</li>`}).join('');
@@ -4182,18 +4201,18 @@ function renderChat(scrollDown=true){
   const seen=CHAT.seen||0, pop=i=>i>=seen?' pop':'';
   let lastMe=-1; CHAT.turns.forEach((t,i)=>{if(t.role==='me'&&t.check)lastMe=i});
   const bubbles=CHAT.turns.map((t,i)=>{
-    if(t.role==='ai') return `<div class="bubble ai${pop(i)}"><span class="ro tappable" data-act="tapText" lang="ro">${esc(t.ro)}</span><div class="tools"><button data-act="say" data-i="${i}">Listen</button>${t.en?`<button data-act="tr" data-i="${i}">${t.showEn?'Hide translation':'Translate'}</button>`:''}</div>${t.showEn?`<span class="entr">${esc(t.en)}</span>`:''}</div>`;
+    if(t.role==='ai') return `<div class="bubble ai${pop(i)}"><span class="ro tappable" data-act="tapText" lang="${LANG.code}">${esc(t.ro)}</span><div class="tools"><button data-act="say" data-i="${i}">Listen</button>${t.en?`<button data-act="tr" data-i="${i}">${t.showEn?'Hide translation':'Translate'}</button>`:''}</div>${t.showEn?`<span class="entr">${esc(t.en)}</span>`:''}</div>`;
     let h=`<div class="bubble me${pop(i)}"><span class="ro">${esc(t.text)}</span></div>`;
     if(t.check&&(CHAT.mode==='accuracy'||CHAT.done)) h+=corrHTML(t,i,i===lastMe&&!CHAT.done);
     return h;
   }).join('');
   const err=CHAT.error?`<div class="banner">${CHAT.error==='not_available'?'Conversations need Claude, which isn\'t available on this page right now.':esc(errorCopy(CHAT.error))} ${CHAT.error!=='not_available'?'<button class="rulelink" data-act="chatRetry">Try again</button>':''}</div>`:'';
   // The chat ended (by him or the partner) while he was still writing: keep that text below the report.
-  const left=CHAT.done&&(CHAT.draft||'').trim()?`<section class="card leftover"><p class="label">You were still writing</p><p class="ro" lang="ro">${esc(CHAT.draft.trim())}</p><div class="row"><button class="btn small secondary" data-act="copyDraft">Copy</button><span class="tmeta" id="copyMsg"></span></div></section>`:'';
+  const left=CHAT.done&&(CHAT.draft||'').trim()?`<section class="card leftover"><p class="label">You were still writing</p><p class="ro" lang="${LANG.code}">${esc(CHAT.draft.trim())}</p><div class="row"><button class="btn small secondary" data-act="copyDraft">Copy</button><span class="tmeta" id="copyMsg"></span></div></section>`:'';
   const composer=CHAT.done?reportHTML()+left
     :`<div class="composer">
       ${CHAT.sugg==='loading'?'<p class="typing">Thinking of a reply…</p>':CHAT.sugg?`<button class="sugg" data-act="useSugg">${esc(CHAT.sugg.ro)}<small>${esc(CHAT.sugg.en)} · tap to use</small></button>`:''}
-      <textarea id="chatIn" lang="ro" spellcheck="false" autocapitalize="sentences" placeholder="Write in Romanian…" ${CHAT.busy?'':''}>${esc(CHAT.draft||'')}</textarea>
+      <textarea id="chatIn" lang="${LANG.code}" spellcheck="false" autocapitalize="sentences" placeholder="Write in ${LANG.name}…" ${CHAT.busy?'':''}>${esc(CHAT.draft||'')}</textarea>
       <div class="row"><button class="btn small secondary" data-act="chatHelp"${CHAT.busy||!CHAT.turns.length?' disabled':''}>Help me reply</button><button class="btn small secondary" data-act="lookupOpen">Look up</button><span class="spacer"></span><button class="btn small primary" data-act="chatSend"${CHAT.busy?' disabled':''}>Send</button></div>
     </div>`;
   $('#view').innerHTML=`<div class="stack">
@@ -4218,19 +4237,19 @@ function corrHTML(t,i,isNew){
   const canOpen=!c.ok||slipFix;
   let body='';
   if(open&&canOpen){
-    if(c.ok) body=`<span class="tmeta">Small slips (not counted):</span><span class="ro tappable" data-act="tapText" lang="ro">${esc(c.corrected)}</span>`;
+    if(c.ok) body=`<span class="tmeta">Small slips (not counted):</span><span class="ro tappable" data-act="tapText" lang="${LANG.code}">${esc(c.corrected)}</span>`;
     else if(c.edits){ const d=diffHTML(t.text,c.corrected);
-      body=`<span class="dl">Better</span><span class="ro tappable" data-act="tapText" lang="ro">${d.noisy?esc(c.corrected):d.fixed}</span>${editsHTML(c.edits)}${sl.length?`<span class="tmeta">Small slips (not counted): ${sl.map(e=>esc(e.from)+' → '+esc(e.to)).join(', ')}</span>`:''}` }
-    else body=`<span class="dl">Better</span><span class="ro tappable" data-act="tapText" lang="ro">${esc(c.corrected)}</span>${c.notes.map(x=>`<span>${esc(x.note)}</span>${x.rule?`<button class="rulelink" data-act="rulesFromEx" data-t="${RULES[x.rule].t}">Rule: ${esc(RULES[x.rule].label)} →</button>`:''}`).join('')}`;
+      body=`<span class="dl">Better</span><span class="ro tappable" data-act="tapText" lang="${LANG.code}">${d.noisy?esc(c.corrected):d.fixed}</span>${editsHTML(c.edits)}${sl.length?`<span class="tmeta">Small slips (not counted): ${sl.map(e=>esc(e.from)+' → '+esc(e.to)).join(', ')}</span>`:''}` }
+    else body=`<span class="dl">Better</span><span class="ro tappable" data-act="tapText" lang="${LANG.code}">${esc(c.corrected)}</span>${c.notes.map(x=>`<span>${esc(x.note)}</span>${x.rule?`<button class="rulelink" data-act="rulesFromEx" data-t="${RULES[x.rule].t}">Rule: ${esc(RULES[x.rule].label)} →</button>`:''}`).join('')}`;
   }
   return `<div class="corr${c.ok?' ok':''}${open&&canOpen?' open':''}">${canOpen?`<button class="corrsum" data-act="corrToggle" data-i="${i}" aria-expanded="${open}">${sum}<span class="chev" aria-hidden="true">${open?'⌃':'⌄'}</span></button>`:`<span class="corrsum">${sum}</span>`}${body}</div>`;
 }
 function convHTML(t){
   return `<p class="label">Conversations</p>
-  <p class="muted">Pick a situation and talk in Romanian. At the end you get a short report, and the mistakes worth fixing go into your review.</p>
+  <p class="muted">Pick a situation and talk in ${LANG.name}. At the end you get a short report, and the mistakes worth fixing go into your review.</p>
   <div class="field"><span class="label">Corrections</span><div class="seg vrate" role="group" aria-label="Corrections"><button data-act="talkMode" data-m="fluency" aria-pressed="${TALK_MODE==='fluency'}">Fluency</button><button data-act="talkMode" data-m="accuracy" aria-pressed="${TALK_MODE==='accuracy'}">Accuracy</button></div>
     <p class="tmeta">${TALK_MODE==='accuracy'?'Accuracy: a correction after each message, with the rule behind it.':'Fluency: no interruptions. Corrections wait for the report at the end.'} Every new conversation starts in Fluency.</p></div>
-  <div class="tiles sccards">${SCENARIOS.map(s=>{const n=(t.by||{})[s.id]||0; return `<button class="tile2" data-act="talkStart" data-s="${s.id}" aria-label="${esc(s.en)}${n?', started '+n+(n===1?' time':' times'):''}">${scIcon(s.id)}<span><b>${esc(s.en)}</b><small lang="ro" class="rotxt">${esc(s.ro)}</small></span>${n?`<span class="tag">${n}×</span>`:''}</button>`}).join('')}</div>
+  <div class="tiles sccards">${SCENARIOS.map(s=>{const n=(t.by||{})[s.id]||0; return `<button class="tile2" data-act="talkStart" data-s="${s.id}" aria-label="${esc(s.en)}${n?', started '+n+(n===1?' time':' times'):''}">${scIcon(s.id)}<span><b>${esc(s.en)}</b><small lang="${LANG.code}" class="rotxt">${esc(s.ro)}</small></span>${n?`<span class="tag">${n}×</span>`:''}</button>`}).join('')}</div>
   <div class="field"><label for="customSc">Or describe your own situation</label><textarea class="sel" id="customSc" placeholder="e.g. Returning a broken phone to a shop in Iași"></textarea></div>
   <button class="btn secondary" data-act="talkCustom" style="text-align:center">Start my situation</button>
   ${t.sessions?`<p class="tmeta">${t.sessions} conversation${t.sessions===1?'':'s'} · ${t.messages||0} messages · ${t.clean||0} without corrections</p>`:''}
@@ -4413,7 +4432,7 @@ function lsNext(){
   const next=()=>{ if(done||tok!==a.tok)return; done=true; a.cover.add(k); a.i=k+1;
     const gap=a.i<L.length&&L[a.i].sp!==L[k].sp?450:150; setTimeout(()=>{ if(tok===a.tok)lsNext() },gap) };
   try{
-    const u=new SpeechSynthesisUtterance(L[k].ro); u.lang='ro-RO'; if(v.voice)u.voice=v.voice; u.pitch=v.pitch; u.rate=a.rate;
+    const u=new SpeechSynthesisUtterance(L[k].ro); u.lang=LANG.tts; if(v.voice)u.voice=v.voice; u.pitch=v.pitch; u.rate=a.rate;
     u.onend=next; u.onerror=e=>{ if(tok!==a.tok)return; if(e&&(e.error==='interrupted'||e.error==='canceled'))return; next() };
     speechSynthesis.speak(u);
     const wd=()=>{ if(done||tok!==a.tok)return; if(speechSynthesis.speaking)return setTimeout(wd,800); next() };   // some Android voices never fire onend
@@ -4447,7 +4466,7 @@ function lsQHTML(t,q,qi){
   const where=t.done&&q.line!=null?`<button class="rulelink" data-act="lsEv" data-q="${qi}">Where was it? →</button>`:'';
   if(q.type==='form'){
     const res=q.res||[];
-    return `<div class="card qcard" id="lq${qi}">${head}<div class="lform">${q.fields.map((f,fi)=>`<label for="lf${qi}_${fi}">${esc(f.label)}</label><div><input id="lf${qi}_${fi}" class="answer${res[fi]==null?'':res[fi]?' ok':' bad'}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ro"${q.given?` value="${esc(q.given[fi]||'')}" disabled`:''}>${res[fi]===false?`<span class="fix">${esc(f.answers[0])}</span>`:''}</div>`).join('')}</div>
+    return `<div class="card qcard" id="lq${qi}">${head}<div class="lform">${q.fields.map((f,fi)=>`<label for="lf${qi}_${fi}">${esc(f.label)}</label><div><input id="lf${qi}_${fi}" class="answer${res[fi]==null?'':res[fi]?' ok':' bad'}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${LANG.code}"${q.given?` value="${esc(q.given[fi]||'')}" disabled`:''}>${res[fi]===false?`<span class="fix">${esc(f.answers[0])}</span>`:''}</div>`).join('')}</div>
       ${q.given?where:`<button class="btn small primary" data-act="lsForm" data-q="${qi}" style="align-self:flex-start">Check</button>`}</div>`;
   }
   const opts=q.type==='tf'?LS_TF:(q._o||(q._o=shuffle(q.options))).map(o=>[o,o]);
@@ -4456,12 +4475,12 @@ function lsQHTML(t,q,qi){
 }
 function lsTransHTML(t){
   const d=t.data, two=d.speakers.length>1;
-  return `<div class="ltrans card"><p class="label">Transcript</p>${d.lines.map((l,k)=>`<div class="lline${t.ev===k?' on':''}" data-l="${k}">${two?`<span class="who">${esc(d.speakers[l.sp].name)}</span>`:''}<p lang="ro">${l.ro.split(WORD_RE).map((part,i)=>i%2?`<span class="w" data-act="lword" data-l="${k}" data-n="${(i-1)/2}">${esc(part)}</span>`:esc(part)).join('')}</p><button class="speak" data-act="lsLine" data-l="${k}" aria-label="Hear this line slowly">${SPEAK_SVG}</button></div>`).join('')}
+  return `<div class="ltrans card"><p class="label">Transcript</p>${d.lines.map((l,k)=>`<div class="lline${t.ev===k?' on':''}" data-l="${k}">${two?`<span class="who">${esc(d.speakers[l.sp].name)}</span>`:''}<p lang="${LANG.code}">${l.ro.split(WORD_RE).map((part,i)=>i%2?`<span class="w" data-act="lword" data-l="${k}" data-n="${(i-1)/2}">${esc(part)}</span>`:esc(part)).join('')}</p><button class="speak" data-act="lsLine" data-l="${k}" aria-label="Hear this line slowly">${SPEAK_SVG}</button></div>`).join('')}
     <p class="tmeta">Tap a line's speaker button to hear it slowly. Tap a word to look it up.</p></div>`;
 }
 function listenHTML(){
   const R=LST, back=`<div class="sbar"><button class="quit" data-act="tab" data-v="talk">‹ Talk</button>${R?`<div class="dots">${R.texts.map((t,i)=>`<i class="${t.done?(t.right===t.data.questions.length?'ok':'bad'):i===R.i?'cur':''}"></i>`).join('')}</div><span class="count">${R.over?'Done':`${R.i+1} / ${R.texts.length}`}</span>`:''}</div>`;
-  if(!listeningOn())return `<div class="stack">${back}<h2 class="h2">Listen</h2><div class="card"><p>Listening needs the voice. Turn audio on with the speaker button at the top${roVoice?'':', and add a Romanian voice in your phone\'s text-to-speech settings'}.</p></div></div>`;
+  if(!listeningOn())return `<div class="stack">${back}<h2 class="h2">Listen</h2><div class="card"><p>Listening needs the voice. Turn audio on with the speaker button at the top${roVoice?'':', and add a '+LANG.name+' voice in your phone\'s text-to-speech settings'}.</p></div></div>`;
   if(!R)return `<div class="stack">${back}<h2 class="h2">Listen</h2>
     <p class="muted">Three short texts you only hear: an announcement, a voicemail and a conversation. Two plays and one slow play each, then the text appears with where every answer was.</p>
     <div class="field"><span class="label">Level</span><div class="seg" role="group" aria-label="Level"><button data-act="lvl" data-l="A2" aria-pressed="${P.storyLevel==='A2'}">A2 · easier</button><button data-act="lvl" data-l="B1" aria-pressed="${P.storyLevel==='B1'}">B1 · natural speed</button></div></div>
@@ -4507,7 +4526,7 @@ function lsFormCheck(t,q,qi){
 
 /* ---------------- Read (graded stories) ---------------- */
 let STORY=null, READ_THEME='';
-const WORD_RE=/([A-Za-zĂÂÎȘȚăâîșțŞşŢţ]+(?:-[A-Za-zĂÂÎȘȚăâîșțŞşŢţ]+)*)/;
+const WORD_RE=new RegExp('([\\p{L}\\p{M}]+'+(LANG.join?'(?:'+reClass(LANG.join)+'[\\p{L}\\p{M}]+)*':'')+')','u');   // a word: letters (any script) joined by LANG.join
 function storyPrompt(st){
   const v=vocabById(st.theme);
   return `Write a short story in Romanian for an adult learner at level ${st.level}. They speak English and German.
@@ -4555,7 +4574,7 @@ function readHTML(){
   <div class="field"><span class="label">Level</span><div class="seg" role="group" aria-label="Level"><button data-act="lvl" data-l="A2" aria-pressed="${P.storyLevel==='A2'}">A2 · easier</button><button data-act="lvl" data-l="B1" aria-pressed="${P.storyLevel==='B1'}">B1 · harder</button></div></div>
   <div class="field"><span class="label">Theme</span><div class="chipset"><button class="chipbtn" data-act="rtheme" data-t="" aria-pressed="${READ_THEME===''}">Surprise me</button>${VOCAB.map(v=>`<button class="chipbtn" data-act="rtheme" data-t="${v.id}" aria-pressed="${READ_THEME===v.id}">${esc(v.name)}</button>`).join('')}</div></div>
   ${listeningOn()?`<button class="switchrow card" role="switch" aria-checked="${!!P.listenFirst}" data-act="listenFirst"><span><b>Listen first</b><small>Hear the story with the text hidden, answer the questions, then read it.</small></span><span class="switch" aria-hidden="true"></span></button>`
-    :P.audio?'<p class="tmeta">To listen to stories, add a Romanian voice in your phone\'s text-to-speech settings.</p>':''}
+    :P.audio?'<p class="tmeta">To listen to stories, add a '+LANG.name+' voice in your phone\'s text-to-speech settings.</p>':''}
   <button class="btn primary" data-act="storyGo">Write a story<span>${listeningOn()&&P.listenFirst?'About 160 words: listen, answer 3 questions, then read':'About 160 words, then 3 questions'}</span></button>
   ${r.stories?`<p class="tmeta">${r.stories} stor${r.stories===1?'y':'ies'} read${r.listens?` · ${r.listens} full listen${r.listens===1?'':'s'}`:''}${r.seen?` · ${Math.round(r.correct/r.seen*100)}% of questions right`:''}</p>`:''}
   </div>`;
@@ -4574,7 +4593,7 @@ function storyHTML(){
   const cur=AUD&&AUD.st===st&&AUD.playing?AUD.i:-1;
   const paras=d.paragraphs.map((p,i)=>{const ss=(d.sents||[]).filter(x=>x.p===i);
     const body=ss.length?ss.map(x=>`<span class="sent${x.k===cur?' on':''}" data-s="${x.k}">${tokenize(x.text,x.k)}</span>`).join(''):tokenize(p);
-    return `<div class="para"><p lang="ro">${body}</p>${hide?'':`<button class="speak" data-act="sayPara" data-i="${i}" aria-label="Listen from this paragraph">${SPEAK_SVG}</button>`}</div>`}).join('');
+    return `<div class="para"><p lang="${LANG.code}">${body}</p>${hide?'':`<button class="speak" data-act="sayPara" data-i="${i}" aria-label="Listen from this paragraph">${SPEAK_SVG}</button>`}</div>`}).join('');
   return `<div class="stack story">${back}
     <div><h2>${esc(d.title)}</h2>${d.title_en&&!hide?`<p class="muted">${esc(d.title_en)}</p>`:''}</div>
     ${play?playerHTML():''}
@@ -4648,7 +4667,7 @@ function audNext(){
   const tok=a.tok, k=a.i, prev=document.querySelector('.story .sent.on'); let done=false;
   const next=()=>{ if(done||tok!==a.tok)return; done=true; a.cover.add(k); a.i=k+1; audNext() };
   try{
-    const u=new SpeechSynthesisUtterance(ss[k].text.trim()); u.lang='ro-RO'; if(roVoice)u.voice=roVoice; u.rate=LADDER[st.step][0];
+    const u=new SpeechSynthesisUtterance(ss[k].text.trim()); u.lang=LANG.tts; if(roVoice)u.voice=roVoice; u.rate=LADDER[st.step][0];
     u.onend=next; u.onerror=e=>{ if(tok!==a.tok)return; if(e&&(e.error==='interrupted'||e.error==='canceled'))return; next() };
     speechSynthesis.speak(u);
     // Some Android voices never fire onend: move on once the engine has gone quiet.
@@ -4664,7 +4683,7 @@ function tapCountText(st){return st.tapped.length?`${st.tapped.length} saved for
 /* Look up and save (Read and Talk). A tap opens a sheet for that word in its sentence; "+ word before / after"
    grows it into a phrase. Nothing is saved until "Save with this sentence": the word (dictionary form) goes into
    P.words with ctx {s: sentence, f: form as it appeared, src, at}, and its first review is a gap in that sentence. */
-const WORD_G=new RegExp(WORD_RE.source.replace(/^\(|\)$/g,''),'g');
+const WORD_G=new RegExp(WORD_RE.source.replace(/^\(|\)$/g,''),'gu');
 function wordToks(s){ const out=[]; let m; WORD_G.lastIndex=0; while((m=WORD_G.exec(s)))out.push({t:m[0],a:m.index,b:m.index+m[0].length}); return out }
 let TAP=null; const LOOK_CACHE=new Map();
 function tapPhrase(){ return TAP.sentence.slice(TAP.toks[TAP.i].a, TAP.toks[TAP.j].b) }
@@ -4682,11 +4701,11 @@ function tapMarks(){
 function tapHTML(){
   const t=TAP, ph=tapPhrase(), g=t.g, s=t.sentence, a=t.toks[t.i].a, b=t.toks[t.j].b, last=t.toks.length-1;
   const w=g&&P.words[g.lemma], has=!!(w&&w.ctx&&norm(w.ctx.s)===norm(s.trim()));
-  return `<div class="lem"><span lang="ro">${esc(ph)}</span>${g?`<button class="speak" data-act="sayText" data-text="${esc(g.lemma)}" aria-label="Listen">${SPEAK_SVG}</button>`:''}<button class="close" data-act="closeSheet">Close</button></div>
+  return `<div class="lem"><span lang="${LANG.code}">${esc(ph)}</span>${g?`<button class="speak" data-act="sayText" data-text="${esc(g.lemma)}" aria-label="Listen">${SPEAK_SVG}</button>`:''}<button class="close" data-act="closeSheet">Close</button></div>
     ${last>0?`<div class="grow"><button class="chipbtn" data-act="tapGrow" data-d="-1"${t.i>0?'':' disabled'}>+ word before</button><button class="chipbtn" data-act="tapGrow" data-d="1"${t.j<last?'':' disabled'}>+ word after</button>${t.i<t.j?`<button class="chipbtn" data-act="tapReset">Just “${esc(t.toks[t.n].t)}”</button>`:''}</div>`:''}
-    <p class="ctx" lang="ro">${esc(s.slice(0,a).trimStart())}<b>${esc(ph)}</b>${esc(s.slice(b).trimEnd())}</p>
+    <p class="ctx" lang="${LANG.code}">${esc(s.slice(0,a).trimStart())}<b>${esc(ph)}</b>${esc(s.slice(b).trimEnd())}</p>
     ${t.err?`<p class="tmeta">${esc(t.err)}</p>`:!g?'<p class="tmeta">Looking up…</p>'
-      :`<p class="mean">${esc(g.en)}</p><p class="tmeta"><span lang="ro">${esc(g.lemma)}</span>${g.info?' · '+esc(g.info):''}</p>
+      :`<p class="mean">${esc(g.en)}</p><p class="tmeta"><span lang="${LANG.code}">${esc(g.lemma)}</span>${g.info?' · '+esc(g.info):''}</p>
       ${listeningOn()?`<button class="textlink" data-act="recOpen" data-text="${esc(s.trim())}" style="align-self:flex-start">Say this sentence yourself</button>`:''}
       ${t.saved||has?'<p class="saved">Saved for review with this sentence ✓</p>':`<button class="btn small primary" data-act="tapSave">${w?'Save again with this sentence':'Save with this sentence'}</button>${w?'<p class="tmeta">Already in your words. Saving brings it back for review with this sentence.</p>':''}`}`}`;
 }
@@ -4717,7 +4736,7 @@ const dictLemma=e=>e.p==='v'&&!e.w.includes(' ')?'a '+e.w:e.w;
 // Entries for a Romanian word or phrase as written; without diacritics if that's all there is (stiu → știu).
 function dictFind(word){
   if(!RD)return [];
-  const w=String(word).toLowerCase().replace(/[’']/g,'').replace(/ş/g,'ș').replace(/ţ/g,'ț').replace(/[.,;:!?„”"«»()]/g,'').trim();
+  const w=fixChars(lower(word)).replace(/[’']/g,'').replace(PUNCT_RE,'').trim();
   let ids=RD.ix.get(w)||RD.fx.get(foldRo(w));
   // a clitic cluster (mi-a, dă-mi, s-a): the longest part that is in the dictionary
   if(!ids&&w.includes('-')) for(const part of w.split('-').sort((a,b)=>b.length-a.length)){ ids=RD.ix.get(part)||RD.fx.get(foldRo(part)); if(ids)break }
@@ -4743,7 +4762,7 @@ function dictGloss(ph){
 }
 function dictHTML(e){
   const lem=dictLemma(e);
-  return `<div class="dentry"><p class="tr"><span lang="ro">${esc(lem)}</span><button class="speak" data-act="sayText" data-text="${esc(lem)}" aria-label="Listen">${SPEAK_SVG}</button></p>
+  return `<div class="dentry"><p class="tr"><span lang="${LANG.code}">${esc(lem)}</span><button class="speak" data-act="sayText" data-text="${esc(lem)}" aria-label="Listen">${SPEAK_SVG}</button></p>
     <p class="tmeta">${esc([POS_EN[e.p]||'',e.info].filter(Boolean).join(' · '))}</p><p>${esc(e.g)}</p></div>`;
 }
 async function offlineLookup(word){
@@ -4751,13 +4770,13 @@ async function offlineLookup(word){
   if(!d){ out.innerHTML='<p>The dictionary couldn\'t be loaded. Check that the app was fully installed, then try again.</p>'; return }
   const ro=dictFind(word), en=/^[a-z' -]+$/i.test(word)?dictSearchEn(word):[];
   if(!ro.length&&!en.length){ out.innerHTML=`<p>“${esc(word)}” isn't in the offline dictionary (the 10,000 most common words). Check the spelling, or try the dictionary form.</p>`; return }
-  const roHTML=ro.length?`<p class="label">Romanian → English</p>${ro.slice(0,3).map(dictHTML).join('')}`:'';
-  const enHTML=en.length?`<p class="label">English → Romanian</p>${en.map(dictHTML).join('')}`:'';
+  const roHTML=ro.length?`<p class="label">${LANG.name} → English</p>${ro.slice(0,3).map(dictHTML).join('')}`:'';
+  const enHTML=en.length?`<p class="label">English → ${LANG.name}</p>${en.map(dictHTML).join('')}`:'';
   const top=en[0];
   LK_LAST=top?{word, key:dictLemma(top), info:[POS_EN[top.p],top.info].filter(Boolean).join(' · '), from:'en'}:null;
   const add=top?(P.words[LK_LAST.key]?'<p class="tmeta">Already in your words.</p>':`<button class="btn small secondary" data-act="lkAdd">Add ${esc(LK_LAST.key)} to my words</button>`):'';
   // an English word that is also a Romanian loanword (house, show): the English meaning first
-  const result=(en.length&&en[0].rank<=1&&!/[ăâîșț]/i.test(word)?enHTML+roHTML:roHTML+enHTML)+add;
+  const result=(en.length&&en[0].rank<=1&&!DIAC_RE.test(word)?enHTML+roHTML:roHTML+enHTML)+add;
   if(LK_LAST)LK_LAST.html=result;
   if(en.some(e=>revealsAnswer(e.w))){
     out.innerHTML=`<p>That's the word this exercise is asking for, so it stays hidden for now. Give it a try: the feedback shows it after you check.</p><button class="btn small secondary" data-act="lkShow">Show it anyway</button>`;
@@ -4880,7 +4899,7 @@ function recStop(){ const r=REC; if(r&&r.mr&&r.mr.state==='recording')try{r.mr.s
 function playUrl(url){ return new Promise(res=>{ try{ const a=new Audio(url); if(REC)REC.audio=a; a.onended=()=>res(); a.onerror=()=>res(); const p=a.play(); if(p&&p.catch)p.catch(()=>res()) }catch(e){res()} }) }
 function speakDone(text,rate){ return new Promise(res=>{
   if(!('speechSynthesis' in window)||!text)return res(); let done=false; const fin=()=>{ if(!done){done=true; res()} };
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ro-RO'; if(roVoice)u.voice=roVoice; u.rate=rate||voiceRate(); u.onend=fin; u.onerror=fin; speechSynthesis.speak(u);
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=LANG.tts; if(roVoice)u.voice=roVoice; u.rate=rate||voiceRate(); u.onend=fin; u.onerror=fin; speechSynthesis.speak(u);
     const wd=()=>{ if(done)return; if(speechSynthesis.speaking)return setTimeout(wd,500); fin() }; setTimeout(wd,1200+text.length*90/(rate||1)) }catch(e){fin()} }) }
 async function recPlay(what){
   const r=REC; if(!r||r.state==='rec')return; if(r.audio)try{r.audio.pause()}catch(e){}
@@ -4933,7 +4952,7 @@ function recDraw(){
 // From exercise feedback, Read and Talk: a sheet to practise saying one sentence.
 function recOpen(text){
   if(!text||!listeningOn())return;
-  mountSheet(`<div class="inner recsheet"><div class="lem"><span style="font-family:var(--ui);font-size:1.05rem;font-weight:700">Say it yourself</span><button class="close" data-act="closeSheet">Close</button></div><p class="ro" lang="ro">${esc(text)}</p><div id="recCard"></div>${recordOK()?'<p class="tmeta">Your last take is kept in the journal on the Speak page.</p>':''}</div>`,'Say it yourself');
+  mountSheet(`<div class="inner recsheet"><div class="lem"><span style="font-family:var(--ui);font-size:1.05rem;font-weight:700">Say it yourself</span><button class="close" data-act="closeSheet">Close</button></div><p class="ro" lang="${LANG.code}">${esc(text)}</p><div id="recCard"></div>${recordOK()?'<p class="tmeta">Your last take is kept in the journal on the Speak page.</p>':''}</div>`,'Say it yourself');
   recNew(text,'','sheet'); recDraw();
 }
 
@@ -4966,12 +4985,12 @@ function speakRate(good){
 function speakQuit(){ recCommit(); recRelease(); REC=null; asrStop(true); ASR=null; SPK=null; JOURNAL=null; render(); window.scrollTo(0,0) }
 function speakHTML(){
   const back=`<div class="sbar"><button class="quit" data-act="${SPK&&SPK.idx<SPK.items.length?'speakQuit':'tab'}" data-v="talk">${SPK&&SPK.idx<SPK.items.length?'Quit':'‹ Talk'}</button>${SPK&&SPK.idx<SPK.items.length?`<div class="dots">${SPK.items.map((_,i)=>`<i class="${i<SPK.idx?(SPK.ratings[i]===true?'ok':SPK.ratings[i]===false?'bad':'skip'):i===SPK.idx?'cur':''}"></i>`).join('')}</div><span class="count">${SPK.idx+1} / ${SPK.items.length}</span>`:''}</div>`;
-  if(!listeningOn())return `<div class="stack">${back}<h2 class="h2">Speak</h2><div class="card"><p>Speaking practice starts with a model voice. Turn audio on with the speaker button at the top${roVoice?'':', and add a Romanian voice in your phone\'s text-to-speech settings'}.</p></div></div>`;
+  if(!listeningOn())return `<div class="stack">${back}<h2 class="h2">Speak</h2><div class="card"><p>Speaking practice starts with a model voice. Turn audio on with the speaker button at the top${roVoice?'':', and add a '+LANG.name+' voice in your phone\'s text-to-speech settings'}.</p></div></div>`;
   if(SPK&&SPK.idx<SPK.items.length){
     const it=SPK.items[SPK.idx];
     return `<div class="stack spkround">${back}
       <div class="card spk">${SPK_SRC[it.src]?`<p class="label">${esc(SPK_SRC[it.src])}</p>`:''}
-        <p class="ro" lang="ro">${esc(it.ro)}</p>${it.en?`<p class="muted">${esc(it.en)}</p>`:''}
+        <p class="ro" lang="${LANG.code}">${esc(it.ro)}</p>${it.en?`<p class="muted">${esc(it.en)}</p>`:''}
         ${recHTML()}
         <div id="spkRate" class="grid2"${spkCanRate()?'':' hidden'}><button class="btn secondary" data-act="speakRate" data-g="0">Needs work<span>Comes back next time</span></button><button class="btn primary" data-act="speakRate" data-g="1">Sounded right<span>Next sentence</span></button></div>
       </div>
@@ -5009,7 +5028,7 @@ function journalHTML(){
   if(JOURNAL===null){ journalLoad(); return '<section id="journal"><p class="label">Your recordings</p><p class="tmeta">Loading…</p></section>' }
   return `<section id="journal" class="stack" style="gap:8px"><p class="label">Your recordings</p>
     ${JOURNAL_ERR&&!JOURNAL.length?'<p class="tmeta">Recordings can\'t be kept on this page.</p>':!JOURNAL.length?'<p class="tmeta">Your last take of each sentence is kept here, on this device only.</p>'
-      :`<ul class="journal">${JOURNAL.map(c=>`<li><button class="speak" data-act="jPlay" data-id="${esc(c.id)}" aria-label="Play">${PLAY_SVG}</button><span><span lang="ro" class="rotxt">${esc(c.ro)}</span><small>${new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${c.secs}s</small></span><button class="close" data-act="jDel" data-id="${esc(c.id)}" aria-label="Delete">Delete</button></li>`).join('')}</ul>
+      :`<ul class="journal">${JOURNAL.map(c=>`<li><button class="speak" data-act="jPlay" data-id="${esc(c.id)}" aria-label="Play">${PLAY_SVG}</button><span><span lang="${LANG.code}" class="rotxt">${esc(c.ro)}</span><small>${new Date(c.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${c.secs}s</small></span><button class="close" data-act="jDel" data-id="${esc(c.id)}" aria-label="Delete">Delete</button></li>`).join('')}</ul>
       <p class="tmeta">Kept on this device only, never uploaded. The last ${J_MAX} takes.</p>`}
   </section>`;
 }
@@ -5027,7 +5046,7 @@ function dictLoad(){ if(DICT_P)return DICT_P; const c=window.claude;
   } if(DICT&&view==='speak'&&!ASR)recDraw(); return DICT }).catch(()=>null); return DICT_P }
 const SR_CLASS=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 function asrAvailable(){ return !!DICT||!!SR_CLASS() }
-let DICT_LANG='ro';   // asked for Romanian first; dropped if the platform doesn't offer it
+let DICT_LANG=LANG.code;   // asked for the language first; dropped if the platform doesn't offer it
 function asrStart(){
   const it=REC&&REC.ro?{ro:REC.ro}:SPK&&SPK.items[SPK.idx]; if(!it||(REC&&REC.state==='rec'))return;
   try{speechSynthesis.cancel()}catch(e){} if(REC&&REC.audio)try{REC.audio.pause()}catch(e){}
@@ -5038,7 +5057,7 @@ function asrStart(){
     catch(e){ a.state='error'; a.err='error' } return asrDraw() }
   const C=SR_CLASS(); if(!C)return;
   ASR={engine:'browser', target:it.ro, state:'listening', text:'', partial:''};
-  try{ const sr=new C(); ASR.sr=sr; sr.lang='ro-RO'; sr.interimResults=true; sr.continuous=false;
+  try{ const sr=new C(); ASR.sr=sr; sr.lang=LANG.tts; sr.interimResults=true; sr.continuous=false;
     sr.onresult=e=>{ let fin='', part=''; for(const r of e.results){ if(r.isFinal)fin+=r[0].transcript+' '; else part+=r[0].transcript } if(ASR&&ASR.sr===sr){ASR.text=fin.trim(); ASR.partial=part; asrDraw()} };
     sr.onerror=e=>{ if(ASR&&ASR.sr===sr){ASR.state='error'; ASR.err=e&&e.error||'error'; asrDraw()} };
     sr.onend=()=>{ if(ASR&&ASR.sr===sr&&ASR.state==='listening'){ASR.state='done'; asrDraw()} };
@@ -5059,19 +5078,19 @@ function heardHTML(a){
   const heard=(a.text||'').trim();
   if(!heard)return `<p class="tmeta recmsg" role="status">It heard nothing. Tap the microphone and try again.</p>`;
   const d=diffHTML(heard,a.target), segs=diffWords(heard,a.target), tot=fbToks(a.target).length, ok=segs.filter(x=>x.op==='eq').reduce((n,x)=>n+x.b.length,0);
-  return `<div class="heardbox" role="status"><p class="label">It heard</p><p class="heard" lang="ro">${d.mine}</p><p class="tmeta">${ok} of ${tot} words came through${ok===tot?'. Well said!':'. Marked words came out differently: listen again and repeat.'}</p></div>`;
+  return `<div class="heardbox" role="status"><p class="label">It heard</p><p class="heard" lang="${LANG.code}">${d.mine}</p><p class="tmeta">${ok} of ${tot} words came through${ok===tot?'. Well said!':'. Marked words came out differently: listen again and repeat.'}</p></div>`;
 }
 function asrHTML(){
   if(!asrAvailable()||dictMode())return '';
   const a=ASR;
-  let body='<p class="tmeta">Say the sentence once more and see what speech recognition makes of it. An experiment: it tells you whether recognition works for Romanian on this phone, not how good your pronunciation is.</p><button class="btn small secondary" data-act="asrGo">Check what it heard</button>';
+  let body='<p class="tmeta">Say the sentence once more and see what speech recognition makes of it. An experiment: it tells you whether recognition works for '+LANG.name+' on this phone, not how good your pronunciation is.</p><button class="btn small secondary" data-act="asrGo">Check what it heard</button>';
   if(a&&a.state==='listening')body=`<p class="heard live">${esc((a.text+' '+a.partial).trim())||'Listening… say the sentence.'}</p><button class="btn small primary" data-act="asrStop">Stop</button>`;
   else if(a&&a.state==='error')body=`<p class="tmeta">${a.err==='not_granted'||a.err==='not-allowed'?'Speech recognition isn\'t allowed here.':'Speech recognition didn\'t work just now ('+esc(String(a.err))+').'}</p><button class="btn small secondary" data-act="asrGo">Try again</button>`;
   else if(a&&a.state==='done'){
     const heard=a.text.trim();
     if(!heard)body='<p class="tmeta">It heard nothing.</p><button class="btn small secondary" data-act="asrGo">Try again</button>';
     else { const d=diffHTML(heard,a.target), segs=diffWords(heard,a.target), tot=fbToks(a.target).length, ok=segs.filter(s=>s.op==='eq').reduce((n,s)=>n+s.b.length,0);
-      body=`<p class="label">It heard</p><p class="heard" lang="ro">${d.mine}</p><p class="tmeta">${ok} of ${tot} words match the sentence${a.engine==='claude'?' (Claude dictation)':' (browser, ro-RO)'}.</p><button class="btn small secondary" data-act="asrGo">Again</button>` }
+      body=`<p class="label">It heard</p><p class="heard" lang="${LANG.code}">${d.mine}</p><p class="tmeta">${ok} of ${tot} words match the sentence${a.engine==='claude'?' (Claude dictation)':' (browser, ro-RO)'}.</p><button class="btn small secondary" data-act="asrGo">Again</button>` }
   }
   return `<details class="card asr" id="asrCard"${a?' open':''}><summary>Check what it heard <span class="pill">Experimental</span></summary>${body}</details>`;
 }
@@ -5274,7 +5293,7 @@ function pickWrite(){
 }
 function writeItem(i){
   const [en,r]=WRITE_TASKS[i]||WRITE_TASKS[0];
-  return {type:'write', block:'write', write:i, instruction:'Write 3–5 sentences in Romanian', prompt:en, target:r, hint:RULES[r]?`Try to use: ${RULES[r].label} (${RULES[r].desc})`:'', answers:[], ro:'', rules:[]};
+  return {type:'write', block:'write', write:i, instruction:'Write 3–5 sentences in '+LANG.name, prompt:en, target:r, hint:RULES[r]?`Try to use: ${RULES[r].label} (${RULES[r].desc})`:'', answers:[], ro:'', rules:[]};
 }
 function blockNo(D,b){return D?blockScores(D).findIndex(x=>x.b===b)+1:BLOCK_ORDER.indexOf(b)+1}
 const DAILY_GROUPS=[['pp','dem','tt','poss','rel','neg','qw'],['pres','past','fut','subj','cond','imp','refl','modal'],['case','voc','num','comp'],['prep','conj','ff']];
@@ -5556,7 +5575,7 @@ function nextGoal(){
 }
 function goalHTML(g){
   if(!g)return '';
-  return `<div class="goal2"><span><b lang="ro">${esc(g.ro)}</b><small>Next badge: ${esc(g.en.charAt(0).toLowerCase()+g.en.slice(1))} · ${esc(g.left)}</small></span><span class="minibar" aria-hidden="true"><i style="width:${Math.round(Math.min(1,g.have/g.need)*100)}%"></i></span></div>`;
+  return `<div class="goal2"><span><b lang="${LANG.code}">${esc(g.ro)}</b><small>Next badge: ${esc(g.en.charAt(0).toLowerCase()+g.en.slice(1))} · ${esc(g.left)}</small></span><span class="minibar" aria-hidden="true"><i style="width:${Math.round(Math.min(1,g.have/g.need)*100)}%"></i></span></div>`;
 }
 // Today: this week's finished sets as seven day marks, with the goal. Only counts what was done.
 function weekHTML(){
@@ -5637,7 +5656,7 @@ function practiceHTML(){
     <button class="rowcard" data-act="tab" data-v="contrasts">${tileIcon('contrasts')}<span><b>Contrast sets</b><small>${(n=>n?`${n} pair${n===1?'':'s'} ready to mix`:'Mix rules you tend to confuse')(CONTRASTS.filter(contrastReady).length)}</small></span><span class="chev" aria-hidden="true">›</span></button>
     ${sampleFn?`<button class="rowcard" data-act="tab" data-v="read">${tileIcon('read')}<span><b>Read a short story</b><small>A2 or B1, tap any word to look it up</small></span><span class="chev" aria-hidden="true">›</span></button>`:''}
     <div class="sechead"><p class="label">Grammar · weakest first</p><span class="tmeta">% right</span></div>
-    ${rows.map(({t,s})=>{const pct=s.acc==null?null:Math.round(s.acc*100); return `<button class="rowcard" data-act="topic" data-t="${t.id}"><span class="ring sm">${ringSVG(s.acc||0,40,5,accColor(s.acc))}<div><b>${pct==null?'–':pct+'%'}</b></div></span><span><b>${esc(t.name)}${t.isNew&&!s.seen?'<span class="new">New</span>':''}</b><small lang="ro" class="rotxt">${esc(t.ro)}</small></span><span class="chev" aria-hidden="true">›</span></button>`}).join('')}
+    ${rows.map(({t,s})=>{const pct=s.acc==null?null:Math.round(s.acc*100); return `<button class="rowcard" data-act="topic" data-t="${t.id}"><span class="ring sm">${ringSVG(s.acc||0,40,5,accColor(s.acc))}<div><b>${pct==null?'–':pct+'%'}</b></div></span><span><b>${esc(t.name)}${t.isNew&&!s.seen?'<span class="new">New</span>':''}</b><small lang="${LANG.code}" class="rotxt">${esc(t.ro)}</small></span><span class="chev" aria-hidden="true">›</span></button>`}).join('')}
     <div class="grid2"><button class="btn secondary" data-act="tab" data-v="home">All ${TOPICS.length} topics<span>Start a session, mixed review</span></button><button class="btn secondary" data-act="tab" data-v="rules">Grammar rules<span>Cheat sheets with German comparisons</span></button></div>
   </div>`;
 }
@@ -5686,7 +5705,7 @@ function memoryHTML(){
   return `<section class="card memory" style="gap:12px"><h2 class="cardh">Coming up for review</h2>
     ${forecastHTML()}
     <div class="label">At risk of being forgotten</div>
-    ${risk.length?`<ul class="risk">${risk.map(x=>`<li><span class="rk">${x.kind==='rule'?esc(RULES[x.k].label):`<span lang="ro">${esc(x.k)}</span>`}<small>${x.kind==='rule'?esc(topicById(RULES[x.k].t).name):esc(x.o.en||'word')}</small></span><b>${Math.round(x.p*100)}%</b></li>`).join('')}</ul>
+    ${risk.length?`<ul class="risk">${risk.map(x=>`<li><span class="rk">${x.kind==='rule'?esc(RULES[x.k].label):`<span lang="${LANG.code}">${esc(x.k)}</span>`}<small>${x.kind==='rule'?esc(topicById(RULES[x.k].t).name):esc(x.o.en||'word')}</small></span><b>${Math.round(x.p*100)}%</b></li>`).join('')}</ul>
       <p class="tmeta">Predicted chance you'd remember it right now.</p>
       <div class="row">${rr.length?`<button class="btn small primary" data-act="riskRules">Practise ${rr.length} rule${rr.length===1?'':'s'}</button>`:''}${rw.length?`<button class="btn small ${rr.length?'secondary':'primary'}" data-act="riskWords">Review ${rw.length} word${rw.length===1?'':'s'}</button>`:''}</div>`
       :`<p class="muted">Nothing is slipping: everything is above ${Math.round(r*100)}% recall.</p>`}
@@ -5747,7 +5766,7 @@ function dailyDoneHTML(){
   return `<div class="stack done-screen">
     <div class="burst"><svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true">${burstSVG()}<circle cx="110" cy="110" r="66" fill="none" stroke="var(--sunk)" stroke-width="12"/><circle class="donering" cx="110" cy="110" r="66" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(415*pct).toFixed(1)} 415" transform="rotate(-90 110 110)"/></svg>
       <div><b>${log.s}<small>/${log.t}</small></b><span>right</span></div></div>
-    <div class="done-title"><h1 lang="ro">${pct===1?'Zi perfectă!':'Gata pe azi!'}</h1><p>Daily set done${theme?' · '+esc(theme.name):''}</p><div class="tri" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    <div class="done-title"><h1 lang="${LANG.code}">${esc(pct===1?LANG.say.perfect:LANG.say.done)}</h1><p>Daily set done${theme?' · '+esc(theme.name):''}</p><div class="tri" aria-hidden="true"><i></i><i></i><i></i></div></div>
     <p class="muted" style="text-align:center">${pct===1?'Every answer right. Foarte bine!':pct>=.8?'Excelent! Very solid today.':pct>=.6?'Bine! The misses come back in tomorrow\'s warm-up.':'Tough one. Tomorrow\'s warm-up starts with today\'s misses.'}</p>
     <div class="stats"><div class="stat"><b>${D.points||0}</b><span>points</span></div><div class="stat"><b class="gold">${D.maxCombo?'×'+D.maxCombo:'–'}</b><span>best combo</span></div><div class="stat"><b${wrong?' style="color:var(--red)"':''}>${wrong}</b><span>to review</span></div></div>
     <div class="card" style="gap:10px"><div class="sechead"><b>${st} day streak</b>${shieldsHTML()}</div>${goalHTML(nextGoal())}<p class="tmeta">${best?`Best score: ${best.s} / ${best.t}`:''}</p></div>
@@ -5866,7 +5885,7 @@ function lookupContext(){
 }
 function openLookup(word,run){
   const el=mountSheet(`<div class="inner"><div class="lem"><span>Look up a word</span><button class="close" data-act="closeSheet">Close</button></div>
-    <form id="lkForm" class="lookup" autocomplete="off"><input id="lkIn" value="${esc(word)}" placeholder="English or Romanian word" autocapitalize="off" spellcheck="false"><button class="btn small primary">Look up</button></form>
+    <form id="lkForm" class="lookup" autocomplete="off"><input id="lkIn" value="${esc(word)}" placeholder="English or ${LANG.name} word" autocapitalize="off" spellcheck="false"><button class="btn small primary">Look up</button></form>
     <div id="lkOut" aria-live="polite"><p class="tmeta">You get the dictionary form only, so the exercise stays yours to solve. You can add looked-up words to your word list.</p></div></div>`,'Look up a word');
   el.querySelector('#lkForm').addEventListener('submit',e=>{e.preventDefault(); const w=el.querySelector('#lkIn').value.trim(); if(w)runLookup(w)});
   if(run&&word)runLookup(word); else setTimeout(()=>{const i=el.querySelector('#lkIn'); if(i)i.focus()},50);
@@ -6288,9 +6307,9 @@ document.addEventListener('click',e=>{
   else if(a==='quitNo'){const q=document.getElementById('quitAsk'); if(q)q.remove()}
   else if(a==='again'||a==='retry'){const o=S.opts; S=null; startSession(o)}
   else if(a==='offline')useFallback('Practising with the built-in sample set.');
-  else if(a==='voicePick'){const v=roVoices[+b.dataset.i]; if(v){roVoice=v; try{localStorage.setItem(VKEY,v.name)}catch(e){} render(); speak('Bună ziua, ce mai faci?')}}
-  else if(a==='voiceRate'){P.voiceRate=+b.dataset.r; save(); if(lookOpen())document.getElementById('wordSheet').innerHTML=appearanceHTML(); else render(); speak('Bună ziua, ce mai faci?')}
-  else if(a==='voiceTest')speak('Bună ziua, ce mai faci?');
+  else if(a==='voicePick'){const v=roVoices[+b.dataset.i]; if(v){roVoice=v; try{localStorage.setItem(VKEY,v.name)}catch(e){} render(); speak(LANG.say.sample)}}
+  else if(a==='voiceRate'){P.voiceRate=+b.dataset.r; save(); if(lookOpen())document.getElementById('wordSheet').innerHTML=appearanceHTML(); else render(); speak(LANG.say.sample)}
+  else if(a==='voiceTest')speak(LANG.say.sample);
   else if(a==='reset'){$('#resetBox').innerHTML=`<p style="margin-bottom:8px">Delete all your progress, including your words, and start over?</p><div class="row"><button class="danger" data-act="resetYes">Yes, reset</button><button class="btn small secondary" data-act="resetNo">Cancel</button></div>`}
   else if(a==='resetYes'){const audio=P.audio; P=normalize(freshProgress()); P.audio=audio; P.historySince=todayKey(); save(); render()}
   else if(handleExtra(a,b))return;
