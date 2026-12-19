@@ -12,7 +12,7 @@ These change the size of the work. The backlog below assumes the **recommended**
 
 | # | Question | Recommended | Why |
 |---|---|---|---|
-| D1 | Which **target languages**, and which one first? | One pilot language with good Wiktionary data and a Latin alphabet (Italian, Spanish, French or German), then more | Proves the separation on a second language before writing a lot of content |
+| D1 | Which **target languages**, and which one first? | **Decided 19 Dec 2026: Italian** is the pilot, then more | Proves the separation on a second language before writing a lot of content |
 | D2 | Is the **interface and explanation language** still English? | Yes, English for now; a translated interface is a later, separate track (phase 5) | The interface is ~6,500 lines of templates with English text in them; translating it is a different job from adding a target language |
 | D3 | Who learns? Still Chris only, or other people too? | Design for other learners; keep Chris's settings as the default | Decides whether the German comparisons (`de-box`) stay fixed to German or become "comparison with your language" |
 | D4 | One app with a **language switch**, or one site per language? | One app; each language is a **language pack** (its own files, loaded like `data/dict.js`) | One code base, one set of tests, and the service worker caches only the packs that are used |
@@ -128,7 +128,27 @@ and, for UI items, a 360×740 screenshot (light and dark).
 14. **Language picker**: first-run choice and a row in Settings/Appearance ("Language you're learning"), switching
     reloads the pack and the progress; `?lang=` for testing. Hidden while only one pack exists. (M)
 
-### Phase 3 – the pilot language
+### Phase 3 – the pilot language: Italian
+
+First notes on what the Italian pack needs (to be confirmed by the research note, item 2):
+
+- **Letters and accents:** à è é ì ò ù. Accents that change the word count as errors, like Romanian -ă/-a:
+  è/e (is/and), sì/si, là/la, lì/li, dà/da, né/ne, sé/se, perché with é. Elsewhere missing accents are forgiven
+  but pointed out, as in Romanian.
+- **Apostrophes:** l', dell', un', c'è, dov'è are part of the grammar (un'amica vs un amico). Typo forgiveness must not
+  cover them, like the Romanian hyphen clusters; tapping `dell'acqua` looks up both parts.
+- **Noun drill shape:** gender, plural, definite article (il / lo / l' / la / i / gli / le) and the joined
+  prepositions (del, nella, sugli …) instead of Romanian's cases.
+- **Verb drill:** presente, passato prossimo with **avere or essere** (and participle agreement with essere),
+  imperfetto, futuro semplice, condizionale presente, congiuntivo presente, imperativo. The auxiliary choice is
+  per verb, so the verb table needs an `aux` column.
+- **Contrasts to expect:** passato prossimo vs imperfetto, avere vs essere, congiuntivo vs indicativo, di vs da,
+  ne / ci.
+- **German link** (D3) works well for Italian too: essere/sein as auxiliary, das Perfekt.
+- **Voice:** Android has Italian text-to-speech (`it-IT`) and speech recognition on most phones; to be checked on
+  Chris's device.
+- **Journey (D6):** leave out in the pilot.
+
 
 15. **Dictionary and verb tables** for the pilot: run phase 2 tools, check the report. (M)
 16. **Noun list and noun drill** for the pilot. (M)
