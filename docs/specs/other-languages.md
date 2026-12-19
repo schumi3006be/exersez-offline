@@ -96,9 +96,8 @@ and, for UI items, a 360×740 screenshot (light and dark).
 ### Phase 0 – groundwork
 
 1. ~~**Decisions D1–D7**~~ — taken 19 Dec 2026 (table above).
-2. **Research note for Italian** (`docs/research-notes/italian_specific.md`), like `romanian_specific.md`: what
-   is hard for English speakers (and German speakers, for the notes), which spelling differences are errors,
-   kaikki coverage of Italian noun and verb tables, the FrequencyWords Italian list. (S)
+2. ~~**Research note for Italian**~~ — done 19 Dec 2026: `docs/research-notes/italian_specific.md` (hard points,
+   level order, spelling rules proposal, Wiktionary and frequency-list checks).
 
 ### Phase 1 – separate the engine from Romanian
 
@@ -153,7 +152,7 @@ and, for UI items, a 360×740 screenshot (light and dark).
 
 ### Phase 4 – Italian
 
-First notes on what the Italian pack needs (to be confirmed by the research note, item 2):
+What the Italian pack needs (details and sources in `docs/research-notes/italian_specific.md`):
 
 - **Letters and accents:** à è é ì ò ù. Accents that change the word count as errors, like Romanian -ă/-a:
   è/e (is/and), sì/si, là/la, lì/li, dà/da, né/ne, sé/se, perché with é. Elsewhere missing accents are forgiven
@@ -168,6 +167,10 @@ First notes on what the Italian pack needs (to be confirmed by the research note
   ne / ci.
 - **German notes** (D3) fit Italian well: essere/sein as auxiliary, das Perfekt.
 - **Voice:** most Android phones have Italian text-to-speech (`it-IT`) and speech recognition.
+- **Data:** Wiktionary has gender, plural and full verb tables with the auxiliary, but writes stress marks on every
+  form (*pàrlo*), lists old variants without tags and has no article forms (derived by rule). The subtitle frequency
+  list often drops accents (*perche* > *perché*), so counts are merged before ranking.
+- **Double consonants** (*capelli/cappelli*) count as errors only when they make another word.
 
 19. **Dictionary and verb tables** for Italian: run phase 3 tools, check the report. (M)
 20. **Noun list and noun drill** for Italian. (M)
