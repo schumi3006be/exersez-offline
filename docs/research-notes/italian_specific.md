@@ -77,6 +77,8 @@ difference is grammar (-ă/-a). The Italian equivalent:
 | Double consonant | capelli/cappelli, sete/sette | **Error when the result is another word in the dictionary**, otherwise a one-letter typo (accepted, pointed out). Same idea as the noun drill's "diacritics forgiven only when they don't make another form" |
 | Capital letter | Lei (formal) | Not checked, as today |
 
+How these map to the settings (item 5, built): accent pairs → `LANG.pairs` (the tense pairs like parlò/parlo to be generated from the dictionary); apostrophe for accent → `LANG.aposAccent`; *un'*/*un*: different word counts, so a mistake already; double consonant that makes a word → `LANG.typoRealWord`; apostrophe words → `LANG.noTypo:/'/`. Not yet: *qual'è* and missing elision are plain mistakes for now.
+
 Typo forgiveness stays off inside apostrophe clusters (*l'ho / l'hai*, *c'è / ce*), like the Romanian hyphen clusters.
 The last letters carry the grammar in Italian too (parl-o/-a/-i/-ano), so `isTypo()`'s rule of "not in the last
 two letters" fits as it is.

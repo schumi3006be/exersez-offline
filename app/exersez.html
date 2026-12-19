@@ -689,10 +689,18 @@ const LANG={
   fix:{'ş':'ș','Ş':'Ș','ţ':'ț','Ţ':'Ț'},       // old or wrong code points → the standard ones (cedilla → comma below)
   punct:'.,!?;:„“”"«»()…',                    // ignored when answers are compared
   join:'-',                                    // joins parts of one word (clitic clusters: s-a, mi-ar, dă-mi)
+  // Answer checking (item 5). Missing or wrong diacritics and one-letter typos are accepted but pointed out, except:
   ending:2,                                    // the last letters carry grammar: no typo forgiveness there
   noTypo:/-/,                                  // never forgive a typo in words containing this (s-a / și-a, l-aș / i-aș)
-  slip:{plain:'a', marked:'ă',                 // a final plain ↔ marked letter that is grammar (casă / casa): an error
-    exempt:['să','că','dacă','până','după','două','nouă','încă','acasă','totuși'], skip:/(ează|ească)$/},
+  slip:[{plain:'a', marked:'ă', lenient:true,  // a final plain ↔ marked letter that is grammar (casă / casa): an error;
+    // lenient: leaving the mark out counts only if the learner types diacritics at all
+    exempt:['să','că','dacă','până','după','două','nouă','încă','acasă','totuși'], skip:/(ează|ească)$/,
+    label:'Feminine article', verdict:'check the feminine article',
+    hint:'Check the ending -ă / -a: casă is “a house”, casa is “the house”.',
+    note:'The ending -ă / -a changes the meaning (casă = a house, casa = the house), so this counts as an error.'}],
+  pairs:[],            // words that differ only by an accent and are both words (Italian e / è, parlo / parlò): an error
+  aposAccent:false,    // an apostrophe typed for a final accent (e' / è, piu' / più) or the other way (pò / po'): accepted
+  typoRealWord:false,  // a one-letter slip that makes another real word (capelli / cappelli) is an error (uses the dictionary)
   say:{sample:'Bună ziua, ce mai faci?', greet:['Bună dimineața','Bună ziua','Bună seara'], writeHere:'Scrie aici…',
     perfect:'Zi perfectă!', done:'Gata pe azi!'},
 };
@@ -2334,7 +2342,6 @@ function norm(s){return lower(fixChars(String(s||'').normalize('NFC')))
 function fold(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'')}
 // Answer checking: typos and diacritics are shown but forgiven; a changed feminine article (-a / -ă) counts as an error.
 const DIAC_RE=new RegExp(reClass(LANG.special),'i');
-const ART_EXEMPT=new Set(LANG.slip?LANG.slip.exempt:[]);
 function osa(a,b){ // optimal string alignment distance, capped at 2
   if(Math.abs(a.length-b.length)>1)return 2;
   const d=[]; for(let i=0;i<=a.length;i++){d[i]=[i]} for(let j=0;j<=b.length;j++)d[0][j]=j;
@@ -2345,18 +2352,44 @@ function osa(a,b){ // optimal string alignment distance, capped at 2
   }
   return d[a.length][b.length];
 }
-function isTypo(u,a){ // u, a folded words; one slip, not in the ending (the last two letters carry the grammar)
+function isTypo(u,a){ // u, a folded words; one slip, not in the ending (the last LANG.ending letters carry the grammar)
   if(a.length<4||u.length<3)return false;
   if(LANG.noTypo&&(LANG.noTypo.test(a)||LANG.noTypo.test(u)))return false;   // pronoun clusters (s-a / și-a, l-aș / i-aș): one letter is the grammar
   if(osa(u,a)!==1)return false;
-  return u.slice(-LANG.ending)===a.slice(-LANG.ending);
+  if(u.slice(-LANG.ending)!==a.slice(-LANG.ending))return false;
+  return !realWord(u);   // with typoRealWord: a slip that makes another word (capelli for cappelli) is a mistake
 }
-function articleSlip(u,a,usesDiac){ // u, a normed (with diacritics); same letters, final a vs ă
-  const sl=LANG.slip; if(!sl||a.length<3||ART_EXEMPT.has(a)||(sl.skip&&sl.skip.test(a)))return false;  // -ează / -ească are verb forms, not articles
-  const ue=u.slice(-1), ae=a.slice(-1);
-  if(ue===sl.marked&&ae===sl.plain)return true;   // added ă where the article -a belongs
-  if(ue===sl.plain&&ae===sl.marked)return usesDiac;   // left out ă: counts only if the learner types diacritics
-  return false;
+// Is u (folded) a word of its own? Only asked when the language wants it; loads the dictionary on first use.
+function realWord(u){
+  if(!LANG.typoRealWord)return false;
+  if(typeof RD==='undefined'||!RD){ if(typeof loadDict==='function')loadDict(); return false }
+  return RD.fx.has(u);
+}
+const slipRules=()=>[].concat(LANG.slip||[]);
+const slipOf=res=>slipRules()[res&&res.rule>=0?res.rule:0]||{};
+// A final plain ↔ marked letter that is grammar (Romanian casă / casa). u, a normed (with diacritics), same letters.
+// Returns the index of the slip rule in LANG.slip, or -1.
+function articleSlip(u,a,usesDiac){
+  const rules=slipRules();
+  for(let i=0;i<rules.length;i++){ const sl=rules[i];
+    if(a.length<3||(sl.exempt&&sl.exempt.includes(a))||(sl.skip&&sl.skip.test(a)))continue;  // -ează / -ească are verb forms, not articles
+    const ue=u.slice(-1), ae=a.slice(-1);
+    if(ue===sl.marked&&ae===sl.plain)return i;                          // added ă where the article -a belongs
+    if(ue===sl.plain&&ae===sl.marked&&(!sl.lenient||usesDiac))return i;  // left out ă: counts only if the learner types diacritics
+  }
+  return -1;
+}
+// Two words that differ only by accents and are both words (Italian e / è): typing one for the other is a mistake.
+let PAIR_SET=null;
+function accentPair(u,a){
+  if(!PAIR_SET){ PAIR_SET=new Set(); for(const [x,y] of LANG.pairs||[]){ PAIR_SET.add(norm(x)+'|'+norm(y)); PAIR_SET.add(norm(y)+'|'+norm(x)) } }
+  return PAIR_SET.has(u+'|'+a);
+}
+// An apostrophe typed for a final accent or the other way round (e' / è, piu' / più, pò / po'): only a spelling slip.
+function aposForAccent(u,a){
+  if(!LANG.aposAccent)return false;
+  const acc=w=>/\p{M}$/u.test(w.normalize('NFD')), one=(x,y)=>x.endsWith("'")&&acc(y)&&fold(x.slice(0,-1))===fold(y);
+  return one(u,a)||one(a,u);
 }
 function matchOne(input,answer){
   const ui=norm(input), an=norm(answer); if(!ui)return null;
@@ -2364,16 +2397,18 @@ function matchOne(input,answer){
   const uw=ui.split(' '), aw=an.split(' ');
   if(uw.length!==aw.length)return null;
   const usesDiac=DIAC_RE.test(input);
-  let diac=false; const typos=[], arts=[];
+  let diac=false; const typos=[], arts=[], accents=[]; let rule=-1;
   for(let i=0;i<aw.length;i++){
     const u=uw[i], a=aw[i]; if(u===a)continue;
     const fu=fold(u), fa=fold(a);
-    if(fu===fa){ if(articleSlip(u,a,usesDiac))arts.push([u,a]); else diac=true; continue }
+    if(fu===fa){ const k=articleSlip(u,a,usesDiac); if(k>=0){arts.push([u,a]); if(rule<0)rule=k} else if(accentPair(u,a))accents.push([u,a]); else diac=true; continue }
+    if(aposForAccent(u,a)){ diac=true; continue }
     if(isTypo(fu,fa)){ typos.push([u,a]); continue }
     return null;
   }
   if(typos.length>Math.max(1,Math.floor(aw.length/4)))return null;
-  if(arts.length)return {ok:false, article:true, arts, correct:answer};
+  if(arts.length)return {ok:false, article:true, arts, rule, correct:answer};
+  if(accents.length)return {ok:false, accent:true, accents, correct:answer};
   return {ok:true, diac, typo:typos.length>0, typos, correct:answer};
 }
 function compare(input,answers){
@@ -3497,7 +3532,7 @@ async function doCheck(choiceIdx){
     res=compare(given,R&&R.res.graded&&R.res.correct?item.answers.concat(R.res.correct):item.answers);
     if(!res.ok && item.type==='word' && item.words[0] && fold(given).includes(fold(item.words[0].ro).slice(0,Math.max(3,fold(item.words[0].ro).length-2))))
       res.near='Right word. Check the article or the ending.';
-    if(!res.ok && (res.near||res.article||(FORM_TYPES.includes(item.type)&&formOnly(given,closestAnswer(given,item.answers))))) res.form=true;
+    if(!res.ok && (res.near||res.article||res.accent||(FORM_TYPES.includes(item.type)&&formOnly(given,closestAnswer(given,item.answers))))) res.form=true;
     if(!res.ok && (item.type==='translate'||item.type==='fix') && sampleFn){
       S.answered=true; $('#act').innerHTML=`<div class="card loading" style="flex-direction:row;align-items:center"><div class="spinner"></div><p>Checking your ${item.type==='fix'?'sentence':'translation'}…</p></div>`;
       const fr=$('#flagrow'); if(fr)fr.innerHTML='';   // no second opinion on an answer that is still being checked
@@ -3544,7 +3579,8 @@ function retryHints(item,res,given){
   }
   if(item.noun&&res.other) add('Another form',`“${given}” is the form for “${NCELL[res.other].cue}”. Here you need “${NCELL[item.noun.cell].cue}”.`);
   else if(item.noun&&res.hint&&!(res.correct&&fold(res.hint).includes(fold(res.correct)))) add('Hint',res.hint);
-  if(res.article) add('Article','Check the ending -ă / -a: casă is “a house”, casa is “the house”.');
+  if(res.article){ const sl=slipOf(res); add(sl.label||'Ending',sl.hint||'Check the ending.') }
+  if(res.accent) add('Accent','Check the accents: here one of them makes a different word.');
   if(res.near) add('Close',res.near);
   const target=item.noun?res.correct:closestAnswer(given,item.answers);
   if(target&&!res.graded){
@@ -3726,14 +3762,14 @@ function markSpans(given,froms){
   return T.map((x,i)=>hit[i]?`<mark class="dx">${esc(x.t)}</mark>`:esc(x.t)).join(' ');
 }
 // Is this change only a forgiven slip? Same rules as matchOne(): diacritics, or one typo outside the ending;
-// a final -ă / -a is the feminine article and counts.
+// a slip rule (Romanian final -ă / -a, the feminine article) and an accent pair count.
 function slipKind(from,to,usesDiac){
   const fw=norm(from).split(' '), tw=norm(to).split(' ');
   if(!from||!to||fw.length!==tw.length)return '';
   let kind='slip';
   for(let i=0;i<fw.length;i++){ const u=fw[i], a=tw[i]; if(u===a)continue;
-    if(fold(u)===fold(a)){ if(articleSlip(u,a,usesDiac))kind='article'; continue }
-    if(isTypo(fold(u),fold(a)))continue;
+    if(fold(u)===fold(a)){ if(articleSlip(u,a,usesDiac)>=0)kind='article'; else if(accentPair(u,a))return ''; continue }
+    if(aposForAccent(u,a)||isTypo(fold(u),fold(a)))continue;
     return '' }
   return kind;
 }
@@ -3911,7 +3947,7 @@ function showFeedback(item,res,given){
   if(item.type==='conj'){ const labels=TENSES[item.tense].persons||PERSONS.map(p=>p.split(' / ')[0]); full=item.forms.map((f,i)=>(TENSES[item.tense].persons?'':labels[i]+' ')+f).join(', ') }
   if(item.type==='nform')full=item.answers[0];
   if(item.type==='ntable')full=item.answers.join(', ');
-  verdict=res.ok?((res.diac||res.typo)?'Correct, with small slips':'Correct!'):(res.article?'Not quite: check the feminine article':item.type==='conj'?'Not quite: '+res.score:res.form?'Right meaning, wrong form':'Not quite');
+  verdict=res.ok?((res.diac||res.typo)?'Correct, with small slips':'Correct!'):(res.article?'Not quite: '+(slipOf(res).verdict||'check the ending'):res.accent?'Not quite: the accent changes the word':item.type==='conj'?'Not quite: '+res.score:res.form?'Right meaning, wrong form':'Not quite');
   let html=`<div class="fb ${res.ok?'ok':'bad'}"><div class="vrow"><p class="verdict">${verdict}</p>${res.gain?`<span class="gain">+${res.gain}${res.mult>1?` · ×${res.mult}`:''}</span>`:''}</div>`;
   if(!res.ok&&res.lostCombo>=3) html+=`<p class="tmeta">Combo of ${res.lostCombo} ended.</p>`;
   if(!res.ok&&res.form) html+=`<p class="note"><b>Right meaning:</b> you knew what to say; only the form is off.${item.words&&item.words.length?' The word keeps its review level.':''}${res.keptCombo>=3?` Your combo of ${res.keptCombo} keeps going.`:''}</p>`;
@@ -3922,7 +3958,8 @@ function showFeedback(item,res,given){
   const slipEd=(res.edits||[]).filter(e=>e.cat==='slip');
   if(slipEd.length) html+=`<p class="note"><b>Small slips (not counted):</b> ${slipEd.map(e=>`<span class="ex">${esc(e.from)}</span> → <span class="ex">${esc(e.to)}</span>`).join(', ')}</p>`;
   else if(res.ok&&res.claudeSlips) html+=`<p class="note"><b>Small slips:</b> typos or diacritics, not counted as errors.</p>`;
-  if(res.article&&res.arts) html+=`<p class="note"><b>Feminine article:</b> ${res.arts.map(([u,a])=>`you wrote <span class="ex">${esc(u)}</span>, correct is <span class="ex">${esc(a)}</span>`).join('; ')}. The ending -ă / -a changes the meaning (casă = a house, casa = the house), so this counts as an error.</p>`;
+  if(res.article&&res.arts){ const sl=slipOf(res); html+=`<p class="note"><b>${esc(sl.label||'Ending')}:</b> ${res.arts.map(([u,a])=>`you wrote <span class="ex">${esc(u)}</span>, correct is <span class="ex">${esc(a)}</span>`).join('; ')}. ${esc(sl.note||'The ending changes the meaning, so this counts as an error.')}</p>` }
+  if(res.accent&&res.accents) html+=`<p class="note"><b>Accent:</b> ${res.accents.map(([u,a])=>`you wrote <span class="ex">${esc(u)}</span>, correct is <span class="ex">${esc(a)}</span>`).join('; ')}. These are different words, so this counts as an error.</p>`;
   if(res.near) html+=`<p class="note"><b>Close:</b> ${esc(res.near)}</p>`;
   if(!res.ok&&item.type!=='conj'&&item.type!=='ntable'&&!(item.noun&&res.other)){
     const tgt=(!item.noun&&given&&!['mc','nal'].includes(item.type))?(res.graded&&res.correct?res.correct:closestAnswer(given,item.answers)):'';
@@ -3937,7 +3974,7 @@ function showFeedback(item,res,given){
       if(into){fullHTML=into; fullLabel='Correct'}
       else if(!['translate','tiles','listen','fix'].includes(item.type)) html+=`<p>Correct: <b class="ex">${esc(item.answers[0])}</b></p>`;
       if(res.correct&&norm(res.correct)!==norm(full)&&!item.noun) html+=`<p>Corrected: <span class="ex">${esc(res.correct)}</span></p>`;
-      else if(res.article&&['translate','tiles','listen','fix'].includes(item.type)&&res.correct) html+=`<p>Correct: <b class="ex">${esc(res.correct)}</b></p>`;
+      else if((res.article||res.accent)&&['translate','tiles','listen','fix'].includes(item.type)&&res.correct) html+=`<p>Correct: <b class="ex">${esc(res.correct)}</b></p>`;
     }
     html+=editsHTML(res.edits);
   }

@@ -17,7 +17,7 @@ const CASES = [
   await p.addInitScript(()=>{window.claude={use:async()=>null}});
   await p.goto(FILE); await p.waitForTimeout(300);
   const out=await p.evaluate(async cases=>{
-    const res=cases.map(([u,a,d])=>{ const r=d?articleSlip(norm(u),norm(a),true):compare(u,[a]); return d?{slip:r}:{ok:!!r.ok,diac:!!r.diac,typo:!!r.typo,article:!!r.article} });
+    const res=cases.map(([u,a,d])=>{ const r=d?articleSlip(norm(u),norm(a),true):compare(u,[a]); return d?{slip:r===true||(typeof r==='number'&&r>=0)}:{ok:!!r.ok,diac:!!r.diac,typo:!!r.typo,article:!!r.article} });
     const words=wordToks('Mi-ar plăcea să-ți dau cartea, știi? Ş-a dus la Brașov – și-a luat café.').map(t=>t.t);
     const split=('Dă-mi pâinea, te rog!').split(WORD_RE).filter((x,i)=>i%2).join('|');
     const eng=['I will go to the shop.','Merg la magazin.','Am văzut the house'].map(isEnglishText);

@@ -110,7 +110,7 @@ and, for UI items, a 360×740 screenshot (light and dark).
 4. ~~**`LANG` settings object**~~ — done 19 Dec 2026 (`tests/lang-settings.test.js` compares answer checks, word splits and look-ups with the version before; only change: words with letters outside Romanian's alphabet, like *café*, are no longer cut). Content and AI prompts still say Romanian (item 10). with the Romanian values; replace the hard-coded `ro-RO`, `/^ro/`, `DICT_LANG`,
    `DIAC_RE`, `CED`, `WORD_RE`, punctuation, `ART_EXEMPT`, final-letters rule, placeholders and `lang="ro"` with
    reads from it; words as `\p{L}\p{M}`. Test: the whole suite passes unchanged. (M)
-5. **Answer-checking rules from the pack**: `articleSlip()` becomes "meaningful accent pairs and endings" driven
+5. ~~**Answer-checking rules from the pack**~~ — done 19 Dec 2026: `LANG.slip` (a list of rules with their own texts), `LANG.pairs` (accent pairs → own verdict "the accent changes the word"), `LANG.aposAccent`, `LANG.typoRealWord` (uses the dictionary), `LANG.noTypo`, `LANG.ending`. Test: `tests/answer-rules.test.js` (Romanian table unchanged; the Italian rules tried with Italian settings). Not built: *qual'è* for *qual è* and *lo amico* for *l'amico* are still plain mistakes (the agreed "pointed out" needs a word-joining rule; revisit with the Italian pack, item 25). Original item:: `articleSlip()` becomes "meaningful accent pairs and endings" driven
    by `LANG`; `isTypo()` takes the pack's final-letter count and never-forgive patterns (hyphen clusters,
    apostrophes). Romanian cases keep their results; a table test per rule. (M)
 6. **Noun drill table shape from the pack** (`NCELL`, `NCELL_ORDER`, row layout, cue texts, gap carriers),
