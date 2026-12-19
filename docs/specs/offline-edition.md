@@ -21,7 +21,7 @@ Goal: the same trainer without any AI at runtime, so it runs without a Claude su
 - Hidden without an AI: Talk conversations (a note says scripted role-plays are planned; Listen and Speak stay), Read in Practice, the Deep tier, the second-opinion row, "2-minute lesson" links (the weak-spots list links to Rules instead). The "needs Claude" banners are gone.
 - PWA: `scripts/build-site.js` → `site/` with `manifest.webmanifest`, icons (`app/icons/`), `sw.js` (cache-first for the app's files, a new cache name whenever a file changes; Google Fonts cached once loaded). The registration only runs over http(s) and never inside an artifact.
 
-Known limit until step 4: the daily set and grammar sessions draw on the 12 built-in grammar exercises and 8 vocabulary items, so they repeat quickly. Noun drills (tables), verb drills (tables, below), saved words, the notebook, contrast sets, Listen (3 built-in texts), Speak and the Journey work as before.
+Known limit until step 4: the daily set and grammar sessions draw on the 12 built-in grammar exercises and 8 vocabulary items, so they repeat quickly. Noun drills (tables), verb drills (tables, below), saved words, the notebook, contrast sets, Listen (3 built-in texts) and Speak work as before. (The Journey was removed from this edition on 19 Dec 2026; it stays in Exersez.)
 
 ## Step 3: dictionary and verb tables
 
@@ -35,7 +35,7 @@ Sources:
 - `data/dict-report.txt`: frequent words with no entry (mostly names, interjections and vocatives) and the verbs left out.
 
 In the app:
-- Tapping a word (Read, Listen transcript, Talk, Journey) looks it up in the dictionary: meaning, dictionary form, part of speech, gender and plural or participle, and other lemmas with the same form ("also: …"). Words typed without diacritics are found (stiu → a ști); a clitic cluster uses its longest part. "Save with this sentence" works as before. A phrase that isn't an entry says so.
+- Tapping a word (Read, Listen transcript, Talk) looks it up in the dictionary: meaning, dictionary form, part of speech, gender and plural or participle, and other lemmas with the same form ("also: …"). Words typed without diacritics are found (stiu → a ști); a clitic cluster uses its longest part. "Save with this sentence" works as before. A phrase that isn't an entry says so.
 - The look-up sheet works both ways: Romanian → English, and English → Romanian (close meanings first, at most five). The exercise's own answer stays hidden as before.
 - Verb drill: five verbs from the 150 most frequent, in the chosen tense (or mixed), checked like the AI-written tables. The explanation names the pattern (participle, subjunctive third person, imperfect stem).
 

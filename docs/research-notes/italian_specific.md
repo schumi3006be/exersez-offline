@@ -60,7 +60,7 @@ this repository's cloud session; the scripts are not committed (they are the sta
   combined pronouns, imperative with pronouns, relative pronouns (*che, cui, il quale*), *si* impersonal and passive,
   trapassato prossimo.
 
-## 3. Spelling: what counts as an error (proposal for item 25)
+## 3. Spelling: what counts as an error (agreed 19 Dec 2026; rule set for item 25)
 
 Today's rule for Romanian: missing diacritics and one-letter typos are accepted but pointed out, except where the
 difference is grammar (-ă/-a). The Italian equivalent:

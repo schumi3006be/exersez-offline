@@ -66,7 +66,7 @@ Constraints that stay: 360px width and thumb use first, light and dark themes, n
 
 ## Journey across Romania, second edition
 
-Agreed 4 Dec 2026. *Built 4 Dec 2026, photos included* (40 credited Wikimedia Commons photos in `app/places/`; see `docs/specs/journey.md`). Today: 13 stops București → Constanța (`JOURNEY`), one per finished daily set,
+**Removed from this offline edition on 19 Dec 2026** (decision D6 in `docs/specs/other-languages.md`); it stays in Exersez, where its spec and data live on. Agreed 4 Dec 2026. *Built 4 Dec 2026, photos included* (40 credited Wikimedia Commons photos in `app/places/`; see `docs/specs/journey.md`). Today: 13 stops București → Constanța (`JOURNEY`), one per finished daily set,
 a 29-point outline map (`mapSVG()`), and a short Romanian text per stop on the finish screen and the Journey page.
 
 - **About 40 stops** through every historical region (Muntenia, Oltenia, Banat, Crișana, Maramureș, Bucovina,

@@ -17,7 +17,7 @@ Open http://localhost:8000, or host `site/` on any static HTTPS host. On Android
 |---|---|
 | `app/exersez.html` | The app (HTML, CSS, script) |
 | `app/data/dict.js` | Offline Romanian–English dictionary (generated) |
-| `app/icons/`, `app/places/` | App icons, Journey photos |
+| `app/icons/` | App icons |
 | `scripts/build-site.js` | Builds the installable site into `site/` |
 | `scripts/fetch-wiktionary.js`, `scripts/build-dict.js` | Dictionary and verb tables from Wiktionary |
 | `tests/` | Playwright tests (`npm test`); `npm run check` checks the script's syntax |
@@ -27,4 +27,3 @@ Open http://localhost:8000, or host `site/` on any static HTTPS host. On Android
 
 - Dictionary, verb and noun tables: Wiktionary contributors, via kaikki.org (wiktextract), CC BY-SA 4.0, adapted.
 - Word frequencies: FrequencyWords (Hermit Dave), OpenSubtitles 2018, CC BY-SA 4.0.
-- Journey photos: see `data/journey/photos.txt` for each author and licence.

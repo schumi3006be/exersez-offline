@@ -3,7 +3,7 @@
 Status: decisions taken, backlog ready, nothing built yet (19 Dec 2026).
 
 Goal: the offline trainer becomes a public app that can teach languages other than Romanian, without forking it
-for each one. Romanian stays a language and keeps working as it does now (minus the Journey, D6). Everything in
+for each one. Romanian stays a language and keeps working as it does now (minus the Journey, removed 19 Dec 2026, D6). Everything in
 this plan has to work without an AI, like the rest of the offline edition.
 
 ## Decisions (all taken 19 Dec 2026)
@@ -59,7 +59,7 @@ Romanian details come from a pack. **Content** = has to be written (or generated
 | `app/data/dict.js` | 10,000 lemmas, 1.4 MB | `build-dict.js` from kaikki + FrequencyWords | Same script with `--lang` |
 | `LS_FALLBACK` (Listen) | 3 texts | written | Part of the Read/Listen library (offline step 6) |
 | `WRITE_TASKS`, `SCENARIOS`, `SC_ICONS` | 16 tasks, 8 scenarios | written | Translate prompts; scenarios mostly universal |
-| `JOURNEY`, map, `places/*.webp`, `photos.txt` | 40 stops, 4 text files, photos | `build-journey.js` | None: removed from this app (D6) |
+| ~~`JOURNEY`, map, photos~~ | removed 19 Dec 2026 | — | None (D6) |
 | `BADGES`, `nextGoal()` texts | a few mention Romania | written | Neutral wording |
 | `data/feedback-examples.txt` | grader examples | AI mode only | Only if AI mode is kept |
 | `docs/research-notes/romanian_specific.md` | research | — | A note per language: what's hard for an English speaker (and a German speaker, for the optional notes) |
@@ -101,7 +101,7 @@ and, for UI items, a 360×740 screenshot (light and dark).
 
 ### Phase 1 – separate the engine from Romanian
 
-3. **Remove the Journey** (D6): `JOURNEY`/`RO_OUTLINE` block, map (`mapSVG()`, `DANUBE`, `CARPATHIANS`,
+3. ~~**Remove the Journey**~~ — done 19 Dec 2026. (D6): `JOURNEY`/`RO_OUTLINE` block, map (`mapSVG()`, `DANUBE`, `CARPATHIANS`,
    `MAP_REGIONS`, `SEA`), place view (`placeHTML()`, `openPlace()`), Today map card, the arrival in
    `dailyDoneHTML()`, journey badges, `app/places/`, `scripts/build-journey.js`, `data/journey/`,
    `tests/journey.test.js`, the journey parts of `build-site.js`, CLAUDE.md and `docs/specs/journey.md` (note that
@@ -171,6 +171,7 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
   form (*pàrlo*), lists old variants without tags and has no article forms (derived by rule). The subtitle frequency
   list often drops accents (*perche* > *perché*), so counts are merged before ranking.
 - **Double consonants** (*capelli/cappelli*) count as errors only when they make another word.
+- **Spelling rules agreed** 19 Dec 2026: the table in section 3 of the research note is the rule set for item 25.
 
 19. **Dictionary and verb tables** for Italian: run phase 3 tools, check the report. (M)
 20. **Noun list and noun drill** for Italian. (M)
