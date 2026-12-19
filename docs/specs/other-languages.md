@@ -1,24 +1,22 @@
 # Other languages: what is needed, and the backlog
 
-Status: analysis and backlog only, nothing built yet (19 Dec 2026).
+Status: decisions taken, backlog ready, nothing built yet (19 Dec 2026).
 
-Goal: the offline trainer can teach a language other than Romanian, without forking the app for each one. Romanian
-stays the first language and keeps working exactly as it does now. Everything in this plan has to work without an
-AI, like the rest of the offline edition.
+Goal: the offline trainer becomes a public app that can teach languages other than Romanian, without forking it
+for each one. Romanian stays a language and keeps working as it does now (minus the Journey, D6). Everything in
+this plan has to work without an AI, like the rest of the offline edition.
 
-## Decisions needed before starting
+## Decisions (all taken 19 Dec 2026)
 
-These change the size of the work. The backlog below assumes the **recommended** answer.
-
-| # | Question | Recommended | Why |
+| # | Question | Decision | What follows from it |
 |---|---|---|---|
-| D1 | Which **target languages**, and which one first? | **Decided 19 Dec 2026: Italian** is the pilot, then more | Proves the separation on a second language before writing a lot of content |
-| D2 | Is the **interface and explanation language** still English? | Yes, English for now; a translated interface is a later, separate track (phase 5) | The interface is ~6,500 lines of templates with English text in them; translating it is a different job from adding a target language |
-| D3 | Who learns? Still Chris only, or other people too? | Design for other learners; keep Chris's settings as the default | Decides whether the German comparisons (`de-box`) stay fixed to German or become "comparison with your language" |
-| D4 | One app with a **language switch**, or one site per language? | One app; each language is a **language pack** (its own files, loaded like `data/dict.js`) | One code base, one set of tests, and the service worker caches only the packs that are used |
-| D5 | Progress: **one per language**, or shared? | One progress per language (words, rules, daily set, notebook); streak, badges and settings shared on the device | Rule keys and lemmas mean nothing across languages; a streak is about the habit, not the language |
-| D6 | Does every language need a **Journey**? | Optional per pack; without one, the Today screen just leaves the map out | The Journey is 40 written places, photos and a map per country: the most expensive content of all |
-| D7 | Scripts other than Latin (Russian, Greek) or right-to-left (Arabic, Hebrew), languages without spaces (Chinese, Japanese)? | Latin only in the first round; Cyrillic/Greek later; right-to-left and no-space languages out of scope | Word splitting, typo rules, keyboard and layout all change |
+| D1 | Which target language first? | **Italian** is the pilot, then more | Phase 4 is Italian |
+| D2 | Interface and explanation language? | **English** stays the only interface language | No string table; phase 5 dropped. Every pack's rules, sheets and hints are written in English |
+| D3 | Who learns? | **Other people too; the app is public** | No Chris-specific text or defaults in the app; first-run setup; privacy and credits page; German comparisons become optional notes ("I also speak German"); hosting and licences matter (phase 4) |
+| D4 | One app or one site per language? | **One app with a language switch; a pack is downloaded only when its language is chosen** | The service worker precaches the app shell only; packs come from a small `packs.json` index and get their own cache (phase 2) |
+| D5 | Progress shared or per language? | **One progress per language** | Storage key per language; streak, badges and device settings stay shared (item 9) |
+| D6 | Journey? | **Removed from this app**; it stays in Exersez (`schumi3006be/exersez`) | Removed first (item 3), so no pack ever needs a country map or place texts |
+| D7 | Other scripts? | **Latin only for now, built so that Greek (or Cyrillic) can be added easily** | No Latin-only assumptions in the engine; a small test pack in Greek proves it (item 8) |
 
 ## What is Romanian-specific today
 
@@ -29,7 +27,7 @@ Romanian details come from a pack. **Content** = has to be written (or generated
 
 | Where | What is Romanian | Change needed |
 |---|---|---|
-| `norm()`, `fold()`, `CED` | ş/ţ (cedilla) → ș/ț | Pack gives its own character fixes (German: none; old typing habits such as `ae` → `ä` are a pack choice) |
+| `norm()`, `fold()`, `CED` | ş/ţ (cedilla) → ș/ț; punctuation list (strips `;`); `toLowerCase()`; accents removed by stripping combining marks | Pack gives its character fixes, punctuation (Greek `;` is a question mark) and extra folds (Greek final ς → σ); lower-casing with `toLocaleLowerCase(LANG.code)` |
 | `DIAC_RE`, `isEnglishText()`, `renderSession()` (`isRo`) | the letters ă â î ș ț | Pack gives its special letters; "is this target-language text" uses them |
 | `WORD_RE`, `WORD_G` (tap to look up) | Romanian letters, hyphen clusters (s-a, mi-ar) | Use `\p{L}` and a pack rule for what joins words (French l', qu', German none) |
 | `articleSlip()`, `ART_EXEMPT`, `ARTICLE_RULES` | final -ă ↔ -a is an error (casă / casa) | Pack lists **meaningful accent pairs** (French a/à, ou/où; Spanish tu/tú, si/sí, el/él; German nothing like it) and words exempt from them |
@@ -44,7 +42,7 @@ Romanian details come from a pack. **Content** = has to be written (or generated
 | `TENSES`, `PERSONS`, `AUX`, `VERB_ALSO`, `conjForms()`, `conjExplain()`, `verbItems()`, `DRILL_SKIP` | Romanian tenses, compound tenses with am/voi/aș/o să | Pack declares its tenses, persons, auxiliaries and how compound tenses are built (a small function per pack) |
 | `QUALITY`, `COMMON`, every prompt (`gradePrompt()`, `listenPrompt()`, story, Talk) | "Romanian", "Setting: Romania" | Only used when an AI is present; take the language name and country from the pack, or keep AI mode Romanian-only (offline edition has no AI) |
 | `<title>`, header wordmark, `manifest.webmanifest` (`build-site.js`) | "Exersez Română", "Romanian grammar and vocabulary, offline." | Neutral app name, language shown in the header; manifest per site or neutral |
-| Look: tricolour stripe, folk ornament, finish burst (`dailyDoneHTML()`), `RO_OUTLINE` map | Romanian flag and folk art | Pack gives its three accent colours and an ornament (or none) |
+| Look: tricolour stripe, folk ornament, finish burst (`dailyDoneHTML()`) | Romanian flag and folk art | Pack gives its three accent colours and an ornament (or none) |
 | `LS='exersez-progress-v1'`, `exportText()` | one progress | See phase 1 (progress per language) |
 
 ### Content (written or generated per language)
@@ -52,7 +50,7 @@ Romanian details come from a pack. **Content** = has to be written (or generated
 | Content | Size for Romanian | How it was made | Per new language |
 |---|---|---|---|
 | `GROUPS`, `TOPICS`, `RULES` | 22 topics, 115 rules | written | Curriculum A1–B1 for that language (CEFR lists help) |
-| `SHEETS` (cheat sheets with German links) | ~400 lines of HTML | written | Write again; comparisons with the learner's language (D3) |
+| `SHEETS` (cheat sheets with German links) | ~400 lines of HTML | written | Write again in English; German links become optional notes, shown to learners who say they speak German (D3) |
 | `CONTRASTS` | 8 pairs | written | Confusable pairs of that language |
 | `FALLBACK`, `FALLBACK_VOCAB`, `FALLBACK_DRILL` | 12 + 8 + few | written | Replaced by the exercise bank (offline step 4): **build the bank per language from the start** |
 | `VOCAB` themes, `THEMES` | 13 themes | written | Mostly translatable (themes are universal); words per language |
@@ -61,123 +59,153 @@ Romanian details come from a pack. **Content** = has to be written (or generated
 | `app/data/dict.js` | 10,000 lemmas, 1.4 MB | `build-dict.js` from kaikki + FrequencyWords | Same script with `--lang` |
 | `LS_FALLBACK` (Listen) | 3 texts | written | Part of the Read/Listen library (offline step 6) |
 | `WRITE_TASKS`, `SCENARIOS`, `SC_ICONS` | 16 tasks, 8 scenarios | written | Translate prompts; scenarios mostly universal |
-| `JOURNEY`, map, `places/*.webp`, `photos.txt` | 40 stops, 4 text files, photos | `build-journey.js` | Optional (D6) |
+| `JOURNEY`, map, `places/*.webp`, `photos.txt` | 40 stops, 4 text files, photos | `build-journey.js` | None: removed from this app (D6) |
 | `BADGES`, `nextGoal()` texts | a few mention Romania | written | Neutral wording |
 | `data/feedback-examples.txt` | grader examples | AI mode only | Only if AI mode is kept |
-| `docs/research-notes/romanian_specific.md` | research | — | A note per language: what's hard for a German/English speaker |
+| `docs/research-notes/romanian_specific.md` | research | — | A note per language: what's hard for an English speaker (and a German speaker, for the optional notes) |
 
-## Architecture (recommended)
+## Architecture
 
-- **Language pack** = `app/lang/<code>/pack.js` (sets `window.LANG_PACK`), plus `app/lang/<code>/dict.js` and
-  optional `places/`. `pack.js` holds the language's settings (name, BCP-47 tag, letters, accent pairs, typo rules,
-  abbreviations, colours, sample phrase, placeholders), its hooks (`compound(v, tense, person)`, noun table shape)
-  and its content (topics, rules, sheets, contrasts, vocab, nouns, verbs, exercise bank, scenarios, write tasks,
-  listen texts, journey).
-- The app keeps the engine. At start it reads the chosen language (localStorage `exersez-lang`, default `ro`),
-  loads that pack with a script tag (works from `file://`, like `loadDict()`), then renders. The Romanian pack is
-  the current content moved out, so nothing changes for Chris.
-- Generators (`build-dict.js`, `build-nouns.js`, `build-journey.js`, `build-examples.js`) write into the pack file
-  between markers instead of into `app/exersez.html`, and take `--lang`.
-- `build-site.js` copies every pack; the service worker caches the app plus the packs of languages that have
-  been opened (not all of them), so installing stays small.
-- Progress: `exersez-progress-v1` stays Romanian's (no migration for Chris); other languages use
-  `exersez-progress-<code>-v1`. Export carries `lang`; import refuses (or asks) when it doesn't match.
+- **Language pack** = a folder `app/lang/<code>/` with `pack.js` (sets `window.LANG_PACK`) and `dict.js`.
+  `pack.js` holds the language's settings (code, English name, own name, BCP-47 tag, script, letters, accent pairs,
+  typo rules, punctuation, abbreviations, colours, sample phrase, placeholders), its hooks (`compound(v, tense,
+  person)`, noun table shape) and its content (topics, rules, sheets with optional German notes, contrasts, vocab,
+  nouns, verbs, exercise bank, scenarios, write tasks, Listen texts).
+- **`packs.json`** (written by `build-site.js`) lists each pack: code, names, script, version (hash of its files),
+  download size, file list. Shipped with the app shell.
+- **Downloads only on choice (D4).** The service worker precaches the shell (`index.html`, icons, manifest,
+  `packs.json`) and nothing from `lang/`. Choosing a language fetches its files into a cache of their own
+  (`exersez-pack-<code>-<version>`); after that it works offline. A newer version in `packs.json` is downloaded in
+  the background and switched to on the next start. "Remove downloaded language" frees the space and keeps the
+  progress. From `file://` (tests) packs load with a script tag, like `loadDict()` today.
+- **Start-up:** read `exersez-lang`; if its pack is in the cache, load it and render; if none is chosen, show the
+  first-run setup; if the chosen pack isn't there and there's no network, say so and offer the languages that are.
+- **Progress (D5):** `exersez-progress-v1` stays Romanian's, so existing progress needs no migration; other languages
+  use `exersez-progress-<code>-v1`. Streak, badges, weekly goal and appearance are device-wide in
+  `exersez-shared-v1`. Export carries `lang` (and can hold all languages); import asks when it doesn't match.
+- **Script-neutral engine (D7):** words are `\p{L}\p{M}` runs; letters, punctuation, folds and joining marks
+  (Romanian hyphen clusters, Italian apostrophes) come from the pack; fonts are chosen per script by the pack
+  (with a fallback that covers Greek).
+- Generators (`build-dict.js`, `build-nouns.js`, `build-examples.js`) take `--lang` and write into the pack.
 
 ## Backlog
 
 Sizes: S = an evening, M = a few sessions, L = a week or more of sessions. Each item ends with the tests passing
 and, for UI items, a 360×740 screenshot (light and dark).
 
-### Phase 0 – decisions and groundwork
+### Phase 0 – groundwork
 
-1. **Answer D1–D7** with Chris. (S)
-2. **Research note for the pilot language**, like `romanian_specific.md`: what is hard for German/English speakers,
-   which spelling differences are errors, Wiktionary (kaikki) coverage of noun and verb tables, FrequencyWords list
-   available. (S)
+1. ~~**Decisions D1–D7**~~ — taken 19 Dec 2026 (table above).
+2. **Research note for Italian** (`docs/research-notes/italian_specific.md`), like `romanian_specific.md`: what
+   is hard for English speakers (and German speakers, for the notes), which spelling differences are errors,
+   kaikki coverage of Italian noun and verb tables, the FrequencyWords Italian list. (S)
 
-### Phase 1 – separate the engine from Romanian (no visible change)
+### Phase 1 – separate the engine from Romanian
 
-3. **`LANG` settings object** with the Romanian values; replace the hard-coded `ro-RO`, `/^ro/`, `DICT_LANG`,
-   `DIAC_RE`, `CED`, `WORD_RE`, `ART_EXEMPT`, final-letters rule, placeholders and `lang="ro"` with reads from it.
-   Test: the whole suite passes unchanged. (M)
-4. **Answer-checking rules from the pack**: `articleSlip()` becomes "meaningful accent pairs and endings" driven by
-   `LANG`; `isTypo()` takes the pack's final-letter count and never-forgive patterns. Romanian cases in
-   `tests/` keep their results; add a table test per rule. (M)
-5. **Move the content out** of `app/exersez.html` into `app/lang/ro/pack.js` (TOPICS … BADGES texts, NOUN_* sets,
-   VERBS, NOUNS, JOURNEY, LS_FALLBACK, WRITE_TASKS, SCENARIOS, CONTRASTS, FALLBACK*), loaded before the first
-   render. Generators write into the pack. Update CLAUDE.md's code map. (L)
+3. **Remove the Journey** (D6): `JOURNEY`/`RO_OUTLINE` block, map (`mapSVG()`, `DANUBE`, `CARPATHIANS`,
+   `MAP_REGIONS`, `SEA`), place view (`placeHTML()`, `openPlace()`), Today map card, the arrival in
+   `dailyDoneHTML()`, journey badges, `app/places/`, `scripts/build-journey.js`, `data/journey/`,
+   `tests/journey.test.js`, the journey parts of `build-site.js`, CLAUDE.md and `docs/specs/journey.md` (note that
+   it lives on in Exersez). `P.jStep`/`P.journeyCount` stay in `normalize()` untouched, so progress imported from
+   Exersez keeps them and a later export gives them back. Words saved with `ctx.src='journey'` keep working. (M)
+4. **`LANG` settings object** with the Romanian values; replace the hard-coded `ro-RO`, `/^ro/`, `DICT_LANG`,
+   `DIAC_RE`, `CED`, `WORD_RE`, punctuation, `ART_EXEMPT`, final-letters rule, placeholders and `lang="ro"` with
+   reads from it; words as `\p{L}\p{M}`. Test: the whole suite passes unchanged. (M)
+5. **Answer-checking rules from the pack**: `articleSlip()` becomes "meaningful accent pairs and endings" driven
+   by `LANG`; `isTypo()` takes the pack's final-letter count and never-forgive patterns (hyphen clusters,
+   apostrophes). Romanian cases keep their results; a table test per rule. (M)
 6. **Noun drill table shape from the pack** (`NCELL`, `NCELL_ORDER`, row layout, cue texts, gap carriers),
    `nounCheck()`/`nounHint()` reading it. Romanian unchanged. (M)
-7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a `compound()` hook, `conjExplain()` texts). (M)
-8. **Progress per language**: storage key per language, `exportText()`/`parseImport()` with `lang`, shared device
-   settings and streak (D5). Chris's existing progress untouched — test it explicitly. (M)
-9. **Neutral branding**: app title, header shows the language, manifest name/description, flag colours and
-   ornament from the pack. (S)
-10. **Pack check script** `scripts/check-pack.js --lang ro`: every rule key referenced exists, every built-in
+7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
+   hook, `conjExplain()` texts). (M)
+8. **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
+   folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)
+9. **Progress per language** (D5): storage key per language, shared device-wide part, export/import with `lang`.
+   Romanian progress from today opens unchanged — tested explicitly. (M)
+10. **Move the content out** of `app/exersez.html` into `app/lang/ro/pack.js` (topics, rules, sheets, vocab, nouns,
+    verbs, contrasts, built-in exercises, Listen texts, write tasks, scenarios, noun word sets, badge texts) and
+    `app/lang/ro/dict.js`; the app renders only after a pack is loaded. Generators write into the pack. Update
+    CLAUDE.md's code map. (L)
+11. **Pack check script** `scripts/check-pack.js --lang ro`: every rule key referenced exists, every built-in
     exercise's answer passes `compare()` against itself, options contain the answer, tiles make the sentence,
-    contrasts point at real rules, no empty sheets. Run in `npm test`. (M)
+    contrasts point at real rules, no empty sheets, German notes well-formed. Run in `npm test`. (M)
 
-### Phase 2 – tools that build a new language
+### Phase 2 – language switch and downloads
 
-11. **`fetch-wiktionary.js --lang`** (kaikki URL by language name) and **`build-dict.js --lang`**: language name,
+12. **`packs.json` and pack caches** (D4): `build-site.js` writes the index and leaves `lang/` out of the precache;
+    the service worker caches a pack when it is chosen, updates it when its version changes, removes it on request. (M)
+13. **Language picker**: first-run choice (with download size), a "Language you're learning" row in Settings,
+    switching loads the pack and its progress; no-network and failed-download states that never lose progress;
+    `?lang=` for tests. (M)
+14. **German notes switch** (D3): "I also speak German" in Settings (off by default) shows the pack's German notes
+    in cheat sheets and explanations; sheets without it read complete. (S)
+15. **Neutral branding**: app name without "Română", header shows the language, manifest name/description, flag
+    colours and ornament from the pack. (S)
+
+### Phase 3 – tools that build a new language
+
+16. **`fetch-wiktionary.js --lang`** (kaikki URL by language name) and **`build-dict.js --lang`**: language name,
     output paths and the Romanian-only parts (`fix()` cedillas, `nounForms()` guessing articled forms,
-    `DRILL_SKIP`, tense tag mapping) moved into a small per-language config in `scripts/lang/<code>.js`. (L)
-12. **`build-nouns.js --lang`** with the pack's table shape and a `data/<code>/nouns-core.txt`. (M)
-13. **Per-language data folders**: `data/<code>/…` (core lists, reports, exercise bank sources, journey texts);
-    Romanian's current files move to `data/ro/`. (S)
-14. **Language picker**: first-run choice and a row in Settings/Appearance ("Language you're learning"), switching
-    reloads the pack and the progress; `?lang=` for testing. Hidden while only one pack exists. (M)
+    `DRILL_SKIP`, tense tag mapping) moved into a per-language config `scripts/lang/<code>.js`. (L)
+17. **`build-nouns.js --lang`** with the pack's table shape and `data/<code>/nouns-core.txt`. (M)
+18. **Per-language data folders**: `data/<code>/…` (core lists, reports, exercise bank sources); Romanian's files
+    move to `data/ro/`. (S)
 
-### Phase 3 – the pilot language: Italian
+### Phase 4 – Italian
 
 First notes on what the Italian pack needs (to be confirmed by the research note, item 2):
 
 - **Letters and accents:** à è é ì ò ù. Accents that change the word count as errors, like Romanian -ă/-a:
   è/e (is/and), sì/si, là/la, lì/li, dà/da, né/ne, sé/se, perché with é. Elsewhere missing accents are forgiven
   but pointed out, as in Romanian.
-- **Apostrophes:** l', dell', un', c'è, dov'è are part of the grammar (un'amica vs un amico). Typo forgiveness must not
-  cover them, like the Romanian hyphen clusters; tapping `dell'acqua` looks up both parts.
+- **Apostrophes:** l', dell', un', c'è, dov'è are part of the grammar (un'amica vs un amico). Typo forgiveness must
+  not cover them, like the Romanian hyphen clusters; tapping `dell'acqua` looks up both parts.
 - **Noun drill shape:** gender, plural, definite article (il / lo / l' / la / i / gli / le) and the joined
   prepositions (del, nella, sugli …) instead of Romanian's cases.
 - **Verb drill:** presente, passato prossimo with **avere or essere** (and participle agreement with essere),
-  imperfetto, futuro semplice, condizionale presente, congiuntivo presente, imperativo. The auxiliary choice is
-  per verb, so the verb table needs an `aux` column.
+  imperfetto, futuro semplice, condizionale presente, congiuntivo presente, imperativo.
 - **Contrasts to expect:** passato prossimo vs imperfetto, avere vs essere, congiuntivo vs indicativo, di vs da,
   ne / ci.
-- **German link** (D3) works well for Italian too: essere/sein as auxiliary, das Perfekt.
-- **Voice:** Android has Italian text-to-speech (`it-IT`) and speech recognition on most phones; to be checked on
-  Chris's device.
-- **Journey (D6):** leave out in the pilot.
+- **German notes** (D3) fit Italian well: essere/sein as auxiliary, das Perfekt.
+- **Voice:** most Android phones have Italian text-to-speech (`it-IT`) and speech recognition.
 
+19. **Dictionary and verb tables** for Italian: run phase 3 tools, check the report. (M)
+20. **Noun list and noun drill** for Italian. (M)
+21. **Curriculum**: groups, topics and rules A1–B1 (aim for ~60–80 rules at first). (L)
+22. **Cheat sheets** for those rules, in English, with optional German notes. (L)
+23. **Exercise bank** for Italian (offline step 4 done per language): ~10 items per rule, several accepted
+    answers each, checked by `check-pack.js`. (L)
+24. **Contrasts, vocab themes, write tasks, scenarios, Listen texts** for Italian. (M)
+25. **Accent and apostrophe rules** in the Italian pack (item 5), with a test table of real learner slips. (S)
+26. **Voices**: check Italian TTS and speech recognition on an Android phone; note it in the pack. (S)
+27. **Native check** of the Italian pack before it is listed in `packs.json`. (M)
 
-15. **Dictionary and verb tables** for the pilot: run phase 2 tools, check the report. (M)
-16. **Noun list and noun drill** for the pilot. (M)
-17. **Curriculum**: groups, topics and rules A1–B1 (aim for ~60–80 rules at first). (L)
-18. **Cheat sheets** for those rules, with comparisons for the learner's language (D3). (L)
-19. **Exercise bank** for the pilot (offline step 4 done per language): ~10 items per rule, checked by
-    `check-pack.js`, several accepted answers each. (L)
-20. **Contrasts, vocab themes, write tasks, scenarios, Listen texts** for the pilot. (M)
-21. **Accent and spelling rules** of the pilot in the pack (item 4), with a test table of real learner slips. (S)
-22. **Voices**: check that Android has a TTS voice and speech recognition for the pilot; note it in the pack. (S)
-23. **Journey** for the pilot (optional, D6): route, texts, photos, map. (L)
+### Phase 5 – going public (D3)
 
-### Phase 4 – more languages
+28. **No personal traces**: remove Chris-specific text and defaults from the app (CLAUDE.md stays the developer's
+    note); first-run setup asks for the language and level only. (S)
+29. **About page**: what the app is, that progress never leaves the device, credits and licences per pack
+    (Wiktionary and FrequencyWords, CC BY-SA 4.0), the source of each voice (the phone's). (S)
+30. **Licence of the packs**: packs derived from Wiktionary are shared under CC BY-SA 4.0; say so in each pack and
+    in the repository; choose a licence for the code. (S)
+31. **Hosting** (offline step 7) on a public static host with its own domain or path, and an update flow that
+    never breaks a learner's offline copy. (M)
 
-24. Repeat phase 3 per language; keep a short "adding a language" checklist in this file, updated after the pilot. (L each)
-25. **Cyrillic / Greek** (if wanted, D7): `\p{L}` word splitting already from item 3; typo and fold rules for the
-    script; optional Latin-keyboard input. (M)
+### Later
 
-### Phase 5 – interface in other languages (only if D2 says so)
-
-26. **String table** for the interface (`t('key')`), English first, extracted from the templates; then German. A
-    pack's cheat sheets would need versions per explanation language too. (L, large)
+32. **More languages**: repeat phase 4 per language; turn this file's lessons into an "adding a language" checklist
+    after Italian. (L each)
+33. **Greek** (D7): a real Greek pack on the ground prepared in items 4, 5 and 8, plus input help for learners
+    without a Greek keyboard. (L)
 
 ## Risks and notes
 
 - **Licences**: Wiktionary (CC BY-SA 4.0) and FrequencyWords (CC BY-SA 4.0) cover most European languages; each
-  pack needs its own credits line like Romanian's. Photos per place keep their own licences.
-- **Size**: each dictionary is ~1–2 MB; only the chosen languages are cached.
+  pack needs its own credits line like Romanian's (items 29–30).
+- **Size**: each pack is ~1.5–2.5 MB (mostly the dictionary) and is downloaded only when chosen.
 - **Quality**: the built-in content is what the learner sees with no AI to fix it, so every pack needs a native or
-  careful check before it is offered — the same "written in and checked" standard as the Journey texts.
+  careful check before it is listed (item 27).
+- **The repository is private** today; a public app can still be hosted from it, but the licence choice (item 30)
+  decides whether the source can be opened later.
 - **Agreed rules** in CLAUDE.md (diacritics forgiven, -ă/-a counts, no typo forgiveness in clusters) are Romanian;
   their equivalents for another language need agreeing per language before item 21.

@@ -91,6 +91,6 @@ a 29-point outline map (`mapSVG()`), and a short Romanian text per stop on the f
 
 ## Other languages
 
-Status: analysed, not started. Added 19 Dec 2026.
+Status: decisions taken (Italian first, public app, packs downloaded on choice, Journey removed here), not started. Added 19 Dec 2026.
 
 Open the trainer for languages other than Romanian through language packs. The analysis, the open decisions and the full backlog are in `docs/specs/other-languages.md`.
