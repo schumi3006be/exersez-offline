@@ -105,10 +105,12 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 - **Model for an item in a fresh session:** the session starts at ~45k tokens (instructions, CLAUDE.md, tools) and
   grows ~6–8k per call; ~950 output tokens per call; the number of calls is judged from the item's size and the
   measured items. Uncertainty: about ±40 %.
-- **Percent of a week**, calibrated 20 Dec 2026: Settings → Usage showed **73 %** of the week used, and this session
-  had used ~4.0M weighted tokens by then. Counting all 73 % as this session gives a week of **~5.5M weighted tokens**,
-  which the percentages below use. If other sessions (other projects) used part of the 73 %, the week is larger and
-  every percentage is lower: these are upper bounds.
+- **Percent of a week**, calibrated 20 Dec 2026 with Claude Code's usage report: this session cost **$15.01**
+  (API prices; 26.5M cache read, 954k cache write, 101k output on Opus), which is ~4.35M weighted tokens, so
+  **~$3.45 per million weighted**. The week then stood at **73 %**. Counting all of it as this session gives a week of
+  **~5.5–6M weighted tokens (~$20)**, which the percentages below use (with 5.5M). If other sessions or chats used
+  part of the 73 %, the week is larger and every percentage is lower: these are upper bounds. The 5-hour window:
+  today's ~0.84M weighted showed as 27 %, so a window is ~3M weighted; even item 10 fits in one.
 - **Totals for phases 1–3:** ~45M tokens, ~8.9M weighted, **up to ~160 % of a week** (about 1.6 weeks) when each item
   gets its own fresh session. Continuing in one long session (context already ~270k) costs about twice as much.
 - **Cheapest way to work:** one fresh session per item, starting from the backlog; avoid long pauses in the middle of
