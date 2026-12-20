@@ -93,6 +93,27 @@ Romanian details come from a pack. **Content** = has to be written (or generated
 Sizes: S = an evening, M = a few sessions, L = a week or more of sessions. Each item ends with the tests passing
 and, for UI items, a 360×740 screenshot (light and dark).
 
+### Usage estimates (20 Dec 2026)
+
+Each open item in phases 1–3 carries an estimate. How they were made:
+
+- **Measured** from this repository's session log (Claude Code records the tokens of every call): item 4 took 20 tool
+  calls, 5.2M tokens read from cache, 226k written to cache and 17k output; item 5 took 16 calls, 4.7M / 262k / 18k;
+  the Journey removal 25 calls, 5.4M / 53k / 12k. Nearly all of it is the conversation being re-read on every call.
+- **Weighted tokens** count what each kind costs relative to fresh input (API price ratios): cache reads ×0.1, cache
+  writes ×1.25, output ×5. Items 4 and 5 were ~0.89M weighted each.
+- **Model for an item in a fresh session:** the session starts at ~45k tokens (instructions, CLAUDE.md, tools) and
+  grows ~6–8k per call; ~950 output tokens per call; the number of calls is judged from the item's size and the
+  measured items. Uncertainty: about ±40 %.
+- **Percent of a week** assumes a weekly limit of **50M weighted tokens**. Anthropic doesn't publish limits in tokens
+  and they differ by plan, so this is an assumption: compare it with Settings → Usage. This session up to 20 Dec
+  (decisions, research, items 3–5) was ~3.75M weighted, so it should show as ~7.5 % of the week if the assumption
+  holds; if it showed X %, multiply every percentage below by X ÷ 7.5.
+- **Totals for phases 1–3:** ~45M tokens, ~8.9M weighted, **~18 % of a week** when each item gets its own fresh
+  session. Continuing in one long session (context already ~270k) costs about twice as much: ~40 %.
+- **Cheapest way to work:** one fresh session per item, starting from the backlog; avoid long pauses in the middle of
+  an item (after an hour the cache expires and the whole context is written again).
+
 ### Phase 0 – groundwork
 
 1. ~~**Decisions D1–D7**~~ — taken 19 Dec 2026 (table above).
@@ -115,40 +136,53 @@ and, for UI items, a 360×740 screenshot (light and dark).
    apostrophes). Romanian cases keep their results; a table test per rule. (M)
 6. **Noun drill table shape from the pack** (`NCELL`, `NCELL_ORDER`, row layout, cue texts, gap carriers),
    `nounCheck()`/`nounHint()` reading it. Romanian unchanged. (M)
+   *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.3% of a week** in a fresh session.
 7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
    hook, `conjExplain()` texts). (M)
+   *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **1.1% of a week** in a fresh session.
 8. **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
    folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)
+   *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~15 tool calls) ≈ **0.8% of a week** in a fresh session.
 9. **Progress per language** (D5): storage key per language, shared device-wide part, export/import with `lang`.
    Romanian progress from today opens unchanged — tested explicitly. (M)
+   *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.3% of a week** in a fresh session.
 10. **Move the content out** of `app/exersez.html` into `app/lang/ro/pack.js` (topics, rules, sheets, vocab, nouns,
     verbs, contrasts, built-in exercises, Listen texts, write tasks, scenarios, noun word sets, badge texts) and
     `app/lang/ro/dict.js`; the app renders only after a pack is loaded. Generators write into the pack. Update
     CLAUDE.md's code map. (L)
+    *Usage estimate:* ~10.6M tokens (~1.73M weighted, ~45 tool calls) ≈ **3.5% of a week** in a fresh session.
 11. **Pack check script** `scripts/check-pack.js --lang ro`: every rule key referenced exists, every built-in
     exercise's answer passes `compare()` against itself, options contain the answer, tiles make the sentence,
     contrasts point at real rules, no empty sheets, German notes well-formed. Run in `npm test`. (M)
+    *Usage estimate:* ~2.3M tokens (~0.51M weighted, ~20 tool calls) ≈ **1.0% of a week** in a fresh session.
 
 ### Phase 2 – language switch and downloads
 
 12. **`packs.json` and pack caches** (D4): `build-site.js` writes the index and leaves `lang/` out of the precache;
     the service worker caches a pack when it is chosen, updates it when its version changes, removes it on request. (M)
+    *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.3% of a week** in a fresh session.
 13. **Language picker**: first-run choice (with download size), a "Language you're learning" row in Settings,
     switching loads the pack and its progress; no-network and failed-download states that never lose progress;
     `?lang=` for tests. (M)
+    *Usage estimate:* ~4.8M tokens (~0.91M weighted, ~30 tool calls) ≈ **1.8% of a week** in a fresh session.
 14. **German notes switch** (D3): "I also speak German" in Settings (off by default) shows the pack's German notes
     in cheat sheets and explanations; sheets without it read complete. (S)
+    *Usage estimate:* ~1.1M tokens (~0.30M weighted, ~12 tool calls) ≈ **0.6% of a week** in a fresh session.
 15. **Neutral branding**: app name without "Română", header shows the language, manifest name/description, flag
     colours and ornament from the pack. (S)
+    *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~14 tool calls) ≈ **0.8% of a week** in a fresh session.
 
 ### Phase 3 – tools that build a new language
 
 16. **`fetch-wiktionary.js --lang`** (kaikki URL by language name) and **`build-dict.js --lang`**: language name,
     output paths and the Romanian-only parts (`fix()` cedillas, `nounForms()` guessing articled forms,
     `DRILL_SKIP`, tense tag mapping) moved into a per-language config `scripts/lang/<code>.js`. (L)
+    *Usage estimate:* ~7.8M tokens (~1.34M weighted, ~40 tool calls) ≈ **2.7% of a week** in a fresh session.
 17. **`build-nouns.js --lang`** with the pack's table shape and `data/<code>/nouns-core.txt`. (M)
+    *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **1.1% of a week** in a fresh session.
 18. **Per-language data folders**: `data/<code>/…` (core lists, reports, exercise bank sources); Romanian's files
     move to `data/ro/`. (S)
+    *Usage estimate:* ~0.6M tokens (~0.20M weighted, ~8 tool calls) ≈ **0.4% of a week** in a fresh session.
 
 ### Phase 4 – Italian
 
