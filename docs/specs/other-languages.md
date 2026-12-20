@@ -138,9 +138,12 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 5. ~~**Answer-checking rules from the pack**~~ — done 19 Dec 2026: `LANG.slip` (a list of rules with their own texts), `LANG.pairs` (accent pairs → own verdict "the accent changes the word"), `LANG.aposAccent`, `LANG.typoRealWord` (uses the dictionary), `LANG.noTypo`, `LANG.ending`. Test: `tests/answer-rules.test.js` (Romanian table unchanged; the Italian rules tried with Italian settings). Not built: *qual'è* for *qual è* and *lo amico* for *l'amico* are still plain mistakes (the agreed "pointed out" needs a word-joining rule; revisit with the Italian pack, item 25). Original item:: `articleSlip()` becomes "meaningful accent pairs and endings" driven
    by `LANG`; `isTypo()` takes the pack's final-letter count and never-forgive patterns (hyphen clusters,
    apostrophes). Romanian cases keep their results; a table test per rule. (M)
-6. **Noun drill table shape from the pack** (`NCELL`, `NCELL_ORDER`, row layout, cue texts, gap carriers),
-   `nounCheck()`/`nounHint()` reading it. Romanian unchanged. (M)
-   *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **12% of a week** in a fresh session.
+6. ✓ **Noun drill table shape from the pack** (built 20 Dec 2026): `LANG.nouns` holds the row layout (`fields`),
+   genders, the cells (row field or `make()` rule, words before the form by gender, plural flag, rule per gender, cue,
+   table label, English role), the table rows, the drill focuses, daily noun slots, gap carriers, the optional
+   al / a / ai / ale items (`al`) and the hint function. `nounForms()`/`nounCheck()`/`nounHint()`, the item builders and
+   the noun screens read it. Romanian unchanged (`tests/noun-shape.test.js` hashes 55,119 results against the old code;
+   screenshots identical); a made-up 2×2 Italian-like shape with the article by rule works.
 7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
    hook, `conjExplain()` texts). (M)
    *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **10% of a week** in a fresh session.
