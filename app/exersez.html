@@ -2222,7 +2222,11 @@ const FALLBACK_DRILL = [
 const THEMES = ['food and cooking','travel by train','family','work and the office','the weather','shopping','mountains and hiking','a city break in Bucharest','sport','friends and parties','the doctor','holidays at the sea','books and films','the neighbourhood','animals','school and studying'];
 
 /* ---------------- State & storage ---------------- */
-const LS='exersez-progress-v1';
+// Progress per language (D5): Romanian keeps its original key, so progress saved before needs no migration.
+function progKey(code=LANG.code){return code==='ro'?'exersez-progress-v1':'exersez-progress-'+code+'-v1'}
+// Device-wide state, not about one language: for now only the language last open (read by the language switch, item 13).
+// Streak, badges and weekly goal still live in each language's progress (decided Dec 2026, see the spec).
+const SHARED='exersez-shared-v1';
 const DAY=86400000;
 /* FSRS-5 scheduling (Dec 2026, replaces the Leitner boxes). Every rule and word keeps a stability s (days until
    recall drops to 90%) and a difficulty d (1–10). Grades: wrong = Again (1), right = Good (3); right on the
@@ -2273,8 +2277,9 @@ function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   if(!p.speak||typeof p.speak!=='object'||Array.isArray(p.speak))p.speak={}; if(!Array.isArray(p.speak.again))p.speak.again=[];
   { const now=Date.now(); for(const k in p.rules)migrateMem(p.rules[k],now); for(const k in p.words)migrateMem(p.words[k],now) }   // only touches entries without s
   p.v=4; return p}
-let P=normalize(freshProgress());
-try{const raw=localStorage.getItem(LS); if(raw)P=normalize(JSON.parse(raw))}catch(e){}
+function loadProgress(){try{const raw=localStorage.getItem(progKey()); if(raw)return normalize(JSON.parse(raw))}catch(e){} return normalize(freshProgress())}
+let P=loadProgress();
+try{const sh=JSON.parse(localStorage.getItem(SHARED)||'{}'); sh.lang=LANG.code; localStorage.setItem(SHARED,JSON.stringify(sh))}catch(e){}
 
 let db=null, uid=null, sampleFn=null, saving=false, dirty=false, flushTimer=null, remoteReady=false, saveState='local';
 function docRef(){return db.doc('data/users/'+uid+'/progress')}
@@ -2283,7 +2288,7 @@ function docRef(){return db.doc('data/users/'+uid+'/progress')}
 let preSync=false;
 function save(){
   if(remoteReady)P.updatedAt=Date.now(); else preSync=true;
-  try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}
+  try{localStorage.setItem(progKey(),JSON.stringify(P))}catch(e){}
   dirty=true; clearTimeout(flushTimer); flushTimer=setTimeout(flush,700);
 }
 async function flush(){
@@ -2304,7 +2309,7 @@ window.addEventListener('pagehide',flushNow);
 function syncDone(){
   if(remoteReady)return;
   remoteReady=true;
-  if(preSync){preSync=false; P.updatedAt=Date.now(); try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){} dirty=true}
+  if(preSync){preSync=false; P.updatedAt=Date.now(); try{localStorage.setItem(progKey(),JSON.stringify(P))}catch(e){} dirty=true}
   if(dirty){clearTimeout(flushTimer); flushTimer=setTimeout(flush,700)}
   const w=SYNC_WAIT; SYNC_WAIT=null; if(w)w.go();
 }
@@ -3288,11 +3293,13 @@ function wordsHTML(){
 }
 /* ---------------- Progress export / import ---------------- */
 // Moves progress between copies of the app (each artifact has its own database).
-// File format: {app:'exersez', format:1, exportedAt, progress:P}. A bare progress object is accepted too.
-const XFER_BACKUP='exersez-progress-before-import';
+// File format: {app:'exersez', format:1, lang, exportedAt, progress:P}. A bare progress object, or a file without
+// lang (made before Dec 2026), is Romanian. Another language's file is refused, never loaded over this one.
+const xferBackup=()=>LANG.code==='ro'?'exersez-progress-before-import':'exersez-progress-'+LANG.code+'-before-import';
 let XFER=null; // null | {mode:'paste'} | {mode:'copy', text} | {mode:'confirm', p, info} | {mode:'error', msg}
-function exportText(){return JSON.stringify({app:'exersez', format:1, exportedAt:new Date().toISOString(), progress:P})}
-function exportName(){return 'exersez-progress-'+todayKey()+'.json'}
+function exportText(){return JSON.stringify({app:'exersez', format:1, lang:LANG.code, exportedAt:new Date().toISOString(), progress:P})}
+function exportName(){return 'exersez-progress-'+(LANG.code==='ro'?'':LANG.code+'-')+todayKey()+'.json'}
+function langName(code){try{return new Intl.DisplayNames(['en'],{type:'language'}).of(code)||code}catch(e){return code}}
 function progressSummary(p){
   const n=Object.keys(p.words||{}).length, days=Object.values(p.dailyLog||{}).filter(x=>x&&x.t).length;
   const when=p.updatedAt?new Date(p.updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'never';
@@ -3301,7 +3308,9 @@ function progressSummary(p){
 }
 function parseImport(text){
   let o; try{o=JSON.parse(String(text||'').trim())}catch(e){throw new Error('That isn\'t valid progress data. Copy or save it again from the other app and try once more.')}
-  if(o&&typeof o==='object'&&o.app==='exersez'&&o.progress)o=o.progress;
+  let lang='ro';
+  if(o&&typeof o==='object'&&o.app==='exersez'&&o.progress){if(typeof o.lang==='string'&&o.lang)lang=o.lang; o=o.progress}
+  if(lang!==LANG.code)throw new Error(`This file holds your ${langName(lang)} progress, but this is the ${LANG.name} course. Nothing was changed.`);
   const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
   if(!isObj(o)||!isObj(o.rules)||!isObj(o.words)||typeof o.answered!=='number')throw new Error('This doesn\'t look like Exersez progress.');
   return normalize(JSON.parse(JSON.stringify(o)));
@@ -3317,7 +3326,7 @@ function xferHTML(){
     <p class="tmeta">What is here now is kept as a backup on this device, so you can undo this.</p>
     <div class="row"><button class="btn small primary" data-act="xferYes">Yes, replace</button><button class="btn small secondary" data-act="xferCancel">Cancel</button></div>`;
   else if(XFER&&XFER.mode==='error')box=`<p class="tmeta" style="color:var(--red)">${esc(XFER.msg)}</p>`;
-  let undo=''; try{const b=localStorage.getItem(XFER_BACKUP); if(b&&!XFER)undo=`<button class="rulelink" data-act="xferUndo">Undo the last import (bring back: ${esc(progressSummary(JSON.parse(b)))})</button>`}catch(e){}
+  let undo=''; try{const b=localStorage.getItem(xferBackup()); if(b&&!XFER)undo=`<button class="rulelink" data-act="xferUndo">Undo the last import (bring back: ${esc(progressSummary(JSON.parse(b)))})</button>`}catch(e){}
   return `<div class="label">Move your progress</div><div class="card xfer" id="xferBox" style="gap:10px">
     <p class="tmeta">Each copy of the app keeps its own progress. To move it, save it here and load it in the other copy.</p>
     <div class="grid2"><button class="btn small secondary" data-act="xferSave">⤓ Save file</button><button class="btn small secondary" data-act="xferCopy">Copy text</button>
@@ -3332,13 +3341,13 @@ function xferOffer(text){
 function xferApply(){
   if(!XFER||XFER.mode!=='confirm')return;
   const old=JSON.stringify(P), next=XFER.p;
-  try{localStorage.setItem(XFER_BACKUP,old)}catch(e){}
+  try{localStorage.setItem(xferBackup(),old)}catch(e){}
   if(S)S=null;
   P=normalize(next); save(); XFER=null; applyAudioUI(); xferRender(); runAppeals();
   toast('Progress loaded.','Undo',()=>xferRestore(old),12000);
 }
 function xferRestore(raw){
-  try{raw=raw||localStorage.getItem(XFER_BACKUP); if(!raw)return; P=normalize(JSON.parse(raw)); save(); try{localStorage.removeItem(XFER_BACKUP)}catch(e){} if(S)S=null; XFER=null; applyAudioUI(); xferRender(); toast('Your earlier progress is back.')}catch(e){toast('Couldn\'t restore the backup.')}
+  try{raw=raw||localStorage.getItem(xferBackup()); if(!raw)return; P=normalize(JSON.parse(raw)); save(); try{localStorage.removeItem(xferBackup())}catch(e){} if(S)S=null; XFER=null; applyAudioUI(); xferRender(); toast('Your earlier progress is back.')}catch(e){toast('Couldn\'t restore the backup.')}
 }
 async function xferCopy(){
   const text=exportText();

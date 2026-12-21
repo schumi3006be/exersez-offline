@@ -147,7 +147,7 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 8. **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
    folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)
    *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~15 tool calls) ≈ **7% of a week** in a fresh session.
-9. **Progress per language** (D5): storage key per language, shared device-wide part, export/import with `lang`.
+9. ~~**Progress per language**~~ — done 21 Dec 2026: `progKey()` (`exersez-progress-v1` for Romanian, `exersez-progress-<code>-v1` otherwise), `loadProgress()`, `exersez-shared-v1` = `{lang}` (the language last open). Decided: streak, badges and weekly goal stay in each language's progress for now (moving them would change Romanian's saved progress; item 13 can combine `days` across languages for one streak). Export has `lang`; a file without it is Romanian; another language's file is refused ("Nothing was changed"), no all-languages export yet. Undo-import backup is per language. Test: `tests/lang-progress.test.js`. Original item: storage key per language, shared device-wide part, export/import with `lang`.
    Romanian progress from today opens unchanged — tested explicitly. (M)
    *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **12% of a week** in a fresh session.
 10. **Move the content out** of `app/exersez.html` into `app/lang/ro/pack.js` (topics, rules, sheets, vocab, nouns,
