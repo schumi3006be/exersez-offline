@@ -105,18 +105,22 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 - **Model for an item in a fresh session:** the session starts at ~45k tokens (instructions, CLAUDE.md, tools) and
   grows ~6–8k per call; ~950 output tokens per call; the number of calls is judged from the item's size and the
   measured items. Uncertainty: about ±40 %.
-- **Percent of a week**, calibrated 20 Dec 2026 with Claude Code's usage report: this session cost **$15.01**
-  (API prices; 26.5M cache read, 954k cache write, 101k output on Opus), which is ~4.35M weighted tokens, so
-  **~$3.45 per million weighted**. The week then stood at **73 %**. Counting all of it as this session gives a week of
-  **~5.5–6M weighted tokens (~$20)**, which the percentages below use (with 5.5M). If other sessions or chats used
-  part of the 73 %, the week is larger and every percentage is lower: these are upper bounds. The 5-hour window:
-  today's ~0.84M weighted showed as 27 %, so a window is ~3M weighted; even item 10 fits in one.
-- **Totals for phases 1–3:** ~45M tokens, ~8.9M weighted, **up to ~160 % of a week** (about 1.6 weeks) when each item
-  gets its own fresh session. Continuing in one long session (context already ~270k) costs about twice as much.
+- **Percent of a week**, recalibrated 21 Dec 2026 from the usage records of items 6, 7 and 8 (6: $3.12, ~0.90M
+  weighted incl. a later check of item 7; 7: $1.41, ~0.43M; 8: $1.58, ~0.53M). Items 7 and 8 together (~0.96M
+  weighted, ~$3) were reported as **2 % of the weekly limit**, so a week is about **48M weighted (~$150)**, and
+  **~$3.1 per million weighted**. The first calibration (20 Dec: 73 % shown, week ~5.5M weighted) was wrong: most of
+  that 73 % came from other usage, not from the one long session, so percentages came out ~8× too high. The
+  per-item token estimates held up (actuals 0.75–1.4× the estimate; small items came out above, so S items were
+  nudged up). The new rate rests on a single "2 %" reading, so it is approximate (the rounding alone is ±25 %).
+  The 5-hour window was not recalibrated.
+- **Totals for phases 1–3:** items 6–8 are done (actual ~1.9M weighted, ~4 % of a week). The open items 9–18 add up
+  to ~38M tokens, ~7.5M weighted, **~16 % of a week (~$23)** when each gets its own fresh session; the whole of
+  phases 1–3 is ~9.4M weighted, ~20 % of a week. Continuing in one long session (context already ~270k) costs
+  about twice as much.
 - **Cheapest way to work:** one fresh session per item, starting from the backlog; avoid long pauses in the middle of
-  an item (after an hour the cache expires and the whole context is written again). Every message in this long session
-  costs ~35k weighted (~0.6 % of a week) just to re-read it. Running the mechanical items (8, 11, 14, 15, 18) on a
-  smaller model should also count less against the limit.
+  an item (after an hour the cache expires and the whole context is written again). Every message in a long session
+  re-reads it all. Running the mechanical items (11, 14, 15, 18) on a smaller model should also count less against
+  the limit.
 
 ### Phase 0 – groundwork
 
@@ -138,55 +142,55 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 5. ~~**Answer-checking rules from the pack**~~ — done 19 Dec 2026: `LANG.slip` (a list of rules with their own texts), `LANG.pairs` (accent pairs → own verdict "the accent changes the word"), `LANG.aposAccent`, `LANG.typoRealWord` (uses the dictionary), `LANG.noTypo`, `LANG.ending`. Test: `tests/answer-rules.test.js` (Romanian table unchanged; the Italian rules tried with Italian settings). Not built: *qual'è* for *qual è* and *lo amico* for *l'amico* are still plain mistakes (the agreed "pointed out" needs a word-joining rule; revisit with the Italian pack, item 25). Original item:: `articleSlip()` becomes "meaningful accent pairs and endings" driven
    by `LANG`; `isTypo()` takes the pack's final-letter count and never-forgive patterns (hyphen clusters,
    apostrophes). Romanian cases keep their results; a table test per rule. (M)
-6. **Noun drill table shape from the pack** (`NCELL`, `NCELL_ORDER`, row layout, cue texts, gap carriers),
-   `nounCheck()`/`nounHint()` reading it. Romanian unchanged. (M)
-   *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **12% of a week** in a fresh session.
-7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
-   hook, `conjExplain()` texts). (M)
-   *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **10% of a week** in a fresh session.
-8. **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
-   folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)
-   *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~15 tool calls) ≈ **7% of a week** in a fresh session.
+6. ~~**Noun drill table shape from the pack** (`NCELL`, `NCELL_ORDER`, row layout, cue texts, gap carriers),
+   `nounCheck()`/`nounHint()` reading it. Romanian unchanged. (M)~~ — done Dec 2026.
+   *Actual:* ~0.90M weighted (with a later check of item 7), $3.12 ≈ 2% of a week (estimate was 0.66M = 12%).
+7. ~~**Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
+   hook, `conjExplain()` texts). (M)~~ — done Dec 2026.
+   *Actual:* ~0.43M weighted, $1.41 ≈ 1% of a week (estimate was 0.57M).
+8. ~~**Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
+   folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)~~ — done Dec 2026.
+   *Actual:* ~0.53M weighted, $1.58 ≈ 1% of a week (estimate was 0.38M).
 9. **Progress per language** (D5): storage key per language, shared device-wide part, export/import with `lang`.
    Romanian progress from today opens unchanged — tested explicitly. (M)
-   *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **12% of a week** in a fresh session.
+   *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.4% of a week** in a fresh session.
 10. **Move the content out** of `app/exersez.html` into `app/lang/ro/pack.js` (topics, rules, sheets, vocab, nouns,
     verbs, contrasts, built-in exercises, Listen texts, write tasks, scenarios, noun word sets, badge texts) and
     `app/lang/ro/dict.js`; the app renders only after a pack is loaded. Generators write into the pack. Update
     CLAUDE.md's code map. (L)
-    *Usage estimate:* ~10.6M tokens (~1.73M weighted, ~45 tool calls) ≈ **31% of a week** in a fresh session.
+    *Usage estimate:* ~10.6M tokens (~1.73M weighted, ~45 tool calls) ≈ **3.6% of a week** in a fresh session.
 11. **Pack check script** `scripts/check-pack.js --lang ro`: every rule key referenced exists, every built-in
     exercise's answer passes `compare()` against itself, options contain the answer, tiles make the sentence,
     contrasts point at real rules, no empty sheets, German notes well-formed. Run in `npm test`. (M)
-    *Usage estimate:* ~2.3M tokens (~0.51M weighted, ~20 tool calls) ≈ **9% of a week** in a fresh session.
+    *Usage estimate:* ~2.3M tokens (~0.51M weighted, ~20 tool calls) ≈ **1.1% of a week** in a fresh session.
 
 ### Phase 2 – language switch and downloads
 
 12. **`packs.json` and pack caches** (D4): `build-site.js` writes the index and leaves `lang/` out of the precache;
     the service worker caches a pack when it is chosen, updates it when its version changes, removes it on request. (M)
-    *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **12% of a week** in a fresh session.
+    *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.4% of a week** in a fresh session.
 13. **Language picker**: first-run choice (with download size), a "Language you're learning" row in Settings,
     switching loads the pack and its progress; no-network and failed-download states that never lose progress;
     `?lang=` for tests. (M)
-    *Usage estimate:* ~4.8M tokens (~0.91M weighted, ~30 tool calls) ≈ **17% of a week** in a fresh session.
+    *Usage estimate:* ~4.8M tokens (~0.91M weighted, ~30 tool calls) ≈ **1.9% of a week** in a fresh session.
 14. **German notes switch** (D3): "I also speak German" in Settings (off by default) shows the pack's German notes
     in cheat sheets and explanations; sheets without it read complete. (S)
-    *Usage estimate:* ~1.1M tokens (~0.30M weighted, ~12 tool calls) ≈ **5% of a week** in a fresh session.
+    *Usage estimate:* ~1.4M tokens (~0.40M weighted, ~12 tool calls) ≈ **0.8% of a week** in a fresh session.
 15. **Neutral branding**: app name without "Română", header shows the language, manifest name/description, flag
     colours and ornament from the pack. (S)
-    *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~14 tool calls) ≈ **7% of a week** in a fresh session.
+    *Usage estimate:* ~1.7M tokens (~0.45M weighted, ~14 tool calls) ≈ **0.9% of a week** in a fresh session.
 
 ### Phase 3 – tools that build a new language
 
 16. **`fetch-wiktionary.js --lang`** (kaikki URL by language name) and **`build-dict.js --lang`**: language name,
     output paths and the Romanian-only parts (`fix()` cedillas, `nounForms()` guessing articled forms,
     `DRILL_SKIP`, tense tag mapping) moved into a per-language config `scripts/lang/<code>.js`. (L)
-    *Usage estimate:* ~7.8M tokens (~1.34M weighted, ~40 tool calls) ≈ **24% of a week** in a fresh session.
+    *Usage estimate:* ~7.8M tokens (~1.34M weighted, ~40 tool calls) ≈ **2.8% of a week** in a fresh session.
 17. **`build-nouns.js --lang`** with the pack's table shape and `data/<code>/nouns-core.txt`. (M)
-    *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **10% of a week** in a fresh session.
+    *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **1.2% of a week** in a fresh session.
 18. **Per-language data folders**: `data/<code>/…` (core lists, reports, exercise bank sources); Romanian's files
     move to `data/ro/`. (S)
-    *Usage estimate:* ~0.6M tokens (~0.20M weighted, ~8 tool calls) ≈ **4% of a week** in a fresh session.
+    *Usage estimate:* ~0.9M tokens (~0.30M weighted, ~8 tool calls) ≈ **0.6% of a week** in a fresh session.
 
 ### Phase 4 – Italian
 
