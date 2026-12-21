@@ -138,12 +138,22 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 5. ~~**Answer-checking rules from the pack**~~ — done 19 Dec 2026: `LANG.slip` (a list of rules with their own texts), `LANG.pairs` (accent pairs → own verdict "the accent changes the word"), `LANG.aposAccent`, `LANG.typoRealWord` (uses the dictionary), `LANG.noTypo`, `LANG.ending`. Test: `tests/answer-rules.test.js` (Romanian table unchanged; the Italian rules tried with Italian settings). Not built: *qual'è* for *qual è* and *lo amico* for *l'amico* are still plain mistakes (the agreed "pointed out" needs a word-joining rule; revisit with the Italian pack, item 25). Original item:: `articleSlip()` becomes "meaningful accent pairs and endings" driven
    by `LANG`; `isTypo()` takes the pack's final-letter count and never-forgive patterns (hyphen clusters,
    apostrophes). Romanian cases keep their results; a table test per rule. (M)
-6. **Noun drill table shape from the pack** (`NCELL`, `NCELL_ORDER`, row layout, cue texts, gap carriers),
-   `nounCheck()`/`nounHint()` reading it. Romanian unchanged. (M)
-   *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **12% of a week** in a fresh session.
-7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
-   hook, `conjExplain()` texts). (M)
-   *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **10% of a week** in a fresh session.
+6. ✓ **Noun drill table shape from the pack** (built 20 Dec 2026): `LANG.nouns` holds the row layout (`fields`),
+   genders, the cells (row field or `make()` rule, words before the form by gender, plural flag, rule per gender, cue,
+   table label, English role), the table rows, the drill focuses, daily noun slots, gap carriers, the optional
+   al / a / ai / ale items (`al`) and the hint function. `nounForms()`/`nounCheck()`/`nounHint()`, the item builders and
+   the noun screens read it. Romanian unchanged (`tests/noun-shape.test.js` hashes 55,119 results against the old code;
+   screenshots identical); a made-up 2×2 Italian-like shape with the article by rule works.
+7. ✓ **Verb drill tenses from the pack** (built 21 Dec 2026): `LANG.verbs` holds the `VERBS` row layout (`fields`,
+   `lists`; an `aux` field picks the auxiliaries per verb), persons, infinitive labels (`inf`, `infEn`), `drillTop`,
+   the auxiliaries (`aux`: a list, or one list per aux value such as avere / essere), the `compound()` hook (e.g.
+   participle agreement), second forms (`also`) and the tenses in chooser order, each with label, example, rule, AI note,
+   `prefix`, own `persons`, `forms(v)`, `explain(v)` and extra rules `more(v)`. `TENSES`, `PERSONS`, `AUX` and
+   `VERB_ALSO` are gone (`VT()` reads the tenses). Romanian unchanged (`tests/verb-shape.test.js` hashes 3,635 results —
+   forms, explanations, seeded drill items, the AI drill prompt, chooser, drill screen and feedback — against the old
+   code); a made-up Italian-like shape (avere / essere per verb, participle agreeing with essere) works. Not moved:
+   `scripts/build-dict.js` still writes the Romanian row (item 16) and the AI drill prompt text still names Romanian
+   (item 10).
 8. ✓ **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
    folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)
    *Built 21 Dec 2026:* `tests/greek-pack.test.js` writes a copy of the app with a Greek `LANG` to `tests/out/greek.html`
@@ -151,7 +161,7 @@ Each open item in phases 1–3 carries an estimate. How they were made:
    screenshot. Found: word splitting, tonos folding (NFD strips it like any diacritic), `;` and U+037E (NFC turns it
    into `;`), and `toLocaleLowerCase('el')` (ΟΔΟΣ → οδος with final ς) already worked; Literata draws Greek. The one
    engine change: `LANG.fold` (extra letters treated alike when diacritics are forgiven, Greek `{'ς':'σ'}`, applied in
-   `fold()`; empty for Romanian). Still Romanian-only, for items 10–13: the header brand "Română", rule/topic content,
+   `fold()`; empty for Romanian). Also fixed: the empty-map fallback of `FIX_RE`/`FOLD_RE` was the text `\u0000`, a class matching `u` and `0` (latent for `fix`; caught by the noun-shape hash). The Greek letter settings sit on top of the Romanian `LANG`, so noun and verb table shapes stay Romanian; Greek nouns and verbs are tried as answers. Still Romanian-only, for items 10–13: the header brand "Română", rule/topic content,
    the "Diacritics" label (Greek would say accent/tonos).
    *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~15 tool calls) ≈ **7% of a week** in a fresh session.
 9. **Progress per language** (D5): storage key per language, shared device-wide part, export/import with `lang`.

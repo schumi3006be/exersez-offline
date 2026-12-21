@@ -1,20 +1,20 @@
 // Greek test pack (docs/specs/other-languages.md, item 8; not shipped): proves the engine works with a non-Latin script.
-// A copy of the app with a Greek LANG in place of the Romanian one is written to tests/out/ and opened, so the
+// A copy of the app with Greek LANG letter settings is written to tests/out/ and opened, so the
 // regexes built from LANG at load (WORD_RE, PUNCT_RE, DIAC_RE, FIX_RE, FOLD_RE) are Greek too.
 // Checks word splitting, tonos forgiven like diacritics, final ς = σ, ";" as the question mark, lower-casing
 // (Σ → σ / ς), and a font that shows Greek (screenshot of an exercise at 360×740, light mode).
 const fs = require('fs'), path = require('path');
 const { chromium, OUT } = require('./helpers');
-const GREEK = `const LANG={
+const GREEK = `Object.assign(LANG,{
   code:'el', name:'Greek', own:'Ελληνικά', tts:'el-GR',
   special:'άέήίόύώϊϋΐΰ', fix:{'µ':'μ'}, punct:'.,!;:«»()…·"', join:'', fold:{'ς':'σ'},
   ending:2, noTypo:null, slip:[], pairs:[], aposAccent:false, typoRealWord:false,
   say:{sample:'Καλημέρα, τι κάνεις;', greet:['Καλημέρα','Καλησπέρα','Καλησπέρα'], writeHere:'Γράψε εδώ…', perfect:'Τέλεια μέρα!', done:'Τέλος για σήμερα!'},
-};
+});
 `;
 (async()=>{
   const src = fs.readFileSync(path.resolve(__dirname, '../app/exersez.html'), 'utf8');
-  const html = src.replace(/const LANG=\{[\s\S]*?\n\};\n/, GREEK);
+  const html = src.replace(/(const LANG=\{[\s\S]*?\n\};\n)/, '$1'+GREEK);   // Greek letter settings over the Romanian ones (noun and verb table shapes stay Romanian)
   if (html === src) throw new Error('LANG block not found');
   const file = path.join(OUT, 'greek.html'); fs.writeFileSync(file, html);
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:360,height:740}}); const errs=[];
