@@ -689,6 +689,7 @@ const LANG={
   fix:{'ş':'ș','Ş':'Ș','ţ':'ț','Ţ':'Ț'},       // old or wrong code points → the standard ones (cedilla → comma below)
   punct:'.,!?;:„“”"«»()…',                    // ignored when answers are compared
   join:'-',                                    // joins parts of one word (clitic clusters: s-a, mi-ar, dă-mi)
+  fold:{},                                     // extra letters treated alike when diacritics are forgiven (Greek final ς → σ)
   // Answer checking (item 5). Missing or wrong diacritics and one-letter typos are accepted but pointed out, except:
   ending:2,                                    // the last letters carry grammar: no typo forgiveness there
   noTypo:/-/,                                  // never forgive a typo in words containing this (s-a / și-a, l-aș / i-aș)
@@ -2339,7 +2340,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function norm(s){return lower(fixChars(String(s||'').normalize('NFC')))
   .replace(/[’‘`´]/g,"'").replace(/[–—‑]/g,'-').replace(PUNCT_RE,' ').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').trim()}
-function fold(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'')}
+const FOLD_RE=new RegExp(reClass(Object.keys(LANG.fold||{}).join('')||'\\u0000'),'g');
+function fold(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(FOLD_RE,c=>LANG.fold[c])}
 // Answer checking: typos and diacritics are shown but forgiven; a changed feminine article (-a / -ă) counts as an error.
 const DIAC_RE=new RegExp(reClass(LANG.special),'i');
 function osa(a,b){ // optimal string alignment distance, capped at 2

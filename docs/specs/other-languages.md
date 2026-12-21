@@ -144,8 +144,15 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
    hook, `conjExplain()` texts). (M)
    *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **10% of a week** in a fresh session.
-8. **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
+8. ✓ **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
    folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)
+   *Built 21 Dec 2026:* `tests/greek-pack.test.js` writes a copy of the app with a Greek `LANG` to `tests/out/greek.html`
+   (so the regexes built at load are Greek too) and checks 13 answers, `lower()`, `WORD_RE`, `DIAC_RE` and an exercise
+   screenshot. Found: word splitting, tonos folding (NFD strips it like any diacritic), `;` and U+037E (NFC turns it
+   into `;`), and `toLocaleLowerCase('el')` (ΟΔΟΣ → οδος with final ς) already worked; Literata draws Greek. The one
+   engine change: `LANG.fold` (extra letters treated alike when diacritics are forgiven, Greek `{'ς':'σ'}`, applied in
+   `fold()`; empty for Romanian). Still Romanian-only, for items 10–13: the header brand "Română", rule/topic content,
+   the "Diacritics" label (Greek would say accent/tonos).
    *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~15 tool calls) ≈ **7% of a week** in a fresh session.
 9. **Progress per language** (D5): storage key per language, shared device-wide part, export/import with `lang`.
    Romanian progress from today opens unchanged — tested explicitly. (M)
