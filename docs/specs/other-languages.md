@@ -205,11 +205,21 @@ Each open item in phases 1–3 carries an estimate. How they were made:
     cached at start (the first visit isn't controlled yet). `build-site.js --app/--out` builds a copy (used by the
     test). Test: `tests/packs-site.test.js` (built site over http with a tiny Greek pack: first visit caches Romanian
     only, shell has no `lang/`, list/download/remove, offline reload with look-ups, a changed pack replaces the old
-    version, progress kept). Not done: a failed pack load still shows the plain "didn't load" message (item 13).
+    version, progress kept). The failed-load message became item 13's "didn't open" screen.
     *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.4% of a week** in a fresh session.
-13. **Language picker**: first-run choice (with download size), a "Language you're learning" row in Settings,
+13. ✓ **Language picker**: first-run choice (with download size), a "Language you're learning" row in Settings,
     switching loads the pack and its progress; no-network and failed-download states that never lose progress;
     `?lang=` for tests. (M)
+    *Built 21 Dec 2026:* the loader picks `?lang=`, else shared `lang`; with neither and no saved progress for any
+    language, on the site, no pack loads and `packScreen()` asks "What are you learning?" (packs from `packs.json`,
+    own name, download size). From `file://` the default stays Romanian and the picker hides (no `packs.json`).
+    Appearance sheet row "Language you're learning" → sheet (`openLangs()`, `langsHTML()`: current, on this device,
+    download size, Remove for downloaded packs not in use). `pickLang()`: offline with the pack not downloaded → refused
+    with a message; download (`packDownload` now gives up after 60 s) failing → message with Retry; otherwise saves the
+    progress, sets `lang` and reloads without `?lang`. Shared state now also keeps `ok` (the last language that
+    loaded); a pack that fails at start shows "<Language> didn't open" with "Go back to <ok>" and Try again (the list if
+    there's no `ok`). Not done: one streak across languages (still per language). Test: `tests/lang-picker.test.js`;
+    `tests/packs-site.test.js` now opens with `?lang=ro`.
     *Usage estimate:* ~4.8M tokens (~0.91M weighted, ~30 tool calls) ≈ **1.9% of a week** in a fresh session.
 14. **German notes switch** (D3): "I also speak German" in Settings (off by default) shows the pack's German notes
     in cheat sheets and explanations; sheets without it read complete. (S)

@@ -20,7 +20,7 @@ const { chromium, APP, OUT } = require('./helpers');
     return {same:strip(P)===strip(JSON.parse(localStorage.getItem('exersez-progress-v1'))), opened:strip(P), keys:Object.keys(localStorage).sort(), shared:JSON.parse(localStorage.getItem('exersez-shared-v1'))}});
   const strip=s=>{const c=JSON.parse(s); delete c.daily; delete c.updatedAt; return JSON.stringify(c)};
   assert.strictEqual(back.opened,strip(saved),'Romanian progress opens unchanged');
-  assert.ok(back.same); assert.deepStrictEqual(back.shared,{lang:'ro'});
+  assert.ok(back.same); assert.deepStrictEqual(back.shared,{lang:'ro',ok:'ro'});
   assert.ok(!back.keys.some(k=>/^exersez-progress-.+-v1$/.test(k)),'no other language key: '+back.keys);
   console.log('romanian unchanged', back.keys.join(','));
 

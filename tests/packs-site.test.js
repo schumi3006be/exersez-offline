@@ -40,7 +40,7 @@ const stop = () => new Promise(res => { server.closeAllConnections(); server.clo
   const URL0 = `http://127.0.0.1:${port}/`;
 
   // First visit: Romanian pack cached in its own cache, Greek not; shell cache without lang/.
-  await p.goto(URL0); await p.waitForFunction(() => window.LANG || document.querySelector('nav'));
+  await p.goto(URL0 + '?lang=ro'); await p.waitForFunction(() => window.LANG || document.querySelector('nav'));
   await until(v => caches.keys().then(ks => ks.includes('exersez-pack-ro-' + v)), ro1.version, 'Romanian pack cached');
   let ks = await keys(); console.log('first visit', ks);
   assert.ok(!ks.some(k => k.startsWith('exersez-pack-el-')), 'Greek pack not downloaded until asked');
