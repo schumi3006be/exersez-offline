@@ -45,7 +45,7 @@ const { chromium, APP, OUT } = require('./helpers');
   assert.ok(/Feminine nouns never take -ul/.test(chk.hintFem)); assert.ok(/fete/.test(chk.hintStem));
 
   // 3. al / a / ai / ale and gap sentences.
-  const al=await p.evaluate(()=>[alFor('m',false),alFor('n',false),alFor('f',false),alFor('m',true),alFor('n',true),alFor('f',true)]);
+  const al=await p.evaluate(()=>[LANG.nouns.al.pick('m',false),LANG.nouns.al.pick('n',false),LANG.nouns.al.pick('f',false),LANG.nouns.al.pick('m',true),LANG.nouns.al.pick('n',true),LANG.nouns.al.pick('f',true)]);
   assert.deepStrictEqual(al,['al','al','a','ai','ale','ale']);
   const gaps=await p.evaluate(()=>({ok:nounGapSentence('Culoarea casei este albă.','casei','casă'), start:nounGapSentence('Casa e mare.','casa','casă'),
     twice:nounGapSentence('Casei îi trebuie un acoperiș, casei vechi.','casei','casă'), missing:nounGapSentence('Culoarea casa este albă.','casei','casă'),
@@ -57,11 +57,11 @@ const { chromium, APP, OUT } = require('./helpers');
   assert.strictEqual(gaps.phrase,'Am găsit fotografia ___ vechi.'); assert.strictEqual(gaps.sub,null);
 
   // 4. Item generation for every focus.
-  const gen=await p.evaluate(()=>Object.keys(NOUN_FOCUS).map(f=>{const it=buildNounItems(f,10);
+  const gen=await p.evaluate(()=>Object.keys(LANG.nouns.focus).map(f=>{const it=buildNounItems(f,10);
     return [f,it.length,it.map(x=>x.type).join(','),it.every(x=>x.answers&&x.answers[0]&&x.rules.every(k=>RULES[k]))]}));
   console.log('generation', JSON.stringify(gen));
   gen.forEach(([f,n,,ok])=>{assert.strictEqual(n,10); assert.ok(ok,f)});
-  const alCheck=await p.evaluate(()=>{const out=[]; for(let i=0;i<40;i++){const it=nounAlItem(new Set()); const g=NOUNS[it.noun.l][NF.g]; out.push(it.answers[0]===alFor(g,it.noun.ownedPl)&&it.ro.includes(' '+it.answers[0]+' '))} return out.every(Boolean)});
+  const alCheck=await p.evaluate(()=>{const out=[]; for(let i=0;i<40;i++){const it=nounAlItem(new Set()); const g=nounGender(it.noun.l); out.push(it.answers[0]===LANG.nouns.al.pick(g,it.noun.ownedPl)&&it.ro.includes(' '+it.answers[0]+' '))} return out.every(Boolean)});
   assert.ok(alCheck);
 
   // 5. A session in the UI: Practice → Noun drill → mixed. Answer the first items, one wrong.
