@@ -182,6 +182,11 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 11. **Pack check script** `scripts/check-pack.js --lang ro`: every rule key referenced exists, every built-in
     exercise's answer passes `compare()` against itself, options contain the answer, tiles make the sentence,
     contrasts point at real rules, no empty sheets, German notes well-formed. Run in `npm test`. (M)
+    **Done 21 Dec 2026.** Built: `scripts/check-pack.js --lang ro [--pack file]` runs the engine in headless Chromium and
+    checks rule keys (rules→topics, sheets, contrasts, write tasks, built-in exercises), answers against `compare()`,
+    mc options, tiles (case-insensitive, punctuation ignored), conj form counts (4 for the imperative), Listen question
+    options/lines and trimmed German notes. `tests/pack.test.js` runs it in `npm test`. Romanian pack passes with an
+    empty allow-list; a broken copy (`--pack`) fails.
     *Usage estimate:* ~2.3M tokens (~0.51M weighted, ~20 tool calls) ≈ **1.1% of a week** in a fresh session.
 
 ### Phase 2 – language switch and downloads

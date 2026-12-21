@@ -65,6 +65,7 @@ This is **Exersez offline**, a copy of the Exersez repository (`schumi3006be/exe
 - **Site:** `node scripts/build-site.js`, then serve `site/` (e.g. `python3 -m http.server -d site`) to try the install and offline mode.
 - **Noun data:** `NODE_USE_ENV_PROXY=1 node scripts/build-nouns.js` (needs kaikki.org; `--offline` uses `data/cache/`). Check `data/nouns-report.txt` after a rebuild.
 
+- **Pack check:** `node scripts/check-pack.js --lang ro` (also in `npm test`): rule keys, built-in answers vs `compare()`, options, tiles, contrasts, sheets; `--pack file` checks another file.
 - **Syntax check:** `npm run check`
 - **Tests:** `npm test` runs every `tests/*.test.js` (Playwright, headless Chromium). Tests load the file from disk with a stubbed `window.claude`, call the app's own functions, and print results; a non-empty `errors [...]` line or a thrown error fails the run. Screenshots go to `tests/out/` (ignored).
   - In Claude's cloud sessions Playwright is pre-installed: set `PLAYWRIGHT_PATH` to its module path and `CHROMIUM_PATH=/opt/pw-browsers/chromium` if `npm install` isn't wanted.
