@@ -16,7 +16,8 @@ Open http://localhost:8000, or host `site/` on any static HTTPS host. On Android
 | Path | What |
 |---|---|
 | `app/exersez.html` | The app (HTML, CSS, script) |
-| `app/data/dict.js` | Offline Romanian–English dictionary (generated) |
+| `app/lang/ro/pack.js` | Romanian language pack: settings and content (rules, sheets, nouns, verbs, built-in exercises…) |
+| `app/lang/ro/dict.js` | Offline Romanian–English dictionary (generated) |
 | `app/icons/` | App icons |
 | `scripts/build-site.js` | Builds the installable site into `site/` |
 | `scripts/fetch-wiktionary.js`, `scripts/build-dict.js` | Dictionary and verb tables from Wiktionary |

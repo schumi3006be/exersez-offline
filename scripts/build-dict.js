@@ -6,15 +6,15 @@
 // (FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0:
 //  https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/ro/ro_50k.txt).
 // Writes
-//   app/data/dict.js        window.RO_DICT: the most frequent lemmas with short English glosses and every
+//   app/lang/ro/dict.js        window.RO_DICT: the most frequent lemmas with short English glosses and every
 //                           inflected form (loaded on the first look-up; cached by the service worker)
-//   app/exersez.html        VERBS between /* VERBS:BEGIN */ and /* VERBS:END */ (conjugation tables for the verb drill)
+//   app/lang/ro/pack.js        VERBS between /* VERBS:BEGIN */ and /* VERBS:END */ (conjugation tables for the verb drill)
 //   data/dict-report.txt    counts, frequent words with no entry, verbs left out
 // Data: Wiktionary contributors, CC BY-SA 4.0 (adapted: glosses shortened, forms selected).
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const WIKT = path.join(ROOT, 'data/cache/ro-wikt.jsonl'), FREQ = path.join(ROOT, 'data/cache/ro_50k.txt');
-const OUT_DICT = path.join(ROOT, 'app/data/dict.js'), APP = path.join(ROOT, 'app/exersez.html');
+const OUT_DICT = path.join(ROOT, 'app/lang/ro/dict.js'), APP = path.join(ROOT, 'app/lang/ro/pack.js');
 const REPORT = path.join(ROOT, 'data/dict-report.txt');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d };
 const SIZE = arg('--size', 10000), NVERBS = arg('--verbs', 400);
@@ -150,7 +150,7 @@ const block = `/* VERBS:BEGIN */
 // Row: infinitive (without "a") | gloss | past participle | present ×6 | imperfect ×6 | subjunctive ×6 (without "să") | imperative tu,voi
 const VERBS=${JSON.stringify(verbs).replace(/","/g, '",\n"')};
 /* VERBS:END */`;
-if (!/\/\* VERBS:BEGIN \*\/[\s\S]*?\/\* VERBS:END \*\//.test(app)) { console.error('VERBS markers missing in app/exersez.html'); process.exit(1) }
+if (!/\/\* VERBS:BEGIN \*\/[\s\S]*?\/\* VERBS:END \*\//.test(app)) { console.error('VERBS markers missing in app/lang/ro/pack.js'); process.exit(1) }
 fs.writeFileSync(APP, app.replace(/\/\* VERBS:BEGIN \*\/[\s\S]*?\/\* VERBS:END \*\//, () => block));
 
 fs.writeFileSync(REPORT, `Dictionary: ${lines.length} lemmas, ${Math.round(fs.statSync(OUT_DICT).size / 1024)} KB

@@ -30,7 +30,7 @@ Sources:
 - FrequencyWords Romanian (OpenSubtitles 2018), CC BY-SA 4.0: which lemmas to include. Forms shared by several lemmas are split in proportion to each lemma's unshared forms, so a rare homograph (a la "to wash") doesn't ride on a common word (la "at").
 
 `scripts/build-dict.js` writes:
-- `app/data/dict.js`: the 10,000 most frequent lemmas (~1.4 MB, loaded on the first look-up, cached by the service worker). Noun entries that list only the plural get their articled and genitive-dative forms by rule, for the look-up index only.
+- `app/lang/ro/dict.js`: the 10,000 most frequent lemmas (~1.4 MB, loaded on the first look-up, cached by the service worker). Noun entries that list only the plural get their articled and genitive-dative forms by rule, for the look-up index only.
 - `VERBS` in `app/exersez.html`: 400 verbs with participle, present, imperfect, subjunctive and imperative. Compound tenses are built from the auxiliaries (perfect compus, future with voi, o să, conditional). Impersonal and mostly reflexive verbs are left out (`DRILL_SKIP`).
 - `data/dict-report.txt`: frequent words with no entry (mostly names, interjections and vocatives) and the verbs left out.
 

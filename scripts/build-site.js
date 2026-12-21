@@ -3,7 +3,7 @@
 //   site/index.html            the app, with a proper <head> (charset, viewport, manifest, icons) and the service-worker registration
 //   site/manifest.webmanifest  name, colours, icons (installable on Android: "Add to home screen" / "Install app")
 //   site/sw.js                 caches every file of the site, so it opens without a network after the first visit
-//   site/data/dict.js, site/icons/*
+//   site/lang/<code>/pack.js and dict.js (language packs), site/icons/*
 // Usage: node scripts/build-site.js   (then host site/ on any static host over HTTPS, e.g. GitHub Pages or Netlify)
 const fs=require('fs'), path=require('path'), crypto=require('crypto');
 const root=path.join(__dirname,'..'), app=path.join(root,'app'), out=path.join(root,'site');
@@ -13,7 +13,7 @@ function copyDir(from,to){ fs.mkdirSync(to,{recursive:true}); const files=[];
   for(const f of fs.readdirSync(from)){ const s=path.join(from,f); if(fs.statSync(s).isFile()){ fs.copyFileSync(s,path.join(to,f)); files.push(f) } }
   return files }
 const icons=copyDir(path.join(app,'icons'),path.join(out,'icons')).map(f=>'icons/'+f);
-const data=copyDir(path.join(app,'data'),path.join(out,'data')).map(f=>'data/'+f);   // dict.js (offline dictionary)
+const data=fs.readdirSync(path.join(app,'lang')).flatMap(c=>copyDir(path.join(app,'lang',c),path.join(out,'lang',c)).map(f=>`lang/${c}/${f}`));   // language packs: pack.js, dict.js
 
 const body=fs.readFileSync(path.join(app,'exersez.html'),'utf8');
 const head=`<!DOCTYPE html>
@@ -78,4 +78,4 @@ self.addEventListener('fetch',e=>{
 });
 `;
 fs.writeFileSync(path.join(out,'sw.js'),sw);
-console.log(`site/ built: index.html (${Math.round(html.length/1024)} KB), ${data.length} data file(s), ${icons.length} icons, cache ${ver}`);
+console.log(`site/ built: index.html (${Math.round(html.length/1024)} KB), ${data.length} language pack file(s), ${icons.length} icons, cache ${ver}`);

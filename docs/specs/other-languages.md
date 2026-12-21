@@ -66,7 +66,7 @@ Romanian details come from a pack. **Content** = has to be written (or generated
 
 ## Architecture
 
-- **Language pack** = a folder `app/lang/<code>/` with `pack.js` (sets `window.LANG_PACK`) and `dict.js`.
+- **Language pack** = a folder `app/lang/<code>/` with `pack.js` (sets `window.EXERSEZ_PACK`) and `dict.js`.
   `pack.js` holds the language's settings (code, English name, own name, BCP-47 tag, script, letters, accent pairs,
   typo rules, punctuation, abbreviations, colours, sample phrase, placeholders), its hooks (`compound(v, tense,
   person)`, noun table shape) and its content (topics, rules, sheets with optional German notes, contrasts, vocab,
@@ -174,7 +174,7 @@ Each open item in phases 1–3 carries an estimate. How they were made:
    Romanian progress from today opens unchanged — tested explicitly. (M)
    *Built 21 Dec 2026:* `progKey()` (`exersez-progress-v1` for Romanian, `exersez-progress-<code>-v1` otherwise), `loadProgress()`, `exersez-shared-v1` = `{lang}` (the language last open). Decided: streak, badges and weekly goal stay in each language's progress for now (moving them would change Romanian's saved progress; item 13 can combine `days` across languages for one streak). Export has `lang`; a file without it is Romanian; another language's file is refused ("Nothing was changed"); no all-languages export yet. The undo-import backup is per language. Test: `tests/lang-progress.test.js`.
    *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.4% of a week** in a fresh session.
-10. **Move the content out** of `app/exersez.html` into `app/lang/ro/pack.js` (topics, rules, sheets, vocab, nouns,
+10. ~~**Move the content out**~~ — done 21 Dec 2026. Built: `app/lang/ro/pack.js` sets `window.EXERSEZ_PACK` (`LANG` and all content: topics, rules, sheets, vocab, nouns, verbs, contrasts, built-in exercises, Listen texts, write tasks, scenarios, noun word sets, daily groups, article rules, badges); the app loads it with a script tag before its own script and takes the names from it (a missing pack shows a message instead of the app). The dictionary moved to `app/lang/ro/dict.js`, `loadDict()` reads `lang/<LANG.code>/dict.js`. `build-nouns.js` and `build-dict.js` write their blocks into the pack; `build-site.js` copies every pack and lists it for the service worker; `npm run check` also checks each pack. Content, answer checks, noun checks, verb tables and look-ups hash the same as before; the pack path is still fixed to `ro` (language choice: items 12–13). Original item: Move the content out of `app/exersez.html` into `app/lang/ro/pack.js` (topics, rules, sheets, vocab, nouns,
     verbs, contrasts, built-in exercises, Listen texts, write tasks, scenarios, noun word sets, badge texts) and
     `app/lang/ro/dict.js`; the app renders only after a pack is loaded. Generators write into the pack. Update
     CLAUDE.md's code map. (L)

@@ -1,10 +1,9 @@
 // Greek test pack (docs/specs/other-languages.md, item 8; not shipped): proves the engine works with a non-Latin script.
-// A copy of the app with Greek LANG letter settings is written to tests/out/ and opened, so the
+// The app is opened with Greek LANG letter settings put over the Romanian pack's as it loads, so the
 // regexes built from LANG at load (WORD_RE, PUNCT_RE, DIAC_RE, FIX_RE, FOLD_RE) are Greek too.
 // Checks word splitting, tonos forgiven like diacritics, final ς = σ, ";" as the question mark, lower-casing
 // (Σ → σ / ς), and a font that shows Greek (screenshot of an exercise at 360×740, light mode).
-const fs = require('fs'), path = require('path');
-const { chromium, OUT } = require('./helpers');
+const { chromium, OUT, APP } = require('./helpers');
 const GREEK = `Object.assign(LANG,{
   code:'el', name:'Greek', own:'Ελληνικά', tts:'el-GR',
   special:'άέήίόύώϊϋΐΰ', fix:{'µ':'μ'}, punct:'.,!;:«»()…·"', join:'', fold:{'ς':'σ'},
@@ -13,14 +12,12 @@ const GREEK = `Object.assign(LANG,{
 });
 `;
 (async()=>{
-  const src = fs.readFileSync(path.resolve(__dirname, '../app/exersez.html'), 'utf8');
-  const html = src.replace(/(const LANG=\{[\s\S]*?\n\};\n)/, '$1'+GREEK);   // Greek letter settings over the Romanian ones (noun and verb table shapes stay Romanian)
-  if (html === src) throw new Error('LANG block not found');
-  const file = path.join(OUT, 'greek.html'); fs.writeFileSync(file, html);
   const b=await chromium.launch(); const p=await b.newPage({viewport:{width:360,height:740}}); const errs=[];
   p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{window.claude={use:async()=>null}; try{localStorage.setItem('exersez-appearance','light')}catch(e){}});
-  await p.goto('file://'+file); await p.waitForTimeout(300);
+  // Greek letter settings over the Romanian pack's as it loads (noun and verb table shapes stay Romanian)
+  await p.addInitScript(g=>{ let v; Object.defineProperty(window,'EXERSEZ_PACK',{configurable:true, get:()=>v, set:x=>{ v=x; new Function('LANG',g)(x.LANG) }}) }, GREEK);
+  await p.goto(APP); await p.waitForTimeout(300);
   const out=await p.evaluate(async()=>{
     const v=(u,a)=>{ const r=compare(u,[a]); return r.ok?(r.typo?'typo':r.diac?'diac':'ok'):'wrong' };
     // a few rules, nouns (with articles), verbs and exercises
