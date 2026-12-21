@@ -689,6 +689,7 @@ const LANG={
   fix:{'ş':'ș','Ş':'Ș','ţ':'ț','Ţ':'Ț'},       // old or wrong code points → the standard ones (cedilla → comma below)
   punct:'.,!?;:„“”"«»()…',                    // ignored when answers are compared
   join:'-',                                    // joins parts of one word (clitic clusters: s-a, mi-ar, dă-mi)
+  fold:{},                                     // extra letters treated alike when diacritics are forgiven (Greek final ς → σ)
   // Answer checking (item 5). Missing or wrong diacritics and one-letter typos are accepted but pointed out, except:
   ending:2,                                    // the last letters carry grammar: no typo forgiveness there
   noTypo:/-/,                                  // never forgive a typo in words containing this (s-a / și-a, l-aș / i-aș)
@@ -703,9 +704,106 @@ const LANG={
   typoRealWord:false,  // a one-letter slip that makes another real word (capelli / cappelli) is an error (uses the dictionary)
   say:{sample:'Bună ziua, ce mai faci?', greet:['Bună dimineața','Bună ziua','Bună seara'], writeHere:'Scrie aici…',
     perfect:'Zi perfectă!', done:'Gata pe azi!'},
+  // Noun drill table shape (item 6). The engine (nounForms, nounCheck, items, screens) reads only this.
+  nouns:{
+    fields:['g','gloss','theme','pl','def','defpl','gd','gdpl','igd'],   // the NOUNS row layout
+    genders:{m:'masculine',f:'feminine',n:'neuter'},
+    // Cells in order. from: the row field (none = the lemma) or make(lemma,row) for a form built by rule;
+    // pre: words before the form, by gender ('*' = any other); pl: a plural cell (left out for mass nouns);
+    // rule: the RULES key, or one per gender; en: the English role ({g} = gloss, {p} = plural gloss).
+    cells:{
+      sg:{cue:'a … (no article)', row:'a …', en:'a {g}', rule:'case-gender'},
+      pl:{from:'pl', pl:true, cue:'plural, no article', row:'(some) …', en:'{p}', rule:'case-plural'},
+      def:{from:'def', cue:'the … (singular)', row:'the …', en:'the {g}', rule:'case-def'},
+      defpl:{from:'defpl', pl:true, cue:'the … (plural)', row:'the …', en:'the {p}', rule:'case-def'},
+      gd:{from:'gd', cue:'of / to the … (singular)', row:'of / to the …', en:'of / to the {g}', rule:{f:'case-gd-f','*':'case-gd-m'}},
+      gdpl:{from:'gdpl', pl:true, cue:'of / to the … (plural)', row:'of / to the …', en:'of / to the {p}', rule:'case-gd-pl'},
+      igd:{from:'igd', pre:{f:'unei ','*':'unui '}, cue:'of / to a … (with unei / unui)', row:'of / to a …', en:'of / to a {g}', rule:'case-indef'},
+      igdpl:{from:'pl', pl:true, pre:{'*':'unor '}, cue:'of / to some … (with unor)', row:'of / to some …', en:'of / to some {p}', rule:'case-indef'},
+    },
+    table:[['sg','pl'],['def','defpl'],['gd','gdpl'],['igd','igdpl']], tableHead:['singular','plural'],
+    tableItem:{cells:['def','defpl','gd','gdpl'], mass:['def','gd','igd']},   // cells asked in a "fill in the table" item
+    safe:['def','gd','igd'],                     // cells to fall back on when a focus has none for a noun
+    strip:/^(un|o|niște|niste|doi|două|doua) /,  // articles and numbers before a saved word
+    intro:'Articles, plurals and the genitive-dative.',
+    // Drill focuses: cells asked, the order of item kinds (form, gap, table, al), example forms and rules for the chooser.
+    focus:{
+      '':{label:'Mixed', cells:['pl','def','defpl','gd','gdpl','igd','igdpl'], mix:['form','gap','table','al','form','gap','form','al','table','gap']},
+      def:{label:'The … (articles)', cells:['def','defpl'], mix:['form','gap','form','table','gap','form','gap','form','table','form'], ex:'casa, casele', rules:['case-def']},
+      gd:{label:'Of / to the … (genitive-dative)', cells:['gd','gdpl','igd','igdpl'], mix:['form','gap','form','table','gap','form','gap','form','table','gap'], ex:'casei, caselor, unei case', rules:['case-gd-f','case-gd-m','case-gd-pl','case-indef']},
+      pl:{label:'Plurals', cells:['pl','defpl'], mix:['form','form','gap','form','gap','form','form','gap','form','form'], ex:'case, orașe, trenuri', rules:['case-plural']},
+      al:{label:'al / a / ai / ale', cells:[], mix:['al','al','al','al','al','al','al','al','al','al'], ex:'o carte a Mariei', rules:['case-al']},
+    },
+    daily:['form','gap','al'], dailyTired:['form','al'],   // noun slots in the daily set
+    // Built-in sentences, used when Claude isn't available or a written sentence is rejected. {g} = gloss, {p} = plural gloss;
+    // the third field lists the genders a sentence fits ('' = all).
+    carriers:{
+      pl:[['Am văzut niște ___ frumoase.','I saw some nice {p}.','fn'],['Am văzut niște ___ frumoși.','I saw some nice {p}.','m'],['Aici sunt multe ___.','There are many {p} here.','']],
+      def:[['Unde este ___?','Where is the {g}?',''],['Îmi place mult ___.','I really like the {g}.','']],
+      defpl:[['Unde sunt ___?','Where are the {p}?',''],['Îmi plac mult ___.','I really like the {p}.','']],
+      gd:[['Am găsit o fotografie a ___.','I found a photo of the {g}.',''],['Nu-mi amintesc numele ___.',"I don't remember the name of the {g}.",'']],
+      gdpl:[['Am găsit niște fotografii ale ___.','I found some photos of the {p}.',''],['Numărul ___ a crescut.','The number of the {p} has gone up.','']],
+      igd:[['Am găsit fotografia ___.','I found the photo of a {g}.',''],['E vorba despre povestea ___.',"It's about the story of a {g}.",'']],
+      igdpl:[['Am găsit fotografiile ___.','I found the photos of some {p}.','']],
+    },
+    // Possessive article items (al / a / ai / ale): agree with the thing owned. A language without them leaves this out.
+    al:{options:['al','a','ai','ale'], rule:'case-al', one:{f:'o ','*':'un '}, some:'niște ',
+      pick:(g,plural)=>plural?(g==='m'?'ai':'ale'):(g==='f'?'a':'al'),
+      why:'agree with the thing owned', meta:'al: masc./neuter singular · a: feminine singular · ai: masc. plural · ale: fem./neuter plural'},
+    // Why a typed form is wrong (Romanian endings); '' when nothing fits.
+    hint(l,cell,ui){
+      const r=nounRow(l), g=nField(r,'g'), pl=nField(r,'pl').split('/')[0], fu=fold(ui), G=LANG.nouns.genders;
+      if(cell==='igd'||cell==='igdpl'){
+        const want=fold(nounForms(l,cell)[0]).split(' ')[0], art=fu.split(' ')[0];
+        if(!['unei','unui','unor'].includes(art))return `Include the article: ${want} + the noun.`;
+        if(art!==want)return want==='unor'?'For the plural, use unor (of / to some).':`${G[g][0].toUpperCase()+G[g].slice(1)} nouns take ${want} in the singular${g==='n'?' (neuter singular behaves like masculine)':''}.`;
+      }
+      if(g==='f'&&/(ul|ului|lui)$/.test(fu))return 'Feminine nouns never take -ul / -ului: the article is -a (the) and -ei / -ii (of / to the).';
+      if(g!=='f'&&cell==='gd'&&/(ei|ii)$/.test(fu)&&!/lui$/.test(fu))return `${g==='m'?'Masculine':'Neuter'} nouns take -ului in the genitive-dative singular (-lui after -e: fratelui, numelui).`;
+      if(g!=='f'&&cell==='def'&&/a$/.test(fu)&&!/ua$/.test(fu))return `-a is the feminine article. ${g==='m'?'Masculine':'Neuter'} nouns take -ul (-le after -e, -l after -ă: tatăl).`;
+      const sgStem=norm(l).replace(/[ăaeiu]$/,''), plStem=norm(pl).replace(/(uri|[eiu])$/,'');
+      if((['pl','defpl','gdpl','igdpl'].includes(cell)||(cell==='gd'&&g==='f'))&&sgStem!==plStem&&ui.includes(sgStem)&&!ui.includes(plStem))
+        return cell==='gd'?`Feminine genitive-dative singular is built on the plural: ${pl} → ${nounForms(l,'gd')[0]}.`:`The plural stem changes: ${l} → ${pl}. Build the other plural forms on ${pl}.`;
+      if(cell==='gdpl'&&!/lor$/.test(fu))return 'The genitive-dative plural always ends in -lor: plural with article minus -le / -i, plus -lor.';
+      if(cell==='defpl'&&/lor$/.test(fu))return '-lor is the genitive-dative. "The …" in the plural ends in -le (feminine, neuter) or -i (masculine).';
+      return '';
+    },
+  },
+  // Verb drill shape (item 7). verbRow, conjForms, conjExplain, verbItems and the drill screens read only this.
+  verbs:{
+    fields:['w','en','part','pres','impf','subj','imp'],   // the VERBS row layout ('|'); an 'aux' field picks auxiliaries per verb
+    lists:['pres','impf','subj','imp'],                     // fields that are comma lists
+    persons:['eu','tu','el / ea','noi','voi','ei / ele'],
+    inf:w=>'a '+w, infEn:g=>'to '+g,
+    drillTop:150,                                           // table drills use the most frequent verbs
+    aux:{perfect:['am','ai','a','am','ați','au'], future:['voi','vei','va','vom','veți','vor'], cond:['aș','ai','ar','am','ați','ar']},
+    compound:null,       // (aux, base, verb, person, key) → form; default aux + ' ' + base (Italian: participle agreement)
+    also:{vrea:{imperfect:['voiam','voiai','voia','voiam','voiați','voiau']}},   // second standard forms
+    // Tenses in chooser order. ex: example on the chooser; note: for the AI prompt; prefix: may be left out when typing;
+    // persons: own labels (else persons above); forms(v) → the forms or null; explain(v); more(v): extra rule keys.
+    tenses:{
+      present:{label:'Present', ex:'merg', rule:'pres-irregular', note:'the plain form, e.g. "merg"', forms:v=>v.pres,
+        explain:v=>`eu ${v.pres[0]}, el/ea ${v.pres[2]}, ei/ele ${v.pres[5]}.`, more:v=>/(ez|esc|ăsc)$/.test(v.pres[0])?['pres-ez-esc']:[]},
+      perfect:{label:'Perfect compus', ex:'am mers', rule:'past-pc', note:'auxiliary + participle, e.g. "am mers"', forms:v=>verbAux('perfect',v,v.part),
+        explain:v=>`am/ai/a/am/ați/au + the participle ${v.part}.`, more:()=>['past-part']},
+      imperfect:{label:'Imperfect', ex:'mergeam', rule:'past-imperf', note:'e.g. "mergeam"', forms:v=>v.impf,
+        explain:v=>`Imperfect endings on the stem ${v.impf[2]}-: -m, -i, (none), -m, -ți, -u.`},
+      future:{label:'Future with voi', ex:'voi merge', rule:'fut-voi', note:'e.g. "voi merge"', forms:v=>verbAux('future',v,v.w),
+        explain:v=>`voi/vei/va/vom/veți/vor + the infinitive ${v.w}.`},
+      osa:{label:'Future with o să', ex:'o să merg', rule:'fut-osa', note:'with "o să", e.g. "o să meargă"', prefix:'o să ', forms:v=>v.subj.map(x=>'o să '+x),
+        explain:v=>`o să + the subjunctive; third person: să ${v.subj[2]}.`},
+      subj:{label:'Subjunctive', ex:'să merg', rule:'subj-forms', note:'with "să", e.g. "să meargă"', prefix:'să ', forms:v=>v.subj.map(x=>'să '+x),
+        explain:v=>`Third person: ${v.pres[2]} → să ${v.subj[2]}.`},
+      cond:{label:'Conditional', ex:'aș merge', rule:'cond-forms', note:'e.g. "aș merge"', forms:v=>verbAux('cond',v,v.w),
+        explain:v=>`aș/ai/ar/am/ați/ar + the infinitive ${v.w}.`},
+      imp:{label:'Imperative', ex:'mergi! nu merge!', rule:'imp-pos', persons:['tu!','voi!','tu, negative','voi, negative'], note:'forms in this order: tu positive ("mergi"), voi positive ("mergeți"), tu negative ("nu merge"), voi negative ("nu mergeți")',
+        forms:v=>v.imp[0]&&v.imp[1]?[v.imp[0],v.imp[1],'nu '+v.w,'nu '+v.imp[1]]:null,
+        explain:v=>`tu: ${v.imp[0]}; the negative tu form is nu + the infinitive: nu ${v.w}.`},
+    },
+  },
 };
 const reClass=s=>'['+String(s).replace(/[\\\]^-]/g,'\\$&')+']';
-const FIX_RE=new RegExp(reClass(Object.keys(LANG.fix).join('')||'\\u0000'),'g'), PUNCT_RE=new RegExp(reClass(LANG.punct),'g');
+const FIX_RE=new RegExp(reClass(Object.keys(LANG.fix).join('')||'\u0000'),'g'), PUNCT_RE=new RegExp(reClass(LANG.punct),'g');
 const fixChars=s=>String(s).replace(FIX_RE,c=>LANG.fix[c]);
 const lower=s=>String(s).toLocaleLowerCase(LANG.code);
 /* ---------------- Content ---------------- */
@@ -1713,17 +1811,6 @@ const NOUNS={"om":["m","person, man","family","oameni","omul","oamenii","omului"
 "examen":["n","exam","culture","examene","examenul","examenele","examenului","examenelor","examen"]};
 /* NOUNS:END */
 
-const TENSES = {
-  present:{label:'Present', ro:'merg', rule:'pres-irregular', note:'the plain form, e.g. "merg"'},
-  perfect:{label:'Perfect compus', ro:'am mers', rule:'past-pc', note:'auxiliary + participle, e.g. "am mers"'},
-  imperfect:{label:'Imperfect', ro:'mergeam', rule:'past-imperf', note:'e.g. "mergeam"'},
-  future:{label:'Future with voi', ro:'voi merge', rule:'fut-voi', note:'e.g. "voi merge"'},
-  osa:{label:'Future with o să', ro:'o să merg', rule:'fut-osa', note:'with "o să", e.g. "o să meargă"', prefix:'o să '},
-  subj:{label:'Subjunctive', ro:'să merg', rule:'subj-forms', note:'with "să", e.g. "să meargă"', prefix:'să '},
-  cond:{label:'Conditional', ro:'aș merge', rule:'cond-forms', note:'e.g. "aș merge"'},
-  imp:{label:'Imperative', ro:'mergi! nu merge!', rule:'imp-pos', persons:['tu!','voi!','tu, negative','voi, negative'], note:'forms in this order: tu positive ("mergi"), voi positive ("mergeți"), tu negative ("nu merge"), voi negative ("nu mergeți")'},
-};
-const PERSONS = ['eu','tu','el / ea','noi','voi','ei / ele'];
 /* VERBS:BEGIN */
 // Generated by scripts/build-dict.js from Wiktionary (CC BY-SA 4.0) — do not edit.
 // Row: infinitive (without "a") | gloss | past participle | present ×6 | imperfect ×6 | subjunctive ×6 (without "să") | imperative tu,voi
@@ -2128,47 +2215,25 @@ const VERBS=["fi|be|fost|sunt,ești,este,suntem,sunteți,sunt|eram,erai,era,eram
 "puți|stink|puțit|put,puți,pute,puțim,puțiți,put|puțeam,puțeai,puțea,puțeam,puțeați,puțeau|put,puți,pută,puțim,puțiți,pută|puți,puțiți",
 "dezvălui|disclose, to expose, to unveil|dezvăluit|dezvălui,dezvălui,dezvăluie,dezvăluim,dezvăluiți,dezvăluie|dezvăluiam,dezvăluiai,dezvăluia,dezvăluiam,dezvăluiați,dezvăluiau|dezvălui,dezvălui,dezvăluie,dezvăluim,dezvăluiți,dezvăluie|dezvăluie,dezvăluiți"];
 /* VERBS:END */
-// Verb drill without AI: tables from VERBS, compound tenses built from the auxiliaries.
-const AUX={perfect:['am','ai','a','am','ați','au'], future:['voi','vei','va','vom','veți','vor'], cond:['aș','ai','ar','am','ați','ar']};
-const VERB_ALSO={vrea:{imperfect:['voiam','voiai','voia','voiam','voiați','voiau']}};   // both are standard
-function verbRow(r){ const [w,en,part,pres,impf,subj,imp]=r.split('|'); return {w,en,part,pres:pres.split(','),impf:impf.split(','),subj:subj.split(','),imp:imp.split(',')} }
-function conjForms(v,tense){
-  switch(tense){
-    case 'present': return v.pres;
-    case 'imperfect': return v.impf;
-    case 'perfect': return AUX.perfect.map(a=>a+' '+v.part);
-    case 'future': return AUX.future.map(a=>a+' '+v.w);
-    case 'cond': return AUX.cond.map(a=>a+' '+v.w);
-    case 'osa': return v.subj.map(x=>'o să '+x);
-    case 'subj': return v.subj.map(x=>'să '+x);
-    case 'imp': return v.imp[0]&&v.imp[1]?[v.imp[0],v.imp[1],'nu '+v.w,'nu '+v.imp[1]]:null;
-  }
-  return null;
+// Verb drill without AI: tables from VERBS, read through LANG.verbs (row layout, tenses, auxiliaries).
+const VT=()=>LANG.verbs.tenses;
+function verbRow(r){ const V=LANG.verbs, v={}; r.split('|').forEach((x,i)=>{const f=V.fields[i]; if(f)v[f]=V.lists.includes(f)?x.split(','):x}); return v }
+// Auxiliary + base form per person. aux[key] is a list, or one list per value of the verb's aux column (avere / essere).
+function verbAux(key,v,base){
+  const V=LANG.verbs; let a=V.aux[key]; if(!Array.isArray(a))a=a[v.aux]||a['*']; if(!a)return null;
+  return a.map((x,i)=>V.compound?V.compound(x,base,v,i,key):x+' '+base);
 }
-function conjExplain(v,tense){
-  switch(tense){
-    case 'present': return `eu ${v.pres[0]}, el/ea ${v.pres[2]}, ei/ele ${v.pres[5]}.`;
-    case 'imperfect': return `Imperfect endings on the stem ${v.impf[2]}-: -m, -i, (none), -m, -ți, -u.`;
-    case 'perfect': return `am/ai/a/am/ați/au + the participle ${v.part}.`;
-    case 'future': return `voi/vei/va/vom/veți/vor + the infinitive ${v.w}.`;
-    case 'cond': return `aș/ai/ar/am/ați/ar + the infinitive ${v.w}.`;
-    case 'osa': return `o să + the subjunctive; third person: să ${v.subj[2]}.`;
-    case 'subj': return `Third person: ${v.pres[2]} → să ${v.subj[2]}.`;
-    case 'imp': return `tu: ${v.imp[0]}; the negative tu form is nu + the infinitive: nu ${v.w}.`;
-  }
-  return '';
-}
-// n table items for one tense (or mixed tenses), from the 150 most frequent verbs, no verb twice.
+function conjForms(v,tense){ const t=VT()[tense]; return t?t.forms(v)||null:null }
+function conjExplain(v,tense){ const t=VT()[tense]; return t&&t.explain?t.explain(v):'' }
+// n table items for one tense (or mixed tenses), from the most frequent verbs (LANG.verbs.drillTop), no verb twice.
 function verbItems(tense,n){
-  const pool=shuffle(VERBS.slice(0,150).map(verbRow)), tenses=Object.keys(TENSES), out=[];
+  const V=LANG.verbs, pool=shuffle(VERBS.slice(0,V.drillTop).map(verbRow)), tenses=Object.keys(V.tenses), out=[];
   for(const v of pool){
     if(out.length>=n)break;
     const t=tense||tenses[out.length%tenses.length], forms=conjForms(v,t); if(!forms)continue;
-    const rules=[TENSES[t].rule];
-    if(t==='present'&&/(ez|esc|ăsc)$/.test(v.pres[0])&&RULES['pres-ez-esc'])rules.push('pres-ez-esc');
-    if(t==='perfect'&&RULES['past-part'])rules.push('past-part');
-    const also=(VERB_ALSO[v.w]||{})[t];
-    out.push({type:'conj', tense:t, verb:'a '+v.w, verbEn:'to '+v.en, rules, forms, alt:also?also.map(x=>[x]):[], explain:conjExplain(v,t), de:'', src:'table'});
+    const T=V.tenses[t], rules=[T.rule,...(T.more?T.more(v):[]).filter(k=>RULES[k])];
+    const also=((V.also||{})[v.w]||{})[t];
+    out.push({type:'conj', tense:t, verb:V.inf(v.w), verbEn:V.infEn(v.en), rules, forms, alt:also?also.map(x=>[x]):[], explain:conjExplain(v,t), de:'', src:'table'});
   }
   return out;
 }
@@ -2344,7 +2409,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function norm(s){return lower(fixChars(String(s||'').normalize('NFC')))
   .replace(/[’‘`´]/g,"'").replace(/[–—‑]/g,'-').replace(PUNCT_RE,' ').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').trim()}
-function fold(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'')}
+const FOLD_RE=new RegExp(reClass(Object.keys(LANG.fold||{}).join('')||'\u0000'),'g');
+function fold(s){return norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(FOLD_RE,c=>LANG.fold[c])}
 // Answer checking: typos and diacritics are shown but forgiven; a changed feminine article (-a / -ă) counts as an error.
 const DIAC_RE=new RegExp(reClass(LANG.special),'i');
 function osa(a,b){ // optimal string alignment distance, capped at 2
@@ -2683,7 +2749,7 @@ function buildDrillPrompt(tenses,n){
 
 Write exactly ${n} drills. ${COMMON}
 
-Tenses to use (spread across them): ${tenses.map(t=>`${t} = ${TENSES[t].label}, ${TENSES[t].note}`).join('; ')}.
+Tenses to use (spread across them): ${tenses.map(t=>`${t} = ${VT()[t].label}, ${VT()[t].note}`).join('; ')}.
 Choose high-frequency verbs: mix regular verbs of different groups (-a, -ea, -e, -i, -î, with -ez / -esc), verbs with stem changes and irregular verbs (a fi, a avea, a vrea, a putea, a da, a lua, a bea, a mânca, a ști, a veni, a face, a spune, a merge, a scrie, a pune). Include one reflexive verb (a se trezi, a se gândi…) at most once; then include the pronoun in each form ("mă trezesc").
 ${recent.length?'Do not repeat these recent verb/tense pairs: '+recent.join(', ')+'.':''}
 
@@ -2692,7 +2758,7 @@ Every line has this shape:
 
 - "forms": exactly 6 forms in the order eu, tu, el/ea, noi, voi, ei/ele, without the subject pronoun. For imperative ("imp"): exactly 4 forms: tu positive, voi positive, tu negative, voi negative.
 - "alt": per form, other fully correct variants (e.g. "e" for "este"), else [].
-- "rules": the main rule key: ${Object.keys(TENSES).map(t=>t+' → '+TENSES[t].rule).join(', ')}; add "pres-ez-esc" or "pres-stem" or "past-part" or "subj-fi-avea" or "imp-irreg" or "refl-acc" when relevant.
+- "rules": the main rule key: ${Object.keys(VT()).map(t=>t+' → '+VT()[t].rule).join(', ')}; add "pres-ez-esc" or "pres-stem" or "past-part" or "subj-fi-avea" or "imp-irreg" or "refl-acc" when relevant.
 - Correct modern spelling with diacritics.`;
 }
 
@@ -2751,12 +2817,12 @@ function ctxCard(key){
 }
 function ctxLine(k){const w=P.words[k]; return w&&w.ctx&&w.ctx.s?` (met in: "${w.ctx.s}")`:''}
 function validDrill(o){
-  if(!o||o.type!=='conj'||!TENSES[o.tense]||typeof o.verb!=='string')return null;
-  const want=TENSES[o.tense].persons?4:6;
+  if(!o||o.type!=='conj'||!VT()[o.tense]||typeof o.verb!=='string')return null;
+  const want=VT()[o.tense].persons?4:6;
   if(!Array.isArray(o.forms)||o.forms.length!==want||!o.forms.every(f=>typeof f==='string'&&f.trim()))return null;
   if(!Array.isArray(o.alt))o.alt=[];
   o.alt=o.forms.map((_,i)=>Array.isArray(o.alt[i])?o.alt[i].filter(x=>typeof x==='string'):[]);
-  o.rules=(Array.isArray(o.rules)?o.rules:[]).filter(k=>RULES[k]); if(!o.rules.length)o.rules=[TENSES[o.tense].rule];
+  o.rules=(Array.isArray(o.rules)?o.rules:[]).filter(k=>RULES[k]); if(!o.rules.length)o.rules=[VT()[o.tense].rule];
   o.verbEn=o.verbEn||''; o.explain=o.explain||''; o.de=o.de||'';
   return o;
 }
@@ -2764,19 +2830,12 @@ function validDrill(o){
 /* ---------------- Noun drill ---------------- */
 // Noun forms come from NOUNS (the Wiktionary extract above). The app decides what is correct, never the AI:
 // Claude only writes sentences around a form, and a sentence that doesn't contain the exact form is dropped.
-const NF={g:0,gloss:1,theme:2,pl:3,def:4,defpl:5,gd:6,gdpl:7,igd:8};
-const NCELL={
-  sg:{cue:'a … (no article)', row:'a …'},
-  pl:{cue:'plural, no article', row:'(some) …'},
-  def:{cue:'the … (singular)', row:'the …'},
-  defpl:{cue:'the … (plural)', row:'the …'},
-  gd:{cue:'of / to the … (singular)', row:'of / to the …'},
-  gdpl:{cue:'of / to the … (plural)', row:'of / to the …'},
-  igd:{cue:'of / to a … (with unei / unui)', row:'of / to a …'},
-  igdpl:{cue:'of / to some … (with unor)', row:'of / to some …'},
-};
-const NCELL_ORDER=['sg','pl','def','defpl','gd','gdpl','igd','igdpl'];
-const NGEN={m:'masculine',f:'feminine',n:'neuter'};
+const NS=()=>LANG.nouns;                       // the table shape: cells, row layout, texts (LANG.nouns)
+const ncell=c=>LANG.nouns.cells[c];
+const nOrder=()=>Object.keys(LANG.nouns.cells);
+const byG=(v,g)=>v&&typeof v==='object'?(g in v?v[g]:v['*']):v;   // a value, or one per gender ('*' = the rest)
+function nField(r,f){ const i=LANG.nouns.fields.indexOf(f); return i<0||!r?'':r[i]||'' }
+function nounGender(l){ return nField(nounRow(l),'g') }
 // Nouns whose plural is odd in everyday use: no plural questions and no plural owners.
 const NOUN_MASS=new Set(['apă','lapte','carne','brânză','cafea','ceai','bere','vin','ulei','unt','sare','sânge','ciocolată','mâncare','muzică','vreme','frig','căldură','ceață','zăpadă','ploaie','dragoste','noroc','dor','viață','lume','istorie','cultură','artă','muncă','timp','gust','febră','răceală','durere','lumină','grijă','bucurie','prietenie','sfârșit','început','cer','soare','salată','supă','ciorbă','pâine','mămăligă','carne','experiență','sănătate']);
 // al / a / ai / ale: owners are people, owned things are everyday objects and people, so the phrases make sense.
@@ -2786,7 +2845,7 @@ const NOUN_OWNED=new Set(['prieten','prietenă','frate','soră','fiu','fiică','
   'casă','apartament','cameră','bucătărie','dormitor','balcon','cheie','pat','scaun','fotoliu','canapea','dulap','lampă','oglindă','frigider','grădină','pernă','prosop',
   'mașină','bicicletă','bilet','bagaj','valiză','rucsac','pașaport','buletin','telefon','calculator','birou','mesaj','scrisoare','carte','fotografie','chitară','cadou','card','cont','rețetă','idee','vis','sfat','cântec','poveste','cort']);
 function nounRow(l){return Object.prototype.hasOwnProperty.call(NOUNS,l)?NOUNS[l]:null}
-function nounGloss(l){const r=nounRow(l); return r?r[NF.gloss].split(/[,;(]/)[0].trim():''}
+function nounGloss(l){const r=nounRow(l); return r?nField(r,'gloss').split(/[,;(]/)[0].trim():''}
 function enPlural(w){
   const irr={man:'men',woman:'women',person:'people',child:'children',foot:'feet',tooth:'teeth',mouse:'mice',wife:'wives',knife:'knives',life:'lives',leaf:'leaves',shelf:'shelves',thief:'thieves',fish:'fish',sheep:'sheep','mother-in-law':'mothers-in-law','father-in-law':'fathers-in-law'};
   const parts=w.split(' '), last=parts.pop(); let p;
@@ -2795,62 +2854,43 @@ function enPlural(w){
 }
 function nounForms(l,cell){ // every accepted spelling; the first is the answer
   const r=nounRow(l); if(!r)return [];
-  if(cell==='sg')return [l];
-  if(cell==='igd')return r[NF.igd].split('/').map(x=>(r[NF.g]==='f'?'unei ':'unui ')+x);
-  if(cell==='igdpl')return r[NF.pl].split('/').map(x=>'unor '+x);
-  return r[NF[cell]].split('/');
+  const C=ncell(cell); if(!C)return [];
+  const base=C.make?C.make(l,r):C.from?nField(r,C.from):l, pre=byG(C.pre,nField(r,'g'))||'';
+  return String(base).split('/').filter(Boolean).map(x=>pre+x);
 }
-function nounRule(l,cell){const g=(nounRow(l)||['f'])[NF.g]; return {sg:'case-gender',pl:'case-plural',def:'case-def',defpl:'case-def',gd:g==='f'?'case-gd-f':'case-gd-m',gdpl:'case-gd-pl',igd:'case-indef',igdpl:'case-indef'}[cell]}
-function nounCellEn(l,cell){ const g=nounGloss(l), p=enPlural(g);
-  return {sg:'a '+g, pl:p, def:'the '+g, defpl:'the '+p, gd:'of / to the '+g, gdpl:'of / to the '+p, igd:'of / to a '+g, igdpl:'of / to some '+p}[cell] }
+function nounRule(l,cell){ const C=ncell(cell); return C?byG(C.rule,nounGender(l)):undefined }
+function nounCellEn(l,cell){ const g=nounGloss(l), C=ncell(cell); return C?C.en.replace('{g}',g).replace('{p}',enPlural(g)):'' }
 // Check one typed form. Diacritics are forgiven only when the spelling isn't another form of the same noun;
 // typos are not forgiven: the ending is the point of the exercise.
 function nounCheck(l,cell,given){
   const ui=norm(given); if(!ui)return {ok:false};
   const want=nounForms(l,cell), correct=want[0];
   if(want.some(w=>norm(w)===ui))return {ok:true};
-  if((cell==='igd'||cell==='igdpl')&&want.some(w=>fold(w.split(' ').slice(1).join(' '))===fold(ui)))return {ok:false, correct, hint:nounHint(l,cell,ui)};
-  const other=NCELL_ORDER.find(c=>c!==cell&&nounForms(l,c).some(w=>norm(w)===ui));
+  const pre=ncell(cell).pre&&byG(ncell(cell).pre,nounGender(l));   // the noun right but without its article
+  if(pre&&want.some(w=>fold(w.slice(pre.length))===fold(ui)))return {ok:false, correct, hint:nounHint(l,cell,ui)};
+  const other=nOrder().find(c=>c!==cell&&nounForms(l,c).some(w=>norm(w)===ui));
   if(other)return {ok:false, other, correct};
   const fu=fold(ui);
   if(want.some(w=>fold(w)===fu)){
-    const clash=NCELL_ORDER.find(c=>c!==cell&&nounForms(l,c).some(w=>fold(w)===fu&&!want.some(x=>norm(x)===norm(w))));
+    const clash=nOrder().find(c=>c!==cell&&nounForms(l,c).some(w=>fold(w)===fu&&!want.some(x=>norm(x)===norm(w))));
     if(clash)return {ok:false, other:clash, correct, diacClash:true};
     return {ok:true, diac:true, correct};
   }
   return {ok:false, correct, hint:nounHint(l,cell,ui)};
 }
-function nounHint(l,cell,ui){
-  const r=nounRow(l), g=r[NF.g], pl=r[NF.pl].split('/')[0], fu=fold(ui);
-  if(cell==='igd'||cell==='igdpl'){
-    const want=fold(nounForms(l,cell)[0]).split(' ')[0], art=fu.split(' ')[0];
-    if(!['unei','unui','unor'].includes(art))return `Include the article: ${want} + the noun.`;
-    if(art!==want)return want==='unor'?'For the plural, use unor (of / to some).':`${NGEN[g][0].toUpperCase()+NGEN[g].slice(1)} nouns take ${want} in the singular${g==='n'?' (neuter singular behaves like masculine)':''}.`;
-  }
-  if(g==='f'&&/(ul|ului|lui)$/.test(fu))return 'Feminine nouns never take -ul / -ului: the article is -a (the) and -ei / -ii (of / to the).';
-  if(g!=='f'&&cell==='gd'&&/(ei|ii)$/.test(fu)&&!/lui$/.test(fu))return `${g==='m'?'Masculine':'Neuter'} nouns take -ului in the genitive-dative singular (-lui after -e: fratelui, numelui).`;
-  if(g!=='f'&&cell==='def'&&/a$/.test(fu)&&!/ua$/.test(fu))return `-a is the feminine article. ${g==='m'?'Masculine':'Neuter'} nouns take -ul (-le after -e, -l after -ă: tatăl).`;
-  const sgStem=norm(l).replace(/[ăaeiu]$/,''), plStem=norm(pl).replace(/(uri|[eiu])$/,'');
-  if((['pl','defpl','gdpl','igdpl'].includes(cell)||(cell==='gd'&&g==='f'))&&sgStem!==plStem&&ui.includes(sgStem)&&!ui.includes(plStem))
-    return cell==='gd'?`Feminine genitive-dative singular is built on the plural: ${pl} → ${nounForms(l,'gd')[0]}.`:`The plural stem changes: ${l} → ${pl}. Build the other plural forms on ${pl}.`;
-  if(cell==='gdpl'&&!/lor$/.test(fu))return 'The genitive-dative plural always ends in -lor: plural with article minus -le / -i, plus -lor.';
-  if(cell==='defpl'&&/lor$/.test(fu))return '-lor is the genitive-dative. "The …" in the plural ends in -le (feminine, neuter) or -i (masculine).';
-  return '';
-}
+function nounHint(l,cell,ui){ return NS().hint?NS().hint(l,cell,ui)||'':'' }
 function nounTableHTML(l,hi){
   const r=nounRow(l); if(!r)return '';
-  const rows=[['sg','pl'],['def','defpl'],['gd','gdpl'],['igd','igdpl']];
-  const cell=c=>`<td class="${hi.includes(c)?'hi':''}">${esc(nounForms(l,c).join(' / '))}</td>`;
-  return `<table class="ntbl"><caption>${esc(l)} <small>${esc(NGEN[r[NF.g]])} · ${esc(nounGloss(l))}</small></caption>
-    <thead><tr><th></th><th>singular</th><th>plural</th></tr></thead>
-    <tbody>${rows.map(([a,b])=>`<tr><th>${esc(NCELL[a].row)}</th>${cell(a)}${cell(b)}</tr>`).join('')}</tbody></table>`;
+  const cell=c=>c&&ncell(c)?`<td class="${hi.includes(c)?'hi':''}">${esc(nounForms(l,c).join(' / '))}</td>`:'<td></td>';
+  return `<table class="ntbl"><caption>${esc(l)} <small>${esc(NS().genders[nField(r,'g')]||'')} · ${esc(nounGloss(l))}</small></caption>
+    <thead><tr><th></th>${NS().tableHead.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${NS().table.map(row=>`<tr><th>${esc(ncell(row[0]).row)}</th>${row.map(cell).join('')}</tr>`).join('')}</tbody></table>`;
 }
-function alFor(g,plural){ return plural?(g==='m'?'ai':'ale'):(g==='f'?'a':'al') }
 
 // Which nouns to drill: his saved words first (when the extract has them), then the core list.
 function myNouns(){
   const out=new Set();
-  for(const k in P.words){ const w=norm(k).replace(/^(un|o|niște|niste|doi|două|doua) /,'').split(/[ ,(/]/)[0];
+  for(const k in P.words){ const w=norm(k).replace(NS().strip||/^$/,'').split(/[ ,(/]/)[0];
     if(nounRow(w))out.add(w); else { const hit=Object.keys(NOUNS).find(x=>norm(x)===w); if(hit)out.add(hit) } }
   return out;
 }
@@ -2865,73 +2905,58 @@ function pickNouns(n,filter){
 }
 function ruleWeight(k){ const r=ruleStat(k); if(!r.seen)return 1.6; return 0.4+(1-r.correct/r.seen)*2.5+(r.due<=Date.now()?1:0)-r.box*0.15 }
 function pickCell(l,cells){
-  const ok=cells.filter(c=>!(NOUN_MASS.has(l)&&['pl','defpl','gdpl','igdpl'].includes(c)));
+  const ok=cells.filter(c=>ncell(c)&&!(NOUN_MASS.has(l)&&ncell(c).pl));
   if(!ok.length)return null;
   const w=ok.map(c=>Math.max(0.2,ruleWeight(nounRule(l,c)))); let x=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<ok.length;i++){x-=w[i]; if(x<=0)return ok[i]} return ok[ok.length-1];
 }
-const NOUN_FOCUS={
-  '':{label:'Mixed', cells:['pl','def','defpl','gd','gdpl','igd','igdpl'], mix:['form','gap','table','al','form','gap','form','al','table','gap']},
-  def:{label:'The … (articles)', cells:['def','defpl'], mix:['form','gap','form','table','gap','form','gap','form','table','form']},
-  gd:{label:'Of / to the … (genitive-dative)', cells:['gd','gdpl','igd','igdpl'], mix:['form','gap','form','table','gap','form','gap','form','table','gap']},
-  pl:{label:'Plurals', cells:['pl','defpl'], mix:['form','form','gap','form','gap','form','form','gap','form','form']},
-  al:{label:'al / a / ai / ale', cells:[], mix:['al','al','al','al','al','al','al','al','al','al']},
-};
-// Built-in sentences, used when Claude isn't available or a written sentence is rejected. {g} = gloss, {p} = plural gloss.
-const NOUN_CARRIERS={
-  pl:[['Am văzut niște ___ frumoase.','I saw some nice {p}.','fn'],['Am văzut niște ___ frumoși.','I saw some nice {p}.','m'],['Aici sunt multe ___.','There are many {p} here.','']],
-  def:[['Unde este ___?','Where is the {g}?',''],['Îmi place mult ___.','I really like the {g}.','']],
-  defpl:[['Unde sunt ___?','Where are the {p}?',''],['Îmi plac mult ___.','I really like the {p}.','']],
-  gd:[['Am găsit o fotografie a ___.','I found a photo of the {g}.',''],['Nu-mi amintesc numele ___.',"I don't remember the name of the {g}.",'']],
-  gdpl:[['Am găsit niște fotografii ale ___.','I found some photos of the {p}.',''],['Numărul ___ a crescut.','The number of the {p} has gone up.','']],
-  igd:[['Am găsit fotografia ___.','I found the photo of a {g}.',''],['E vorba despre povestea ___.',"It's about the story of a {g}.",'']],
-  igdpl:[['Am găsit fotografiile ___.','I found the photos of some {p}.','']],
-};
+const nounFocus=f=>NS().focus[f]||NS().focus[''];
 function nounCarrier(l,cell){
-  const g=nounRow(l)[NF.g], opts=NOUN_CARRIERS[cell].filter(c=>!c[2]||c[2].includes(g));
+  const g=nounGender(l), opts=(NS().carriers[cell]||[]).filter(c=>!c[2]||c[2].includes(g));
+  if(!opts.length)return null;
   const [ro,en]=opts[Math.floor(Math.random()*opts.length)];
   const form=nounForms(l,cell)[0], gl=nounGloss(l);
   return {prompt:ro, ro:ro.replace('___',form), en:en.replace('{g}',gl).replace('{p}',enPlural(gl))};
 }
 function nounItem(kind,l,cell,extra){
   const rule=nounRule(l,cell), answers=nounForms(l,cell);
-  if(kind==='form')return {type:'nform', noun:{l,cell}, rules:[rule], instruction:'Type the form', prompt:`${l} → ${NCELL[cell].cue}`, answers};
-  const c=nounCarrier(l,cell);
+  const c=kind==='form'?null:nounCarrier(l,cell);
+  if(!c)return {type:'nform', noun:{l,cell}, rules:[rule], instruction:'Type the form', prompt:`${l} → ${ncell(cell).cue}`, answers};
   return Object.assign({type:'ngap', noun:{l,cell}, rules:[rule], instruction:'Fill the gap with the right form of the noun', prompt:c.prompt, ro:c.ro, en:c.en, answers, src:'built-in'},extra||{});
 }
 function nounTableItem(l){
-  const cells=NOUN_MASS.has(l)?['def','gd','igd']:['def','defpl','gd','gdpl'];
+  const T=NS().tableItem, cells=NOUN_MASS.has(l)?T.mass:T.cells;
   return {type:'ntable', noun:{l,cells}, rules:[...new Set(cells.map(c=>nounRule(l,c)))], instruction:'Fill in the table', prompt:`${l} · table`, answers:cells.map(c=>nounForms(l,c)[0])};
 }
 function nounAlItem(used){
   const owned=pickNouns(1,l=>NOUN_OWNED.has(l)&&!used.has(l))[0]; used.add(owned);
   const people=Object.keys(NOUNS).filter(l=>NOUN_PERSONS.has(l)&&l!==owned&&!used.has(l));
   const owner=people[Math.floor(Math.random()*people.length)];
-  const g=NOUNS[owned][NF.g], ownedPl=!NOUN_MASS.has(owned)&&Math.random()<.4, ownerPl=!NOUN_MASS.has(owner)&&Math.random()<.35;
-  const head=ownedPl?'niște '+nounForms(owned,'pl')[0]:(g==='f'?'o ':'un ')+owned;
-  const tail=nounForms(owner,ownerPl?'gdpl':'gd')[0], art=alFor(g,ownedPl);
-  return {type:'nal', noun:{l:owned, owner, ownedPl, ownerPl}, rules:['case-al'], instruction:'Choose the possessive article',
+  const A=NS().al, g=nounGender(owned), ownedPl=!NOUN_MASS.has(owned)&&Math.random()<.4, ownerPl=!NOUN_MASS.has(owner)&&Math.random()<.35;
+  const head=ownedPl?A.some+nounForms(owned,'pl')[0]:byG(A.one,g)+owned;
+  const tail=nounForms(owner,ownerPl?'gdpl':'gd')[0], art=A.pick(g,ownedPl);
+  return {type:'nal', noun:{l:owned, owner, ownedPl, ownerPl}, rules:[A.rule], instruction:'Choose the possessive article',
     prompt:`${head} ___ ${tail}`, ro:`${head} ${art} ${tail}`, en:`${ownedPl?'some '+enPlural(nounGloss(owned)):'a '+nounGloss(owned)} of the ${ownerPl?enPlural(nounGloss(owner)):nounGloss(owner)}`,
-    options:['al','a','ai','ale'], answers:[art]};
+    options:A.options.slice(), answers:[art]};
 }
 // Gap items use concrete nouns, so that even the built-in sentences make sense.
 function nounConcrete(l){ return NOUN_OWNED.has(l)||NOUN_PERSONS.has(l) }
 function nounDailyItem(kind,used){
-  if(kind==='al')return nounAlItem(used);
+  if(kind==='al'&&NS().al)return nounAlItem(used);
   const l=pickNouns(1,x=>!used.has(x)&&(kind!=='gap'||nounConcrete(x)))[0]; if(!l)return null; used.add(l);
-  const cell=pickCell(l,NOUN_FOCUS[''].cells)||'def';
+  const cell=pickCell(l,nounFocus('').cells)||pickCell(l,NS().safe)||nOrder()[0];
   return nounItem(kind==='gap'?'gap':'form',l,cell);
 }
 function buildNounItems(focus,n){
-  const f=NOUN_FOCUS[focus]||NOUN_FOCUS[''], used=new Set(), items=[];
+  const f=nounFocus(focus), used=new Set(), items=[];
   const mix=f.mix.slice(0,n||10);
   const nouns=pickNouns(mix.length*2); let ni=0;
   const nextNoun=()=>{ while(ni<nouns.length&&used.has(nouns[ni]))ni++; const l=nouns[ni++]||pickNouns(1,x=>!used.has(x))[0]; used.add(l); return l };
   for(const kind of mix){
-    if(kind==='al'){ items.push(nounAlItem(used)); continue }
+    if(kind==='al'&&NS().al){ items.push(nounAlItem(used)); continue }
     const l=kind==='gap'?(pickNouns(1,x=>!used.has(x)&&nounConcrete(x))[0]||nextNoun()):nextNoun(); used.add(l);
     if(kind==='table'){ items.push(nounTableItem(l)); continue }
-    const cell=pickCell(l,f.cells)||pickCell(l,['def','gd','igd']);
+    const cell=pickCell(l,f.cells)||pickCell(l,NS().safe)||nOrder()[0];
     items.push(nounItem(kind,l,cell));
   }
   // Start with a quick one rather than a table.
@@ -2966,7 +2991,7 @@ function nounGapSentence(ro,form,lemma){
   const out=ro.replace(re,(m,a)=>a+'___');
   if(out.includes('____')||!out.includes('___'))return null;
   // the noun shouldn't appear again in another form
-  if(lemma&&nounRow(lemma)){ const others=NCELL_ORDER.flatMap(c=>nounForms(lemma,c)).map(x=>x.split(' ').pop().toLowerCase()); if(out.toLowerCase().split(/[^\p{L}]+/u).some(w=>others.includes(w)))return null }
+  if(lemma&&nounRow(lemma)){ const others=nOrder().flatMap(c=>nounForms(lemma,c)).map(x=>x.split(' ').pop().toLowerCase()); if(out.toLowerCase().split(/[^\p{L}]+/u).some(w=>others.includes(w)))return null }
   return out;
 }
 function checkNounTable(item){
@@ -2991,9 +3016,9 @@ function noteNoun(item,ok){
 function nounFeedbackHTML(item,res,given){
   const n=item.noun; let h='';
   if(item.type==='nal'){
-    const g=NOUNS[n.l][NF.g];
-    h+=`<p><span class="ex">${esc(n.l)}</span> is ${NGEN[g]}${n.ownedPl?', here in the plural':''}, so the article is <b class="ex">${esc(item.answers[0])}</b>. al / a / ai / ale agree with the thing owned (${esc(nounGloss(n.l))}), not with the owner.</p>
-      <p class="tmeta">al: masc./neuter singular · a: feminine singular · ai: masc. plural · ale: fem./neuter plural</p>`;
+    const g=nounGender(n.l), A=NS().al;
+    h+=`<p><span class="ex">${esc(n.l)}</span> is ${NS().genders[g]}${n.ownedPl?', here in the plural':''}, so the article is <b class="ex">${esc(item.answers[0])}</b>. ${esc(A.options.join(' / '))} ${esc(A.why)} (${esc(nounGloss(n.l))}), not with the owner.</p>
+      <p class="tmeta">${esc(A.meta)}</p>`;
     return h;
   }
   if(item.type!=='ntable'&&!res.ok){
@@ -3008,14 +3033,13 @@ function nounSourceHTML(){ return `<p class="tmeta">Noun forms: <a href="https:/
 function ndrillHTML(){
   const mine=myNouns().size;
   const st=k=>{const r=ruleStat(k); return r.seen?` · ${Math.round(r.correct/r.seen*100)}%`:''};
-  const keys={def:['case-def'],gd:['case-gd-f','case-gd-m','case-gd-pl','case-indef'],pl:['case-plural'],al:['case-al']};
-  const pct=f=>{let s=0,c=0; for(const k of keys[f]){const r=ruleStat(k); s+=r.seen; c+=r.correct} return s?` · ${Math.round(c/s*100)}%`:''};
+  const pct=f=>{let s=0,c=0; for(const k of NS().focus[f].rules||[]){const r=ruleStat(k); s+=r.seen; c+=r.correct} return s?` · ${Math.round(c/s*100)}%`:''};
   return `<div class="stack">
   <div class="sbar"><button class="quit" data-act="tab" data-v="practice">‹ Practice</button></div>
   <h2 class="h2">Noun drill</h2>
-  <p class="muted">Articles, plurals and the genitive-dative. Answers are checked against real noun tables, not by the AI.</p>
+  <p class="muted">${esc(NS().intro)} Answers are checked against real noun tables, not by the AI.</p>
   <button class="btn primary" data-act="ndrill" data-f="">Mixed<span>10 exercises, weighted to what you miss most</span></button>
-  <div class="chooser">${['def','gd','pl','al'].map(f=>`<button class="choice" data-act="ndrill" data-f="${f}"><b>${esc(NOUN_FOCUS[f].label)}</b><span>${{def:'casa, casele',gd:'casei, caselor, unei case',pl:'case, orașe, trenuri',al:'o carte a Mariei'}[f]}${pct(f)}</span></button>`).join('')}</div>
+  <div class="chooser">${Object.keys(NS().focus).filter(f=>f&&(f!=='al'||NS().al)).map(f=>`<button class="choice" data-act="ndrill" data-f="${f}"><b>${esc(NS().focus[f].label)}</b><span>${esc(NS().focus[f].ex||'')}${pct(f)}</span></button>`).join('')}</div>
   <p class="tmeta">${Object.keys(NOUNS).length} nouns${mine?`, including ${mine} of your saved words`:''}.</p>
   ${nounSourceHTML()}
   </div>`;
@@ -3060,7 +3084,7 @@ function startSession(opts){
     const left=10-cards.length, sizes=left>5?[5,left-5]:[left], cut=Math.ceil(rv.length/2), parts=sizes.length>1?[rv.slice(0,cut),rv.slice(cut)]:[rv];
     generateBatches(bi=>buildVocabPrompt(opts.theme||'',parts[bi],sizes[bi],S.items.flatMap(x=>(x.words||[]).map(w=>w.ro)),S.items.map(x=>x.ro)),sizes);
   } else {
-    const tenses=opts.tense?[opts.tense]:Object.keys(TENSES);
+    const tenses=opts.tense?[opts.tense]:Object.keys(VT());
     S.validate=validDrill;
     if(!sampleFn) return useFallback('Fresh drills need Claude, which isn\'t available on this page right now. Here is the built-in sample set.');
     generate(buildDrillPrompt(tenses,5),5);
@@ -3271,7 +3295,7 @@ function drillHTML(){
   <h2 class="h2">Verb drill</h2>
   <p class="muted">Five verbs, one table each. Pick a tense, or mix them.</p>
   <button class="btn primary" data-act="drill" data-tense="">Mixed tenses<span>Weighted to the tenses you miss most</span></button>
-  <div class="chooser">${Object.keys(TENSES).map(k=>{const r=ruleStat(TENSES[k].rule); return `<button class="choice" data-act="drill" data-tense="${k}"><b>${esc(TENSES[k].label)}</b><span>${esc(TENSES[k].ro)}${r.seen?` · ${Math.round(r.correct/r.seen*100)}%`:''}</span></button>`}).join('')}</div>
+  <div class="chooser">${Object.keys(VT()).map(k=>{const r=ruleStat(VT()[k].rule); return `<button class="choice" data-act="drill" data-tense="${k}"><b>${esc(VT()[k].label)}</b><span>${esc(VT()[k].ex)}${r.seen?` · ${Math.round(r.correct/r.seen*100)}%`:''}</span></button>`}).join('')}</div>
   </div>`;
 }
 function wordsHTML(){
@@ -3384,7 +3408,7 @@ function countText(){return `${Math.min(S.idx+1,Math.max(S.total,1))} / ${Math.m
 function updateSessionBar(){const ap=$('#apl'); if(ap)ap.textContent=appealPill(); const d=$('#dots'); if(d)d.innerHTML=dotsHTML(); const c=$('#count'); if(c)c.textContent=countText(); const pe=$('#pts'); if(pe&&P.daily)pe.textContent=(P.daily.points||0)+' pts'}
 function itemTopicChip(item){
   if(item.noun&&item.rules&&item.rules.length)return `<span class="chip">Noun drill</span>${[...new Set(item.rules.map(k=>RULES[k].label))].map(x=>`<span class="chip alt">${esc(x)}</span>`).join('')}`;
-  if(item.type==='conj')return `<span class="chip">Verb drill</span><span class="chip alt">${esc(TENSES[item.tense].label)}</span>`;
+  if(item.type==='conj')return `<span class="chip">Verb drill</span><span class="chip alt">${esc(VT()[item.tense].label)}</span>`;
   if(item.rules&&item.rules.length) return `<span class="chip">${esc(topicById(RULES[item.rules[0]].t).name)}</span>${item.rules.map(k=>`<span class="chip alt">${esc(RULES[k].label)}</span>`).join('')}`;
   if(item.type==='write') return RULES[item.target]?`<span class="chip alt">${esc(RULES[item.target].label)}</span>`:'';
   if(item.type==='fix') return `<span class="chip">${item.src==='write'?'From your writing':'From a conversation'}</span>`;
@@ -3446,11 +3470,11 @@ function renderSession(){
     if(!item.hint&&item.prompt)item.hint=item.prompt;
   } else if(item.type==='nform'){
     const n=item.noun;
-    body=`<p class="verbhead">${esc(n.l)}<small>${esc(NGEN[NOUNS[n.l][NF.g]])} · ${esc(nounGloss(n.l))}</small></p><p class="ncue">${esc(NCELL[n.cell].cue)}</p>
+    body=`<p class="verbhead">${esc(n.l)}<small>${esc(NS().genders[nounGender(n.l)])} · ${esc(nounGloss(n.l))}</small></p><p class="ncue">${esc(ncell(n.cell).cue)}</p>
       <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" placeholder="Type the form"></form>`;
   } else if(item.type==='ngap'){
     const n=item.noun;
-    body=`<p class="sentence">${blanked(item.prompt)}</p>${item.en?`<p class="en">${esc(item.en)}</p>`:''}<p class="ncue"><span class="ex">${esc(n.l)}</span> · ${esc(NCELL[n.cell].cue)}</p>
+    body=`<p class="sentence">${blanked(item.prompt)}</p>${item.en?`<p class="en">${esc(item.en)}</p>`:''}<p class="ncue"><span class="ex">${esc(n.l)}</span> · ${esc(ncell(n.cell).cue)}</p>
       <form id="ansForm" autocomplete="off"><input class="answer" id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" placeholder="Type the form"></form>`;
   } else if(item.type==='nal'){
     item._opts=item.options;
@@ -3458,10 +3482,10 @@ function renderSession(){
       <div class="opts">${item.options.map((o,i)=>`<button class="opt" data-act="mc" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
   } else if(item.type==='ntable'){
     const n=item.noun;
-    body=`<p class="verbhead">${esc(n.l)}<small>${esc(NGEN[NOUNS[n.l][NF.g]])} · ${esc(nounGloss(n.l))}</small></p>
-      <div class="conjtbl" id="conjtbl">${n.cells.map((c,i)=>`<label for="c${i}">${esc(NCELL[c].cue)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" autocomplete="off">`).join('')}</div>`;
+    body=`<p class="verbhead">${esc(n.l)}<small>${esc(NS().genders[nounGender(n.l)])} · ${esc(nounGloss(n.l))}</small></p>
+      <div class="conjtbl" id="conjtbl">${n.cells.map((c,i)=>`<label for="c${i}">${esc(ncell(c).cue)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" autocomplete="off">`).join('')}</div>`;
   } else if(item.type==='conj'){
-    const t=TENSES[item.tense]; const labels=t.persons||PERSONS;
+    const t=VT()[item.tense]; const labels=t.persons||LANG.verbs.persons;
     instr=`Conjugate in the ${t.label.toLowerCase()}`;
     body=`<p class="verbhead">${esc(item.verb)}<small>${esc(item.verbEn)}</small></p>
       <div class="conjtbl" id="conjtbl">${labels.map((l,i)=>`<label for="c${i}">${esc(l)}</label><input id="c${i}" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${LANG.code}" autocomplete="off">`).join('')}</div>`;
@@ -3586,7 +3610,7 @@ function retryHints(item,res,given){
     for(const e of errs) add(FB_CATS[e.cat].label+(e.rule?' · '+RULES[e.rule].label:''), (e.from?'':'Something is missing. ')+(e.hint||FB_CATS[e.cat].hint));
     return {marked,hints};
   }
-  if(item.noun&&res.other) add('Another form',`“${given}” is the form for “${NCELL[res.other].cue}”. Here you need “${NCELL[item.noun.cell].cue}”.`);
+  if(item.noun&&res.other) add('Another form',`“${given}” is the form for “${ncell(res.other).cue}”. Here you need “${ncell(item.noun.cell).cue}”.`);
   else if(item.noun&&res.hint&&!(res.correct&&fold(res.hint).includes(fold(res.correct)))) add('Hint',res.hint);
   if(res.article){ const sl=slipOf(res); add(sl.label||'Ending',sl.hint||'Check the ending.') }
   if(res.accent) add('Accent','Check the accents: here one of them makes a different word.');
@@ -3650,7 +3674,7 @@ function finishItem(item,res,given){
   updateSessionBar();
 }
 function checkConj(item){
-  const t=TENSES[item.tense]; let right=0, diac=false; const inputs=[...document.querySelectorAll('#conjtbl input')];
+  const t=VT()[item.tense]; let right=0, diac=false; const inputs=[...document.querySelectorAll('#conjtbl input')];
   if(inputs.every(i=>!i.value.trim())){inputs[0].focus(); return}
   inputs.forEach((inp,i)=>{
     const ans=[item.forms[i],...(item.alt[i]||[])];
@@ -3953,7 +3977,7 @@ function showFeedback(item,res,given){
     $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'}); return;
   }
   let full=item.ro, verdict, fullHTML='', fullLabel='';
-  if(item.type==='conj'){ const labels=TENSES[item.tense].persons||PERSONS.map(p=>p.split(' / ')[0]); full=item.forms.map((f,i)=>(TENSES[item.tense].persons?'':labels[i]+' ')+f).join(', ') }
+  if(item.type==='conj'){ const labels=VT()[item.tense].persons||LANG.verbs.persons.map(p=>p.split(' / ')[0]); full=item.forms.map((f,i)=>(VT()[item.tense].persons?'':labels[i]+' ')+f).join(', ') }
   if(item.type==='nform')full=item.answers[0];
   if(item.type==='ntable')full=item.answers.join(', ');
   verdict=res.ok?((res.diac||res.typo)?'Correct, with small slips':'Correct!'):(res.article?'Not quite: '+(slipOf(res).verdict||'check the ending'):res.accent?'Not quite: the accent changes the word':item.type==='conj'?'Not quite: '+res.score:res.form?'Right meaning, wrong form':'Not quite');
@@ -5224,14 +5248,14 @@ function notebookLink(){
   return `<button class="linkcard" data-act="tab" data-v="notebook"><span><b>Mistake notebook</b><br><span>${open?`${open} to re-learn`:'Every wrong answer is saved here'}${learned?` · ${learned} learned`:''}</span></span><span aria-hidden="true">→</span></button>`;
 }
 function nbTopic(it){
-  if(it.type==='conj')return 'Verb drill · '+(TENSES[it.tense]||{label:''}).label;
+  if(it.type==='conj')return 'Verb drill · '+(VT()[it.tense]||{label:''}).label;
   if(it.rules&&it.rules[0]&&RULES[it.rules[0]])return topicById(RULES[it.rules[0]].t).name+' · '+RULES[it.rules[0]].label;
   if(it.type==='fix')return it.src==='write'?'Your writing':'Conversation';
   const v=vocabById(it.theme); return 'Words'+(v?' · '+v.name:'');
 }
 function nbCard(m){
   const it=m.item; let promptLine='', correct='';
-  if(it.type==='conj'){promptLine=`${it.verb} · ${(TENSES[it.tense]||{label:''}).label}`; correct=it.forms.join(', ')}
+  if(it.type==='conj'){promptLine=`${it.verb} · ${(VT()[it.tense]||{label:''}).label}`; correct=it.forms.join(', ')}
   else if(it.type==='fix'){correct=it.ro||it.answers[0]}
   else if(it.type==='listen'){promptLine='Listening: '+(it.prompt||''); correct=it.ro}
   else {promptLine=it.prompt||''; correct=(it.type==='mc'||it.type==='gap'||it.type==='word')?it.answers[0]:(it.ro||it.answers[0])}
@@ -5360,7 +5384,7 @@ function buildDailyPlan(tier){
   while(plan.length<3){const k=due.shift()||pick(all); if(!k)break; used.add(k); plan.push({block:'warmup',type:'gap',rules:[k]})}
   if(tier==='tired'){   // review only: the warm-up, words that are due, and noun forms to make five
     dueWords(2).forEach(x=>plan.push({block:'words',type:'gap',words:[x.k],theme:x.w.theme||''}));
-    if(Object.keys(NOUNS).length) ['form','al'].slice(0,Math.max(0,5-plan.length)).forEach(k=>plan.push({block:'nouns',noun:k}));
+    if(Object.keys(NOUNS).length) LANG.nouns.dailyTired.slice(0,Math.max(0,5-plan.length)).forEach(k=>plan.push({block:'nouns',noun:k}));
     while(plan.length<5){const k=due.shift()||pick(all); if(!k)break; plan.push({block:'warmup',type:'mc',rules:[k]})}
     return plan.filter(s=>s.nb||s.noun||s.words||(s.rules&&s.rules.length&&s.rules.every(Boolean)));
   }
@@ -5381,7 +5405,7 @@ function buildDailyPlan(tier){
   dueWords(2).forEach(x=>plan.push({block:'words',type:'gap',words:[x.k],theme:x.w.theme||''}));
   while(plan.filter(s=>s.block==='words').length<3) plan.push({block:'words',type:'word',newWord:true,theme});
   // 5. Noun forms: built from the noun tables, so they are ready at once
-  if(Object.keys(NOUNS).length) ['form','gap','al'].forEach(k=>plan.push({block:'nouns',noun:k}));
+  if(Object.keys(NOUNS).length) LANG.nouns.daily.forEach(k=>plan.push({block:'nouns',noun:k}));
   // 6. Challenge: two weak rules from different topics
   const w2=weakRules(30).map(x=>x.k); const c1=w2[0]||pick(all); const c2=w2.find(k=>k!==c1&&RULES[k].t!==RULES[c1].t)||pick(all.filter(t=>t!==RULES[c1].t));
   plan.push({block:'challenge',type:'translate',rules:[c1,c2].filter(Boolean)});
@@ -6007,7 +6031,7 @@ function apExpected(it){ if(it.type==='conj')return (it.forms||[]).join(', '); i
 function appealPrompt(a){
   const it=a.item, rules=(it.rules||[]).filter(k=>RULES[k]).map(k=>RULES[k].label).join('; ');
   let ex=`Exercise type: ${it.type}${it.instruction?`\nInstruction shown: ${it.instruction}`:''}`;
-  if(it.type==='conj') ex+=`\nTask: conjugate "${it.verb}"${it.verbEn?` (${it.verbEn})`:''} in ${(TENSES[it.tense]||{label:it.tense}).label} for: ${(TENSES[it.tense]&&TENSES[it.tense].persons||PERSONS).join(', ')}\nExpected forms: ${(it.forms||[]).join(', ')}`;
+  if(it.type==='conj') ex+=`\nTask: conjugate "${it.verb}"${it.verbEn?` (${it.verbEn})`:''} in ${(VT()[it.tense]||{label:it.tense}).label} for: ${(VT()[it.tense]&&VT()[it.tense].persons||LANG.verbs.persons).join(', ')}\nExpected forms: ${(it.forms||[]).join(', ')}`;
   else {
     if(it.prompt)ex+=`\nShown to the learner: ${it.prompt}`; if(it.passage)ex+=`\nPassage: ${it.passage}`;
     if(it.options)ex+=`\nOptions: ${it.options.join(' | ')}`; if(it.tiles)ex+=`\nWord tiles: ${it.tiles.join(' | ')}`;
@@ -6087,7 +6111,7 @@ function applyAppeal(T,a){
   }
 }
 function appealCardHTML(a,full){
-  const it=a.item; const shown=it.type==='conj'?`${it.verb} · ${(TENSES[it.tense]||{label:''}).label}`:(it.prompt||it.en||'');
+  const it=a.item; const shown=it.type==='conj'?`${it.verb} · ${(VT()[it.tense]||{label:''}).label}`:(it.prompt||it.en||'');
   return `<div class="apcard"><div class="lrow"><span class="apstat ${a.status==='pending'?'pending':a.outcome==='you'?'you':a.outcome==='faulty'?'faulty':''}">${esc(apLabel(a))}</span><span class="tmeta">${esc(fmtDate(new Date(a.at)))}</span></div>
     ${shown?`<span class="ex">${esc(shown)}</span>`:''}
     ${a.skipped?`<span class="muted">You skipped it before answering.</span>`:`<span>You: <span class="ex">${esc(a.given||'–')}</span></span>`}
