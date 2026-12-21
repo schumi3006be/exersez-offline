@@ -679,7 +679,12 @@ circle.grow{animation:ringGrow .9s cubic-bezier(.3,1.25,.5,1)}
   </div>
 </nav>
 
-<script src="lang/ro/pack.js"></script>
+<script>
+/* Pack loader: the chosen language's pack (exersez-shared-v1's lang, else Romanian), written as a plain script tag so it
+   loads before the app's script, from file:// too; on the site the service worker serves it from the pack's cache. */
+var PACK_CODE=(function(){ try{ var c=JSON.parse(localStorage.getItem('exersez-shared-v1')||'{}').lang; return /^[a-z]{2,3}$/.test(c)?c:'ro' }catch(e){ return 'ro' } })();
+document.write('<script src="lang/'+PACK_CODE+'/pack.js"><\/script>');
+</script>
 <script>
 /* Language settings and content come from the language pack (app/lang/<code>/pack.js, loaded by the script tag above). */
 if(!window.EXERSEZ_PACK){ document.body.innerHTML='<p style="padding:16px;font-family:sans-serif">The language pack didn\'t load. Reload the page to try again.</p>'; throw new Error('language pack missing') }
@@ -720,6 +725,28 @@ function progKey(code=LANG.code){return code==='ro'?'exersez-progress-v1':'exers
 // Device-wide state, not about one language: for now only the language last open (read by the language switch, item 13).
 // Streak, badges and weekly goal still live in each language's progress (decided Dec 2026, see the spec).
 const SHARED='exersez-shared-v1';
+/* Language packs on the site (D4, for the picker, item 13): packs.json lists them; each is cached by the service worker
+   in its own cache exersez-pack-<code>-<version>. Without a service worker (file://, tests) packs load directly. */
+const PACK_CACHE='exersez-pack-';
+const swOn=()=>'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude;
+// [{code, name, own, version, files, size, cached}] — [] when packs.json can't be read (file://).
+async function packList(){
+  try{ const j=await (await fetch('packs.json')).json(), ks=window.caches?await caches.keys():[];
+    return j.packs.map(p=>({...p, cached:ks.some(k=>k.startsWith(PACK_CACHE+p.code+'-'))})) }catch(e){ return [] }
+}
+// Download and cache a pack → true when it's ready to use offline (or when there's no service worker to cache it).
+// shortcut: no timeout while the service worker is still registering; add one if the picker ever waits on it.
+function packDownload(code){
+  if(!swOn())return Promise.resolve(true);
+  return navigator.serviceWorker.ready.then(reg=>new Promise(res=>{ const ch=new MessageChannel(); ch.port1.onmessage=e=>res(!!(e.data&&e.data.ok)); reg.active.postMessage({type:'cachePack',code},[ch.port2]) })).catch(()=>false);
+}
+// Delete a downloaded pack (every version); progress stays. The pack in use is never removed.
+async function packRemove(code){
+  if(code===LANG.code||!window.caches)return false;
+  const ks=(await caches.keys()).filter(k=>k.startsWith(PACK_CACHE+code+'-')); await Promise.all(ks.map(k=>caches.delete(k))); return ks.length>0;
+}
+// The pack in use is cached once the service worker is ready (on the very first visit it isn't yet controlling the page).
+if(swOn())packDownload(LANG.code);
 const DAY=86400000;
 /* FSRS-5 scheduling (Dec 2026, replaces the Leitner boxes). Every rule and word keeps a stability s (days until
    recall drops to 90%) and a difficulty d (1–10). Grades: wrong = Again (1), right = Good (3); right on the

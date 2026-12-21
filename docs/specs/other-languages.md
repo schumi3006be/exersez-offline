@@ -191,8 +191,21 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 
 ### Phase 2 – language switch and downloads
 
-12. **`packs.json` and pack caches** (D4): `build-site.js` writes the index and leaves `lang/` out of the precache;
+12. ✓ **`packs.json` and pack caches** (D4): `build-site.js` writes the index and leaves `lang/` out of the precache;
     the service worker caches a pack when it is chosen, updates it when its version changes, removes it on request. (M)
+    *Built 21 Dec 2026:* `site/packs.json` = `{packs:[{code, name, own, version, files, size}]}` (version = hash of the
+    pack's files, names from its `LANG`). The shell cache `exersez-shell-<hash>` holds `index.html`, manifest,
+    `packs.json` and icons, no `lang/`; `packs.json` is in the shell, so a changed pack brings a new `sw.js`, whose
+    install downloads the new version of every pack already on the device (old one kept until activate, and kept for
+    good if the download fails). Each pack lives in `exersez-pack-<code>-<version>`; all its files are fetched before
+    the cache is created, so a cache that exists is complete. Pack files are served from the current version, else an
+    older one, else the network; loading a pack file caches its pack. App: the loader writes the pack's script tag from
+    `exersez-shared-v1`'s `lang` (else `ro`), works from `file://`; `packList()`, `packDownload(code)` (message to the
+    service worker, `true` without one), `packRemove(code)` (Cache API; never the pack in use); the pack in use is
+    cached at start (the first visit isn't controlled yet). `build-site.js --app/--out` builds a copy (used by the
+    test). Test: `tests/packs-site.test.js` (built site over http with a tiny Greek pack: first visit caches Romanian
+    only, shell has no `lang/`, list/download/remove, offline reload with look-ups, a changed pack replaces the old
+    version, progress kept). Not done: a failed pack load still shows the plain "didn't load" message (item 13).
     *Usage estimate:* ~3.2M tokens (~0.66M weighted, ~25 tool calls) ≈ **1.4% of a week** in a fresh session.
 13. **Language picker**: first-run choice (with download size), a "Language you're learning" row in Settings,
     switching loads the pack and its progress; no-network and failed-download states that never lose progress;
