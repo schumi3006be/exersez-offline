@@ -46,7 +46,7 @@ const { chromium, APP, OUT } = require('./helpers');
     await p.evaluate(()=>document.querySelector('[data-act="closeSheet"]').click()); await p.waitForTimeout(300);
 
     // Verb drill from the tables: every tense, the right number of forms, checked like before.
-    const v=await p.evaluate(()=>{ const r={}; for(const t of Object.keys(TENSES)){ const it=verbItems(t,5); r[t]={n:it.length, ok:it.every(x=>validDrill(x)&&x.forms.length===(TENSES[t].persons?4:6))} }
+    const v=await p.evaluate(()=>{ const r={}; for(const t of Object.keys(VT())){ const it=verbItems(t,5); r[t]={n:it.length, ok:it.every(x=>validDrill(x)&&x.forms.length===(VT()[t].persons?4:6))} }
       const f=VERBS.map(verbRow).find(x=>x.w==='face');
       r.face={perfect:conjForms(f,'perfect')[2], subj:conjForms(f,'subj')[2], osa:conjForms(f,'osa')[0], cond:conjForms(f,'cond')[5], imp:conjForms(f,'imp')};
       return r });

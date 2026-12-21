@@ -144,9 +144,16 @@ Each open item in phases 1–3 carries an estimate. How they were made:
    al / a / ai / ale items (`al`) and the hint function. `nounForms()`/`nounCheck()`/`nounHint()`, the item builders and
    the noun screens read it. Romanian unchanged (`tests/noun-shape.test.js` hashes 55,119 results against the old code;
    screenshots identical); a made-up 2×2 Italian-like shape with the article by rule works.
-7. **Verb drill tenses from the pack** (`TENSES`, `PERSONS`, `AUX`, a per-verb auxiliary column, a `compound()`
-   hook, `conjExplain()` texts). (M)
-   *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **10% of a week** in a fresh session.
+7. ✓ **Verb drill tenses from the pack** (built 21 Dec 2026): `LANG.verbs` holds the `VERBS` row layout (`fields`,
+   `lists`; an `aux` field picks the auxiliaries per verb), persons, infinitive labels (`inf`, `infEn`), `drillTop`,
+   the auxiliaries (`aux`: a list, or one list per aux value such as avere / essere), the `compound()` hook (e.g.
+   participle agreement), second forms (`also`) and the tenses in chooser order, each with label, example, rule, AI note,
+   `prefix`, own `persons`, `forms(v)`, `explain(v)` and extra rules `more(v)`. `TENSES`, `PERSONS`, `AUX` and
+   `VERB_ALSO` are gone (`VT()` reads the tenses). Romanian unchanged (`tests/verb-shape.test.js` hashes 3,635 results —
+   forms, explanations, seeded drill items, the AI drill prompt, chooser, drill screen and feedback — against the old
+   code); a made-up Italian-like shape (avere / essere per verb, participle agreeing with essere) works. Not moved:
+   `scripts/build-dict.js` still writes the Romanian row (item 16) and the AI drill prompt text still names Romanian
+   (item 10).
 8. **Greek test pack** in `tests/` (a few rules, nouns, verbs, exercises; not shipped): proves word splitting,
    folding (tonos, ς), `;` as a question mark, lower-casing and fonts with a non-Latin script. (S)
    *Usage estimate:* ~1.5M tokens (~0.38M weighted, ~15 tool calls) ≈ **7% of a week** in a fresh session.
