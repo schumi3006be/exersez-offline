@@ -1,7 +1,7 @@
 // Italian language pack for Exersez (docs/specs/other-languages.md, Phase 4). DRAFT (LANG.draft): not offered on the
 // site until a native speaker has checked it (item 27); scripts/build-site.js leaves it out unless --drafts is given.
 // Item 19 built the language settings, the verb drill shape and the generated VERBS block; nouns, the curriculum,
-// answer-checking rules and the other content are items 20–25, so those lists are still (nearly) empty.
+// and the other content are items 20–24 (item 25 added the answer-checking rules), so those lists are still (nearly) empty.
 // A plain script that sets one global, window.EXERSEZ_PACK; the VERBS block is rewritten by scripts/build-dict.js --lang it.
 window.EXERSEZ_PACK=(()=>{
 const LANG={
@@ -12,8 +12,19 @@ const LANG={
   punct:'.,!?;:«»“”"()…',                      // ignored when answers are compared (the apostrophe is part of words: l', dell')
   join:"'",                                    // joins parts of one word (l'amico, c'è; tapping looks up both parts: item 25)
   fold:{},
-  // Answer checking: item 25 adds the accent pairs (è / e, sì / si …), apostrophes and double consonants.
-  ending:2, noTypo:/'/, slip:[], pairs:[], aposAccent:false, typoRealWord:false,
+  // Answer checking (item 25, rule set in docs/research-notes/italian_specific.md §3). Missing or wrong accents and
+  // one-letter typos are accepted but pointed out (città → citta, perché → perchè), except:
+  ending:2,                                    // the endings carry the grammar (parl-o / -a / -i)
+  noTypo:/'/,                                  // no typo forgiveness in apostrophe words: un'amica / un amico, dell', c'è, dov'è
+  slip:[],
+  // accents that make another word: an error with its own verdict. The verb forms whose final accent is the ending
+  // (parlerò, sarà, può, dà) are added from VERBS below.
+  pairs:[['è','e'],['sì','si'],['là','la'],['lì','li'],['dà','da'],['né','ne'],['sé','se'],['tè','te'],['dì','di'],['papà','papa']],
+  aposAccent:true,                             // e' for è, piu' for più, perche' for perché, pò for po': accepted, pointed out
+  typoRealWord:true,                           // a double consonant that makes another word (capelli / cappelli, sete / sette): an error
+  aposSpace:['qual'],                          // qual'è for qual è: an apostrophe for a space, pointed out only
+  elided:{"l'":'il',"un'":'una',"c'":'ci',"d'":'di',"m'":'mi',"t'":'ti',"s'":'si',"v'":'vi',"n'":'ne',"po'":'poco',"dov'":'dove',
+    "com'":'come',"quest'":'questo',"quell'":'quello',"anch'":'anche',"tutt'":'tutto',"senz'":'senza',"mezz'":'mezzo'},   // look-up of an elided part
   say:{sample:'Buongiorno, come stai?', greet:['Buongiorno','Buon pomeriggio','Buonasera'], writeHere:'Scrivi qui…',
     perfect:'Giornata perfetta!', done:'Finito per oggi!'},
   // Noun drill shape: item 20.
@@ -487,6 +498,9 @@ const VERBS=["essere|be|essere|stato|sono,sei,è,siamo,siete,sono|ero,eri,era,er
 "interrompere|break off, cut off, break up, interrupt, stop, break|avere|interrotto|interrompo,interrompi,interrompe,interrompiamo,interrompete,interrompono|interrompevo,interrompevi,interrompeva,interrompevamo,interrompevate,interrompevano|interromperò,interromperai,interromperà,interromperemo,interromperete,interromperanno|interromperei,interromperesti,interromperebbe,interromperemmo,interrompereste,interromperebbero|interrompa,interrompa,interrompa,interrompiamo,interrompiate,interrompano|interrompi,interrompete",
 "strappare|remove violently, snatch|avere|strappato|strappo,strappi,strappa,strappiamo,strappate,strappano|strappavo,strappavi,strappava,strappavamo,strappavate,strappavano|strapperò,strapperai,strapperà,strapperemo,strapperete,strapperanno|strapperei,strapperesti,strapperebbe,strapperemmo,strappereste,strapperebbero|strappi,strappi,strappi,strappiamo,strappiate,strappino|strappa,strappate"];
 /* VERBS:END */
+// a verb form whose final accent is the ending (parlerò / parlero, sarà / sara, può / puo): missing it is an error
+for(const f of new Set(VERBS.flatMap(r=>r.split('|').slice(4).join(',').split(','))))
+  if(/[àèéìòù]$/.test(f)) LANG.pairs.push([f, f.normalize('NFD').replace(/[\u0300\u0301]$/,'').normalize('NFC')]);
 
 const FALLBACK = [];
 const FALLBACK_VOCAB = [];
