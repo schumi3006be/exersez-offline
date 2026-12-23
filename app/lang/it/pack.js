@@ -125,7 +125,7 @@ const LANG={
 };
 
 // Curriculum (item 21): groups, topics and rules A1–B1, each in level order. `lv` = CEFR level of the rule; unseen
-// rules of a higher level are picked later (pickRules). Sheets, exercises and the rest of the content: items 22–24.
+// rules of a higher level are picked later (pickRules). Sheets: item 22; exercises and the rest of the content: items 23–24.
 const GROUPS = [
   {name:'Nouns, numbers & adjectives', ids:['art','adj','num','comp']},
   {name:'Verbs', ids:['pres','modal','refl','piac','past','fut','imp','cond','subj']},
@@ -166,7 +166,7 @@ const RULES = {
   'art-partitive':R('art','some: del, dei, delle',"del pane, dell'acqua, dei libri, degli amici, delle mele",'A2'),
   'adj-agree':R('adj','Adjective agreement','rosso / rossa / rossi / rosse, grande / grandi; ragazzi e ragazze simpatici','A1'),
   'adj-plural':R('adj','Tricky adjective plurals','bianco → bianchi, simpatico → simpatici, lungo → lunghi; blu, rosa, viola never change','A2'),
-  'adj-bello':R('adj','bello and buono before the noun',"bel ragazzo, bello zaino, bell'uomo, bei, begli, belle; buon giorno, buona sera",'A2'),
+  'adj-bello':R('adj','bello and buono before the noun',"bel ragazzo, bello zaino, bell'uomo, bei, begli, belle; buon libro, buono studente, buona sera, buon'amica",'A2'),
   'num-card':R('num','Numbers','uno … venti, ventuno, ventotto (vowel dropped), cento, mille, duemila','A1'),
   'num-time':R('num','Telling the time',"Che ore sono? Sono le tre. È l'una. È mezzogiorno. alle otto, alle otto e mezza",'A1'),
   'num-dates':R('num','Dates and days','il primo maggio, il 2 giugno, nel 2024; lunedì, il lunedì; months and days in lower case','A1'),
@@ -200,7 +200,7 @@ const RULES = {
   'past-trap':R('past','Trapassato prossimo','avevo già mangiato, ero già uscito (before another past event)','B1'),
   'fut-forms':R('fut','Futuro semplice','parlerò, parlerai, parlerà, parleremo, parlerete, parleranno','A2'),
   'fut-irreg':R('fut','Irregular future','sarò, avrò, andrò, farò, verrò, vorrò, potrò, dovrò, berrò','A2'),
-  'fut-prob':R('fut','Future for guesses and after quando','Sarà a casa. Avrà trent\'anni. Quando arriverò, ti chiamo.','B1'),
+  'fut-prob':R('fut','Future for guesses and after quando','Sarà a casa. Avrà trent\'anni. Quando arriverò, ti chiamerò.','B1'),
   'imp-forms':R('imp','Imperativo','parla! parlate! non parlare! non parlate!','A2'),
   'imp-irreg':R('imp','Irregular imperatives',"va', fa', da', sta', di'; sii, abbi; vieni, esci",'A2'),
   'imp-pron':R('imp','Imperative with pronouns',"pronouns join it: dimmi, fallo, dammelo, alzati; non farlo / non lo fare",'B1'),
@@ -245,8 +245,547 @@ const RULES = {
   'prep-time':R('prep','per, fra, fa','Ho lavorato per due ore. Parto fra due giorni. Sono arrivato due giorni fa.','A2'),
   'prep-verb':R('prep','Verbs + a / di','comincio a, provo a, continuo a; finisco di, cerco di, decido di + infinitive','B1'),
 };
-const SHEETS = {};
-const VOCAB = [   // themes (the word lists come with item 22)
+const SHEETS = {   // item 22: one cheat sheet per topic; German notes only in .de-box / .de-only (hidden unless P.german)
+art:`
+<h4>Gender</h4>
+<p>Nouns in <b>-o</b> are mostly masculine, <b>-a</b> mostly feminine, <b>-e</b> either: <span class="ex">il libro, la casa, il pane, la notte</span>. Surprises: <span class="ex">il problema, il programma, il tema, la mano, la radio, la foto</span>.</p>
+<h4>The definite article: "the"</h4>
+<div class="tbl"><table>
+<tr><th>next sound</th><th>m. sg</th><th>m. pl</th><th>f. sg</th><th>f. pl</th></tr>
+<tr><td>consonant</td><td>il libro</td><td>i libri</td><td>la casa</td><td>le case</td></tr>
+<tr><td>s + cons., z…</td><td>lo studente</td><td>gli studenti</td><td>la zia</td><td>le zie</td></tr>
+<tr><td>vowel</td><td>l'amico</td><td>gli amici</td><td>l'amica</td><td>le amiche</td></tr>
+</table></div>
+<p><span class="ex">lo / gli</span> come before <b>s + consonant, z, gn, ps, x, y</b>: <span class="ex">lo zaino, lo gnocco, lo psicologo, lo yogurt</span>.</p>
+<p>The article follows the <b>word right after it</b>: <span class="ex">lo studente</span> but <span class="ex">il nuovo studente</span>; <span class="ex">gli amici</span> but <span class="ex">i vecchi amici</span>.</p>
+<h4>The indefinite article: "a"</h4>
+<p class="ex">un libro, un amico, uno studente, uno zaino<br>una casa, un'amica</p>
+<p>The apostrophe is only for feminine words: <span class="ex">un'amica</span> <em>(a female friend)</em>, <span class="ex">un amico</span> <em>(a male friend)</em>.</p>
+<h4>Plurals</h4>
+<p class="ex">libro → libri <em>(-o → -i)</em><br>casa → case <em>(-a → -e)</em><br>problema → problemi <em>(masculine -a → -i)</em><br>fiore → fiori, notte → notti <em>(-e → -i)</em></p>
+<p>No change after an accent, after a consonant and in short forms: <span class="ex">la città → le città, il caffè, il bar, lo sport, la foto, il cinema</span>.</p>
+<p>Spelling: <span class="ex">amica → amiche</span> (always), <span class="ex">gioco → giochi</span> but <span class="ex">amico → amici</span>. Irregular: <span class="ex">l'uomo → gli uomini, la mano → le mani, l'uovo → le uova, il braccio → le braccia</span> (these two become feminine).</p>
+<h4>Preposition + article</h4>
+<div class="tbl"><table>
+<tr><th></th><th>il</th><th>lo</th><th>l'</th><th>la</th><th>i</th><th>gli</th><th>le</th></tr>
+<tr><td>di</td><td>del</td><td>dello</td><td>dell'</td><td>della</td><td>dei</td><td>degli</td><td>delle</td></tr>
+<tr><td>a</td><td>al</td><td>allo</td><td>all'</td><td>alla</td><td>ai</td><td>agli</td><td>alle</td></tr>
+<tr><td>da</td><td>dal</td><td>dallo</td><td>dall'</td><td>dalla</td><td>dai</td><td>dagli</td><td>dalle</td></tr>
+<tr><td>in</td><td>nel</td><td>nello</td><td>nell'</td><td>nella</td><td>nei</td><td>negli</td><td>nelle</td></tr>
+<tr><td>su</td><td>sul</td><td>sullo</td><td>sull'</td><td>sulla</td><td>sui</td><td>sugli</td><td>sulle</td></tr>
+</table></div>
+<p class="ex">il libro del professore, vado al mare, vengo dalla stazione, nella borsa, sugli scaffali</p>
+<p><span class="ex">con</span> and <span class="ex">per</span> stay apart: <span class="ex">con il treno, per la mamma</span>.</p>
+<h4>"Some": del, dei, delle</h4>
+<p class="ex">Vorrei del pane. <em>(some bread)</em> Bevo dell'acqua. Ho comprato dei libri, degli zaini, delle mele.</p>
+<p>After <span class="ex">non</span> it usually drops: <span class="ex">Non ho pane.</span></p>
+<h4>Traps</h4>
+<p><span class="ex">lo amico</span> → <span class="ex">l'amico</span> · <span class="ex">un'amico</span> → <span class="ex">un amico</span> · <span class="ex">il studente</span> → <span class="ex">lo studente</span> · <span class="ex">i amici</span> → <span class="ex">gli amici</span></p>
+<div class="de-box"><b>German link:</b> German neuters become masculine or feminine: das Buch → il libro, das Auto → la macchina. Many genders differ: il sole (die Sonne), la luna (der Mond), il latte (die Milch), il mare (das Meer). Italian articles have no cases: del / al do the work of des / dem.</div>`,
+
+pres:`
+<h4>Regular verbs</h4>
+<div class="tbl"><table>
+<tr><th></th><th>parlare</th><th>prendere</th><th>dormire</th><th>capire</th></tr>
+<tr><td>io</td><td>parlo</td><td>prendo</td><td>dormo</td><td>capisco</td></tr>
+<tr><td>tu</td><td>parli</td><td>prendi</td><td>dormi</td><td>capisci</td></tr>
+<tr><td>lui, lei</td><td>parla</td><td>prende</td><td>dorme</td><td>capisce</td></tr>
+<tr><td>noi</td><td>parliamo</td><td>prendiamo</td><td>dormiamo</td><td>capiamo</td></tr>
+<tr><td>voi</td><td>parlate</td><td>prendete</td><td>dormite</td><td>capite</td></tr>
+<tr><td>loro</td><td>parlano</td><td>prendono</td><td>dormono</td><td>capiscono</td></tr>
+</table></div>
+<p><b>-isc-</b> verbs (capire, finire, preferire, pulire, spedire) add -isc- everywhere except noi and voi. Spelling: <span class="ex">cercare → cerchi, cerchiamo; pagare → paghi; mangiare → mangi</span> (one i).</p>
+<h4>essere and avere</h4>
+<div class="tbl"><table>
+<tr><th></th><th>essere <em>be</em></th><th>avere <em>have</em></th></tr>
+<tr><td>io</td><td>sono</td><td>ho</td></tr>
+<tr><td>tu</td><td>sei</td><td>hai</td></tr>
+<tr><td>lui, lei</td><td>è</td><td>ha</td></tr>
+<tr><td>noi</td><td>siamo</td><td>abbiamo</td></tr>
+<tr><td>voi</td><td>siete</td><td>avete</td></tr>
+<tr><td>loro</td><td>sono</td><td>hanno</td></tr>
+</table></div>
+<p>Write the accent and the h: <span class="ex">è</span> <em>(is)</em> ≠ <span class="ex">e</span> <em>(and)</em>; <span class="ex">ha</span> <em>(has)</em> ≠ <span class="ex">a</span> <em>(to)</em>.</p>
+<h4>avere where English says "be"</h4>
+<p class="ex">ho fame, ho sete, ho freddo, ho caldo, ho sonno, ho fretta, ho paura, ho ragione, ho torto, ho trent'anni, ho bisogno di…</p>
+<p>The weather uses fare: <span class="ex">Fa freddo.</span> <em>(It's cold.)</em></p>
+<h4>Common irregular verbs</h4>
+<div class="tbl"><table>
+<tr><th></th><th>andare</th><th>fare</th><th>venire</th><th>uscire</th></tr>
+<tr><td>io</td><td>vado</td><td>faccio</td><td>vengo</td><td>esco</td></tr>
+<tr><td>tu</td><td>vai</td><td>fai</td><td>vieni</td><td>esci</td></tr>
+<tr><td>lui, lei</td><td>va</td><td>fa</td><td>viene</td><td>esce</td></tr>
+<tr><td>noi</td><td>andiamo</td><td>facciamo</td><td>veniamo</td><td>usciamo</td></tr>
+<tr><td>voi</td><td>andate</td><td>fate</td><td>venite</td><td>uscite</td></tr>
+<tr><td>loro</td><td>vanno</td><td>fanno</td><td>vengono</td><td>escono</td></tr>
+</table></div>
+<p class="ex">stare: sto, stai, sta, stiamo, state, stanno<br>dare: do, dai, dà, diamo, date, danno<br>dire: dico, dici, dice, diciamo, dite, dicono<br>bere: bevo, bevi, beve, beviamo, bevete, bevono</p>
+<h4>Right now: stare + gerund</h4>
+<p>-are → <b>-ando</b>, -ere / -ire → <b>-endo</b>: <span class="ex">Sto mangiando. Stai leggendo? Stanno dormendo.</span> Irregular: <span class="ex">facendo, dicendo, bevendo</span>. The plain present works too: <span class="ex">Che fai? — Leggo.</span></p>
+<h4>Present + da: "have been … for / since"</h4>
+<p class="ex">Studio italiano da due anni. <em>(I have been studying Italian for two years.)</em><br>Abito qui da maggio. <em>(I've lived here since May.)</em></p>
+<p>Still going on → present tense, not the past.</p>
+<h4>Traps</h4>
+<p>Leave out the subject pronoun: <span class="ex">Parlo italiano</span>, not <span class="ex">Io parlo</span> each time. <span class="ex">sono freddo</span> → <span class="ex">ho freddo</span>.</p>
+<div class="de-box"><b>German link:</b> present + da = present + seit, the same tense: Ich lerne seit zwei Jahren = Studio da due anni. stare + gerund ≈ gerade: Sto mangiando = Ich esse gerade.</div>`,
+
+pp:`
+<div class="tbl"><table>
+<tr><th></th><th>subject</th><th>direct</th><th>indirect</th><th>stressed</th></tr>
+<tr><td>I</td><td>io</td><td>mi</td><td>mi</td><td>me</td></tr>
+<tr><td>you</td><td>tu</td><td>ti</td><td>ti</td><td>te</td></tr>
+<tr><td>he</td><td>lui</td><td>lo</td><td>gli</td><td>lui</td></tr>
+<tr><td>she</td><td>lei</td><td>la</td><td>le</td><td>lei</td></tr>
+<tr><td>you formal</td><td>Lei</td><td>La</td><td>Le</td><td>Lei</td></tr>
+<tr><td>we</td><td>noi</td><td>ci</td><td>ci</td><td>noi</td></tr>
+<tr><td>you pl.</td><td>voi</td><td>vi</td><td>vi</td><td>voi</td></tr>
+<tr><td>they</td><td>loro</td><td>li (m.), le (f.)</td><td>gli</td><td>loro</td></tr>
+</table></div>
+<h4>Subject pronouns</h4>
+<p>The verb ending already shows the person, so leave them out: <span class="ex">Abito a Roma.</span> Use them for contrast: <span class="ex">Io lavoro, tu no.</span></p>
+<h4>Object pronouns go before the verb</h4>
+<p class="ex">Lo vedo. <em>(I see him / it.)</em> La conosco. Gli telefono. <em>(I phone him.)</em> Le scrivo. <em>(I write to her.)</em> Non ti capisco.</p>
+<p><span class="ex">lo / la</span> → <span class="ex">l'</span> before a vowel or h: <span class="ex">L'ho visto.</span></p>
+<p>With an infinitive they join the end, or go before the modal: <span class="ex">Voglio vederlo = Lo voglio vedere.</span> <span class="ex">È difficile capirla.</span></p>
+<h4>Stressed pronouns</h4>
+<p>After prepositions and for emphasis: <span class="ex">con me, per te, da lui, senza di loro. Chiamo te, non lui!</span></p>
+<h4>Formal Lei</h4>
+<p>"You" to strangers is <span class="ex">Lei</span> with the verb in the 3rd person: <span class="ex">Come sta? Lei è di qui? La ringrazio. Le telefono domani.</span> For several people, use <span class="ex">voi</span>.</p>
+<h4>Two pronouns together</h4>
+<p>Indirect first; mi, ti, ci, vi become <b>me, te, ce, ve</b>; gli and le become <b>glie-</b>, written together:</p>
+<div class="tbl"><table>
+<tr><th></th><th>+ lo</th><th>+ la</th><th>+ li</th><th>+ le</th><th>+ ne</th></tr>
+<tr><td>mi</td><td>me lo</td><td>me la</td><td>me li</td><td>me le</td><td>me ne</td></tr>
+<tr><td>ti</td><td>te lo</td><td>te la</td><td>te li</td><td>te le</td><td>te ne</td></tr>
+<tr><td>gli, le</td><td>glielo</td><td>gliela</td><td>glieli</td><td>gliele</td><td>gliene</td></tr>
+<tr><td>ci</td><td>ce lo</td><td>ce la</td><td>ce li</td><td>ce le</td><td>ce ne</td></tr>
+<tr><td>vi</td><td>ve lo</td><td>ve la</td><td>ve li</td><td>ve le</td><td>ve ne</td></tr>
+</table></div>
+<p class="ex">Me lo dai? <em>(Will you give it to me?)</em> Glielo do domani. <em>(I'll give it to him / her tomorrow.)</em></p>
+<h4>Traps</h4>
+<p>"to her" is <span class="ex">le</span>, not <span class="ex">gli</span>. <span class="ex">Amo te</span> only for emphasis; normally <span class="ex">Ti amo</span>.</p>
+<div class="de-box"><b>German link:</b> mi / ti cover mich and mir, dich and dir; only the 3rd person splits like German: lo = ihn, gli = ihm, la = sie, le = ihr. Lei ≈ Sie, but singular with a singular verb: Lei è = Sie sind.</div>`,
+
+adj:`
+<h4>Two kinds</h4>
+<div class="tbl"><table>
+<tr><th></th><th>m. sg</th><th>f. sg</th><th>m. pl</th><th>f. pl</th></tr>
+<tr><td>-o</td><td>rosso</td><td>rossa</td><td>rossi</td><td>rosse</td></tr>
+<tr><td>-e</td><td>grande</td><td>grande</td><td>grandi</td><td>grandi</td></tr>
+</table></div>
+<p class="ex">un libro rosso, una macchina rossa, i fiori rossi, le case grandi<br>La pizza è buona. I ragazzi sono stanchi.</p>
+<p>A mixed group takes the masculine plural: <span class="ex">ragazzi e ragazze simpatici</span>.</p>
+<h4>Where it goes</h4>
+<p>Usually after the noun: <span class="ex">una casa nuova, il vino rosso</span>. Some short common ones often come first: <span class="ex">bello, buono, grande, piccolo, nuovo, vecchio, brutto</span>.</p>
+<h4>Spelling in the plural</h4>
+<p class="ex">bianco → bianchi, bianca → bianche<br>lungo → lunghi, lunga → lunghe<br>simpatico → simpatici, pratico → pratici</p>
+<p>The -ca / -ga feminine always keeps the hard sound (-che, -ghe).</p>
+<p>Never change: <span class="ex">blu, rosa, viola, beige</span>: <span class="ex">le scarpe blu, i fiori rosa</span>.</p>
+<h4>bello and buono before the noun</h4>
+<p><span class="ex">bello</span> takes the shape of the article:</p>
+<div class="tbl"><table>
+<tr><th>article</th><th>bello</th></tr>
+<tr><td>il</td><td>bel ragazzo</td></tr>
+<tr><td>lo</td><td>bello zaino</td></tr>
+<tr><td>l'</td><td>bell'uomo</td></tr>
+<tr><td>la</td><td>bella casa</td></tr>
+<tr><td>i</td><td>bei ragazzi</td></tr>
+<tr><td>gli</td><td>begli occhi</td></tr>
+<tr><td>le</td><td>belle case</td></tr>
+</table></div>
+<p><span class="ex">buono</span> takes the shape of <span class="ex">un</span>: <span class="ex">buon libro, buono studente, buon amico, buona idea, buon'amica</span>; plural <span class="ex">buoni, buone</span>.</p>
+<p>After the noun or the verb they are regular: <span class="ex">un ragazzo bello, Il libro è buono.</span></p>
+<div class="de-box"><b>German link:</b> German adjectives change only before the noun (ein roter Wagen, but der Wagen ist rot). Italian adjectives always agree: La macchina è rossa.</div>`,
+
+num:`
+<h4>0–20</h4>
+<p class="ex">zero, uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci, undici, dodici, tredici, quattordici, quindici, sedici, diciassette, diciotto, diciannove, venti</p>
+<h4>Tens and more</h4>
+<p class="ex">trenta, quaranta, cinquanta, sessanta, settanta, ottanta, novanta, cento, mille</p>
+<p>Tens drop their vowel before <b>uno</b> and <b>otto</b>: <span class="ex">ventuno, ventotto, trentuno</span>. <b>tre</b> takes an accent at the end: <span class="ex">ventitré</span>. Written as one word: <span class="ex">centoventicinque</span>.</p>
+<p><span class="ex">cento</span> never changes: <span class="ex">duecento</span>. <span class="ex">mille → duemila</span>. <span class="ex">un milione, due milioni di euro</span>.</p>
+<p>Ordinals: <span class="ex">primo, secondo, terzo, quarto, quinto, sesto, settimo, ottavo, nono, decimo</span>, then -esimo: <span class="ex">undicesimo, ventesimo</span>. They agree: <span class="ex">la prima volta</span>.</p>
+<h4>Telling the time</h4>
+<p class="ex">Che ore sono? / Che ora è? <em>(What time is it?)</em><br>Sono le tre. Sono le otto e mezza. Sono le due e un quarto. Sono le cinque meno un quarto. <em>(4:45)</em><br>È l'una. È mezzogiorno. È mezzanotte.</p>
+<p>"At": <span class="ex">A che ora? — Alle otto. All'una. A mezzogiorno.</span></p>
+<h4>Dates and days</h4>
+<p class="ex">Oggi è lunedì. Il primo maggio. Il 2 giugno <em>(il due giugno)</em>. Sono nato nel 1990.</p>
+<p>Only the 1st is an ordinal. Days and months take no capital: <span class="ex">lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica; gennaio … dicembre</span>.</p>
+<p><span class="ex">lunedì</span> = on Monday (this one), <span class="ex">il lunedì</span> = on Mondays (every week).</p>
+<h4>Traps</h4>
+<p><span class="ex">Sono le una</span> → <span class="ex">È l'una</span> · <span class="ex">il uno maggio</span> → <span class="ex">il primo maggio</span> · <span class="ex">ventiuno</span> → <span class="ex">ventuno</span></p>
+<div class="de-box"><b>German link:</b> halb drei is 2:30 = <i>le due e mezza</i>, not le tre e mezza. Numbers go in the English order: einundzwanzig = ventuno.</div>`,
+
+poss:`
+<div class="tbl"><table>
+<tr><th></th><th>m. sg</th><th>f. sg</th><th>m. pl</th><th>f. pl</th></tr>
+<tr><td>my</td><td>il mio</td><td>la mia</td><td>i miei</td><td>le mie</td></tr>
+<tr><td>your</td><td>il tuo</td><td>la tua</td><td>i tuoi</td><td>le tue</td></tr>
+<tr><td>his, her, Your</td><td>il suo</td><td>la sua</td><td>i suoi</td><td>le sue</td></tr>
+<tr><td>our</td><td>il nostro</td><td>la nostra</td><td>i nostri</td><td>le nostre</td></tr>
+<tr><td>your pl.</td><td>il vostro</td><td>la vostra</td><td>i vostri</td><td>le vostre</td></tr>
+<tr><td>their</td><td>il loro</td><td>la loro</td><td>i loro</td><td>le loro</td></tr>
+</table></div>
+<p>Use the article: <span class="ex">il mio libro, la mia casa, i miei amici</span>. <span class="ex">loro</span> never changes.</p>
+<h4>It agrees with the thing, not the owner</h4>
+<p class="ex">la sua casa <em>(his house or her house)</em><br>il suo libro <em>(her book or his book)</em></p>
+<h4>Family: no article in the singular</h4>
+<p class="ex">mia madre, tuo padre, suo fratello, nostra zia</p>
+<p>But with the article: plurals <span class="ex">(i miei fratelli)</span>, <span class="ex">loro</span> <span class="ex">(il loro padre)</span>, and pet names and diminutives <span class="ex">(la mia mamma, il mio papà, la mia sorellina)</span>.</p>
+<h4>On its own</h4>
+<p class="ex">Di chi è? — È mio. <em>(It's mine.)</em><br>Il mio è rosso. <em>(Mine is red.)</em><br>un mio amico <em>(a friend of mine)</em> · a casa mia <em>(at my place)</em></p>
+<h4>Traps</h4>
+<p><span class="ex">la mia madre</span> → <span class="ex">mia madre</span> · <span class="ex">mio libro</span> → <span class="ex">il mio libro</span> · Marco's sister: <span class="ex">sua sorella</span>, not <span class="ex">suo sorella</span>.</p>
+<div class="de-box"><b>German link:</b> German picks sein or ihr by the owner; Italian picks suo or sua by the thing: sua madre = seine <i>or</i> ihre Mutter. And Italian adds the article: mein Buch = il mio libro.</div>`,
+
+dem:`
+<h4>questo: this</h4>
+<div class="tbl"><table>
+<tr><th>m. sg</th><th>f. sg</th><th>m. pl</th><th>f. pl</th></tr>
+<tr><td>questo</td><td>questa</td><td>questi</td><td>queste</td></tr>
+</table></div>
+<p class="ex">questo libro, questa casa, questi ragazzi, queste chiavi<br>quest'anno, quest'estate <em>(before a vowel, singular)</em></p>
+<p>On its own: <span class="ex">Questo è mio. Questa è Anna.</span> <em>(This is Anna.)</em></p>
+<h4>quello: that</h4>
+<p>Before a noun it takes the shape of the article:</p>
+<div class="tbl"><table>
+<tr><th>article</th><th>quello</th></tr>
+<tr><td>il</td><td>quel libro</td></tr>
+<tr><td>lo</td><td>quello zaino</td></tr>
+<tr><td>l'</td><td>quell'albero, quell'amica</td></tr>
+<tr><td>la</td><td>quella casa</td></tr>
+<tr><td>i</td><td>quei libri</td></tr>
+<tr><td>gli</td><td>quegli studenti</td></tr>
+<tr><td>le</td><td>quelle case</td></tr>
+</table></div>
+<p>On its own: <span class="ex">quello, quella, quelli, quelle</span>: <span class="ex">Quale vuoi? — Quello.</span> <em>(That one.)</em> Never <span class="ex">quel</span> alone.</p>
+<h4>Here and there</h4>
+<p class="ex">qui / qua <em>(here)</em>, lì / là <em>(there)</em>: questo qui, quella lì</p>
+<div class="de-box"><b>German link:</b> questo ≈ dieser / das hier, quello ≈ der da / jener. quel / quello change like the article, which German doesn't do.</div>`,
+
+qw:`
+<div class="tbl"><table>
+<tr><th>English</th><th>Italian</th></tr>
+<tr><td>who</td><td>chi</td></tr>
+<tr><td>what</td><td>che cosa, cosa, che</td></tr>
+<tr><td>where</td><td>dove</td></tr>
+<tr><td>when</td><td>quando</td></tr>
+<tr><td>how</td><td>come</td></tr>
+<tr><td>why, because</td><td>perché</td></tr>
+<tr><td>which, what</td><td>quale, quali</td></tr>
+<tr><td>how much, many</td><td>quanto, -a, -i, -e</td></tr>
+</table></div>
+<p class="ex">Chi è? Che cosa fai? Dove abiti? Come stai? Perché ridi? — Perché sono felice. Qual è il tuo numero? Quanto costa? Quanti anni hai?</p>
+<p><span class="ex">quanto</span> agrees with its noun: <span class="ex">Quante sorelle hai?</span> <span class="ex">qual è</span> has no apostrophe.</p>
+<h4>Preposition first</h4>
+<p class="ex">Di dove sei? <em>(Where are you from?)</em><br>Con chi esci? <em>(Who are you going out with?)</em><br>A che ora? Da quanto tempo? Di chi è? <em>(Whose is it?)</em></p>
+<h4>Word order</h4>
+<p>A yes/no question is just the sentence with a rising voice: <span class="ex">Parli italiano?</span> After a question word the subject usually follows the verb: <span class="ex">Dove abita Marco?</span></p>
+<h4>Traps</h4>
+<p>"What's your name?" = <span class="ex">Come ti chiami?</span> "What is it like?" = <span class="ex">Com'è?</span> "Where are you from?" = <span class="ex">Di dove sei?</span>, not <span class="ex">Dove sei da?</span></p>
+<div class="de-box"><b>German link:</b> woher = di dove / da dove, welcher = quale, wie viel / wie viele = quanto / quanti. perché is both warum and weil.</div>`,
+
+neg:`
+<h4>non</h4>
+<p><span class="ex">non</span> goes before the verb and before its pronouns:</p>
+<p class="ex">Non parlo tedesco. Non lo so. Non mi piace. Non l'ho visto.</p>
+<h4>Double negatives are correct</h4>
+<div class="tbl"><table>
+<tr><th>non …</th><th>means</th></tr>
+<tr><td>niente, nulla</td><td>nothing</td></tr>
+<tr><td>nessuno</td><td>nobody</td></tr>
+<tr><td>mai</td><td>never</td></tr>
+<tr><td>più</td><td>no longer</td></tr>
+<tr><td>ancora</td><td>not yet</td></tr>
+<tr><td>neanche, nemmeno</td><td>not even, neither</td></tr>
+<tr><td>né … né</td><td>neither … nor</td></tr>
+</table></div>
+<p class="ex">Non c'è niente. Non vedo nessuno. Non sono mai stato a Roma. Non abito più qui. Non è ancora arrivato. Non lo so neanche io. Non bevo né vino né birra.</p>
+<p>At the start of the sentence there is no <span class="ex">non</span>: <span class="ex">Nessuno lo sa. Niente è facile. Mai!</span></p>
+<p>In the passato prossimo: <span class="ex">mai, più, ancora</span> sit before the participle, <span class="ex">niente, nessuno</span> after it: <span class="ex">Non ho mai visto… Non ho visto nessuno. Non ho mangiato niente.</span></p>
+<h4>nessuno before a noun</h4>
+<p>Singular only, shaped like <span class="ex">un</span>: <span class="ex">nessun libro, nessuno studente, nessuna idea, nessun'amica</span>.</p>
+<div class="de-box"><b>German link:</b> German uses one negative word (Ich sehe niemanden); Italian needs non as well: Non vedo nessuno. nicht mehr = non … più, noch nie = non … mai, noch nicht = non … ancora.</div>`,
+
+cine:`
+<h4>c'è, ci sono: there is, there are</h4>
+<p class="ex">C'è un bar qui vicino. Ci sono due bagni.<br>C'è Marco? <em>(Is Marco there?)</em> Che cosa c'è? <em>(What's the matter?)</em></p>
+<p>Past: <span class="ex">c'era, c'erano</span> (description), <span class="ex">c'è stato, ci sono stati</span> (an event).</p>
+<h4>ci = there</h4>
+<p>Replaces a place already named (a, in + place):</p>
+<p class="ex">Vai a Roma? — Sì, ci vado domani. Ci sono stato l'anno scorso. Ci abito da anni.</p>
+<p>Also <span class="ex">a</span> + a thing: <span class="ex">Ci penso io.</span> <em>(I'll take care of it.)</em> <span class="ex">Non ci credo.</span></p>
+<h4>ne = of it, of them</h4>
+<p>Needed when you name a quantity without the noun:</p>
+<p class="ex">Quanti caffè bevi? — Ne bevo tre. <em>(I drink three of them.)</em><br>Hai del pane? — Sì, ne ho. / No, non ne ho.</p>
+<p>Also <span class="ex">di</span> + a thing: <span class="ex">Che ne pensi?</span> <em>(What do you think of it?)</em> <span class="ex">Ne parliamo domani.</span></p>
+<p>In the past the participle agrees with what ne stands for: <span class="ex">Ne ho mangiati tre</span> (biscotti).</p>
+<h4>Where they go</h4>
+<p>Like other pronouns: before the verb, or joined to an infinitive: <span class="ex">Voglio andarci.</span> With another pronoun: <span class="ex">ce n'è uno, ce ne sono tre, me ne vado</span>.</p>
+<h4>Set phrases</h4>
+<p class="ex">Ci vuole un'ora. / Ci vogliono due ore. <em>(It takes an hour / two hours.)</em><br>Ci metto mezz'ora. <em>(It takes me half an hour.)</em><br>Ce l'ho. <em>(I've got it.)</em><br>Me ne vado. <em>(I'm leaving.)</em><br>Non ne posso più. <em>(I can't take it any more.)</em></p>
+<h4>Traps</h4>
+<p><span class="ex">Ho tre</span> → <span class="ex">Ne ho tre</span>. <span class="ex">Ci sono un problema</span> → <span class="ex">C'è un problema</span>.</p>
+<div class="de-box"><b>German link:</b> ne ≈ davon (Ich will zwei davon = Ne voglio due); ci ≈ dort / dahin or daran (Ich denke daran = Ci penso). es gibt = c'è / ci sono, but Italian changes with the number.</div>`,
+
+modal:`
+<div class="tbl"><table>
+<tr><th></th><th>potere</th><th>volere</th><th>dovere</th><th>sapere</th></tr>
+<tr><td>io</td><td>posso</td><td>voglio</td><td>devo</td><td>so</td></tr>
+<tr><td>tu</td><td>puoi</td><td>vuoi</td><td>devi</td><td>sai</td></tr>
+<tr><td>lui, lei</td><td>può</td><td>vuole</td><td>deve</td><td>sa</td></tr>
+<tr><td>noi</td><td>possiamo</td><td>vogliamo</td><td>dobbiamo</td><td>sappiamo</td></tr>
+<tr><td>voi</td><td>potete</td><td>volete</td><td>dovete</td><td>sapete</td></tr>
+<tr><td>loro</td><td>possono</td><td>vogliono</td><td>devono</td><td>sanno</td></tr>
+</table></div>
+<p>They take a plain infinitive, no <span class="ex">a</span> or <span class="ex">di</span>: <span class="ex">Posso entrare? Voglio partire. Devo lavorare.</span></p>
+<h4>"Can" and "know": three verbs</h4>
+<p><span class="ex">sapere</span>: a skill or a fact: <span class="ex">So nuotare. So che è vero. Non lo so.</span></p>
+<p><span class="ex">potere</span>: able or allowed now: <span class="ex">Oggi non posso nuotare, ho mal di gola.</span></p>
+<p><span class="ex">conoscere</span>: a person or a place: <span class="ex">Conosco Marco. Conosci Roma?</span></p>
+<h4>Polite</h4>
+<p><span class="ex">Voglio un caffè</span> sounds blunt; say <span class="ex">Vorrei un caffè</span> or <span class="ex">Posso avere un caffè?</span></p>
+<h4>In the past</h4>
+<p>The modal takes the auxiliary of the verb after it: <span class="ex">Ho dovuto lavorare</span> but <span class="ex">Sono dovuto partire</span>.</p>
+<div class="de-box"><b>German link:</b> wissen = sapere and kennen = conoscere, the same split as German. können is potere or sapere: Ich kann schwimmen (a skill) = So nuotare. müssen and sollen are both dovere.</div>`,
+
+refl:`
+<h4>Present</h4>
+<div class="tbl"><table>
+<tr><th></th><th>alzarsi <em>get up</em></th><th>sedersi <em>sit down</em></th></tr>
+<tr><td>io</td><td>mi alzo</td><td>mi siedo</td></tr>
+<tr><td>tu</td><td>ti alzi</td><td>ti siedi</td></tr>
+<tr><td>lui, lei</td><td>si alza</td><td>si siede</td></tr>
+<tr><td>noi</td><td>ci alziamo</td><td>ci sediamo</td></tr>
+<tr><td>voi</td><td>vi alzate</td><td>vi sedete</td></tr>
+<tr><td>loro</td><td>si alzano</td><td>si siedono</td></tr>
+</table></div>
+<p class="ex">chiamarsi, svegliarsi, vestirsi, lavarsi, divertirsi, sentirsi, ricordarsi, sbagliarsi, preoccuparsi</p>
+<p>Many are reflexive only in Italian: <span class="ex">Mi chiamo Anna.</span> <em>(My name is Anna.)</em> <span class="ex">Mi sveglio alle sette.</span> <em>(I wake up at seven.)</em></p>
+<p>Body parts take the article, not a possessive: <span class="ex">Mi lavo le mani.</span></p>
+<p>With an infinitive: <span class="ex">Devo alzarmi presto = Mi devo alzare presto.</span></p>
+<h4>Past: always essere</h4>
+<p class="ex">Mi sono alzato. <em>(Marco)</em> Mi sono alzata. <em>(Anna)</em><br>Ci siamo divertiti. Le ragazze si sono vestite.</p>
+<p>Each other: <span class="ex">Ci vediamo domani. Si sono conosciuti a Roma.</span></p>
+<h4>si: "one", "people"</h4>
+<p class="ex">Si mangia bene qui. <em>(You eat well here.)</em> In Italia si parla italiano. Come si dice "spoon"?</p>
+<p>With a thing the verb agrees with it: <span class="ex">Si vende una casa. Si vendono case. Si affittano camere.</span></p>
+<h4>Traps</h4>
+<p><span class="ex">Mi ho alzato</span> → <span class="ex">Mi sono alzato</span> · <span class="ex">Si vende case</span> → <span class="ex">Si vendono case</span></p>
+<div class="de-box"><b>German link:</b> sich waschen = lavarsi, sich erinnern = ricordarsi, Ich wasche mir die Hände = Mi lavo le mani. But the past takes essere, not haben: Ich habe mich gesetzt = Mi sono seduto. man = si: Man isst hier gut = Si mangia bene qui.</div>`,
+
+piac:`
+<h4>The liked thing is the subject</h4>
+<p class="ex">Mi piace il caffè. Mi piace leggere.<br>Mi piacciono i gatti. <em>(plural thing → piacciono)</em><br>Non mi piace. Ti piace?</p>
+<h4>Who likes it</h4>
+<div class="tbl"><table>
+<tr><th>person</th><th>short</th><th>stressed</th></tr>
+<tr><td>I</td><td>mi piace</td><td>a me piace</td></tr>
+<tr><td>you</td><td>ti piace</td><td>a te piace</td></tr>
+<tr><td>he</td><td>gli piace</td><td>a lui piace</td></tr>
+<tr><td>she</td><td>le piace</td><td>a lei piace</td></tr>
+<tr><td>you formal</td><td>Le piace</td><td>a Lei piace</td></tr>
+<tr><td>we</td><td>ci piace</td><td>a noi piace</td></tr>
+<tr><td>you pl.</td><td>vi piace</td><td>a voi piace</td></tr>
+<tr><td>they</td><td>gli piace</td><td>a loro piace</td></tr>
+</table></div>
+<p class="ex">A Marco piace la pizza. Ai miei genitori piacciono i film gialli. A me piace, a te no.</p>
+<p><span class="ex">Ti piaccio?</span> <em>(Do you like me?)</em> — piacere has all persons: piaccio, piaci, piace…</p>
+<h4>In the past: essere</h4>
+<p class="ex">Mi è piaciuto il film. Mi è piaciuta la pizza.<br>Mi sono piaciuti i libri. Mi sono piaciute le canzoni.</p>
+<h4>Verbs that work the same way</h4>
+<p class="ex">mi manca <em>(I miss)</em>: Mi manchi. <em>(I miss you.)</em><br>mi serve <em>(I need)</em>, mi interessa, mi sembra, mi dispiace, mi fa male la testa</p>
+<h4>Traps</h4>
+<p><span class="ex">Io piaccio la pizza</span> → <span class="ex">Mi piace la pizza</span> · <span class="ex">Mi piace i libri</span> → <span class="ex">Mi piacciono i libri</span> · <span class="ex">Gli piace</span> for "she likes" → <span class="ex">Le piace</span></p>
+<div class="de-box"><b>German link:</b> piacere works like gefallen: Der Film gefällt mir = Mi piace il film; Die Bücher gefallen mir = Mi piacciono i libri; Du fehlst mir = Mi manchi. But the past takes essere: hat gefallen = è piaciuto.</div>`,
+
+prep:`
+<p><span class="ex">di</span>: of; where you are from (with essere); about: <span class="ex">il libro di Marco, Sono di Roma, una tazza di tè, parlare di</span></p>
+<p><span class="ex">a</span>: to or in a town; set places; times: <span class="ex">Vado a Milano, Abito a Roma, a casa, a scuola, alle otto</span></p>
+<p><span class="ex">in</span>: countries, regions, rooms, streets, transport, months: <span class="ex">in Italia, in Toscana, in cucina, in via Roma, in treno, in agosto</span></p>
+<p><span class="ex">da</span>: from; to or at someone's place; since: <span class="ex">Vengo da Napoli, Vado dal medico, da Marco, da un anno</span></p>
+<p><span class="ex">per</span>: for; through; in order to: <span class="ex">per te, per due ore, Passo per Roma, Studio per l'esame</span></p>
+<p><span class="ex">fra / tra</span>: in (future time); between: <span class="ex">Parto fra due giorni. tra amici</span></p>
+<p><span class="ex">con, su</span>: with; on, about: <span class="ex">con Anna, sul tavolo, un libro sulla Sicilia</span></p>
+<p>With an article they join: <span class="ex">del, al, dal, nel, sul</span> (table on the Articles sheet).</p>
+<h4>Time: per, da, fra, fa</h4>
+<p class="ex">Ho lavorato per due ore. <em>(finished)</em><br>Lavoro qui da due anni. <em>(still going on)</em><br>Parto fra due giorni. <em>(in two days)</em><br>Sono arrivato due giorni fa. <em>(two days ago)</em></p>
+<h4>Verb + a / di + infinitive</h4>
+<p><b>+ a</b>: <span class="ex">cominciare a, continuare a, imparare a, provare a, riuscire a, aiutare a, andare a</span><br><b>+ di</b>: <span class="ex">finire di, cercare di, decidere di, smettere di, sperare di, dimenticare di, avere voglia di</span><br><b>nothing</b>: <span class="ex">volere, potere, dovere, sapere, preferire, piacere</span></p>
+<p class="ex">Comincio a capire. Cerco di dormire. Vado a mangiare. Preferisco restare.</p>
+<h4>Traps</h4>
+<p><span class="ex">Vengo di Napoli</span> → <span class="ex">Vengo da Napoli</span> (but <span class="ex">Sono di Napoli</span>) · <span class="ex">a Italia</span> → <span class="ex">in Italia</span> · <span class="ex">Studio italiano per due anni</span> (still going on) → <span class="ex">da due anni</span></p>
+<div class="de-box"><b>German link:</b> da with people = zu / bei: zum Arzt = dal medico, bei Marco = da Marco. seit = da, vor zwei Tagen = due giorni fa, in zwei Tagen = fra due giorni. nach Mailand = a Milano, but nach Italien = in Italia.</div>`,
+
+past:`
+<h4>Passato prossimo: avere / essere + participle</h4>
+<p>Participles: -are → <b>-ato</b>, -ere → <b>-uto</b>, -ire → <b>-ito</b>: <span class="ex">parlato, venduto, dormito</span>.</p>
+<p class="ex">Ho mangiato una pizza. Abbiamo dormito bene. Sono andato al mare.</p>
+<h4>avere or essere?</h4>
+<p><b>avere</b>: most verbs, and every verb with a direct object.</p>
+<p><b>essere</b>: going, coming and staying (<span class="ex">andare, venire, arrivare, partire, uscire, entrare, tornare, restare, rimanere, stare</span>), changes (<span class="ex">nascere, morire, diventare</span>), <span class="ex">essere</span> itself, <span class="ex">piacere, succedere, costare</span> and every reflexive verb.</p>
+<p>Some take both: <span class="ex">Ho finito il lavoro / Il film è finito. Ho cominciato / La lezione è cominciata.</span></p>
+<h4>Agreement</h4>
+<p>With <b>essere</b> the participle agrees with the subject:</p>
+<p class="ex">Marco è partito. Maria è partita. Siamo arrivati. Le ragazze sono uscite.</p>
+<p>With <b>avere</b> it agrees only with <span class="ex">lo, la, li, le, ne</span> before it:</p>
+<p class="ex">L'ho vista. <em>(Anna)</em> Li ho comprati. Le ho invitate. Ne ho mangiati due.</p>
+<h4>Irregular participles</h4>
+<p class="ex">fare&nbsp;→&nbsp;fatto · dire&nbsp;→&nbsp;detto · vedere&nbsp;→&nbsp;visto · prendere&nbsp;→&nbsp;preso · mettere&nbsp;→&nbsp;messo · scrivere&nbsp;→&nbsp;scritto · leggere&nbsp;→&nbsp;letto · venire&nbsp;→&nbsp;venuto · essere&nbsp;→&nbsp;stato · aprire&nbsp;→&nbsp;aperto · chiudere&nbsp;→&nbsp;chiuso · bere&nbsp;→&nbsp;bevuto · rimanere&nbsp;→&nbsp;rimasto · nascere&nbsp;→&nbsp;nato · morire&nbsp;→&nbsp;morto · chiedere&nbsp;→&nbsp;chiesto · rispondere&nbsp;→&nbsp;risposto · scegliere&nbsp;→&nbsp;scelto · perdere&nbsp;→&nbsp;perso · decidere&nbsp;→&nbsp;deciso · vivere&nbsp;→&nbsp;vissuto</p>
+<h4>Imperfetto</h4>
+<div class="tbl"><table>
+<tr><th></th><th>parlare</th><th>prendere</th><th>dormire</th><th>essere</th></tr>
+<tr><td>io</td><td>parlavo</td><td>prendevo</td><td>dormivo</td><td>ero</td></tr>
+<tr><td>tu</td><td>parlavi</td><td>prendevi</td><td>dormivi</td><td>eri</td></tr>
+<tr><td>lui, lei</td><td>parlava</td><td>prendeva</td><td>dormiva</td><td>era</td></tr>
+<tr><td>noi</td><td>parlavamo</td><td>prendevamo</td><td>dormivamo</td><td>eravamo</td></tr>
+<tr><td>voi</td><td>parlavate</td><td>prendevate</td><td>dormivate</td><td>eravate</td></tr>
+<tr><td>loro</td><td>parlavano</td><td>prendevano</td><td>dormivano</td><td>erano</td></tr>
+</table></div>
+<p>Also <span class="ex">facevo, dicevo, bevevo</span>.</p>
+<h4>Which one?</h4>
+<p><b>Passato prossimo</b>: a finished event, how long, how often: <span class="ex">Ieri ho lavorato otto ore. Sono stato a Roma tre volte.</span></p>
+<p><b>Imperfetto</b>: background, description, habit, something going on: <span class="ex">Da bambino giocavo a calcio. Era tardi e pioveva.</span></p>
+<p class="ex">Leggevo quando è arrivato Marco. <em>(I was reading when Marco arrived.)</em></p>
+<h4>Trapassato: before another past event</h4>
+<p class="ex">Quando sono arrivato, il treno era già partito. Avevo già mangiato.</p>
+<h4>Traps</h4>
+<p><span class="ex">Ho andato</span> → <span class="ex">Sono andato</span> · <span class="ex">Sono mangiato</span> → <span class="ex">Ho mangiato</span> · <span class="ex">Maria è partito</span> → <span class="ex">Maria è partita</span></p>
+<div class="de-box"><b>German link:</b> the haben / sein choice is familiar: ich bin gegangen = sono andato, ich bin geblieben = sono rimasto. Different: reflexives (ich habe mich gewaschen = mi sono lavato), gefallen (hat gefallen = è piaciuto), kosten (hat gekostet = è costato). German Perfekt vs Präteritum is mostly style; Italian passato prossimo vs imperfetto changes the meaning: Ich hatte keine Zeit = Non avevo tempo.</div>`,
+
+fut:`
+<h4>Forms</h4>
+<div class="tbl"><table>
+<tr><th></th><th>parlare</th><th>prendere</th><th>dormire</th></tr>
+<tr><td>io</td><td>parlerò</td><td>prenderò</td><td>dormirò</td></tr>
+<tr><td>tu</td><td>parlerai</td><td>prenderai</td><td>dormirai</td></tr>
+<tr><td>lui, lei</td><td>parlerà</td><td>prenderà</td><td>dormirà</td></tr>
+<tr><td>noi</td><td>parleremo</td><td>prenderemo</td><td>dormiremo</td></tr>
+<tr><td>voi</td><td>parlerete</td><td>prenderete</td><td>dormirete</td></tr>
+<tr><td>loro</td><td>parleranno</td><td>prenderanno</td><td>dormiranno</td></tr>
+</table></div>
+<p>-are verbs change a to <b>e</b>: <span class="ex">parlerò</span>, not <span class="ex">parlarò</span>. Spelling: <span class="ex">cercherò, pagherò, mangerò, comincerò</span>.</p>
+<p>The accent is the ending: <span class="ex">parlerò</span> <em>(I will speak)</em> needs it.</p>
+<h4>Irregular</h4>
+<p class="ex">essere&nbsp;→&nbsp;sarò · avere&nbsp;→&nbsp;avrò · andare&nbsp;→&nbsp;andrò · fare&nbsp;→&nbsp;farò · dare&nbsp;→&nbsp;darò · stare&nbsp;→&nbsp;starò · venire&nbsp;→&nbsp;verrò · volere&nbsp;→&nbsp;vorrò · bere&nbsp;→&nbsp;berrò · potere&nbsp;→&nbsp;potrò · dovere&nbsp;→&nbsp;dovrò · sapere&nbsp;→&nbsp;saprò · vedere&nbsp;→&nbsp;vedrò · vivere&nbsp;→&nbsp;vivrò · rimanere&nbsp;→&nbsp;rimarrò</p>
+<h4>When to use it</h4>
+<p>Plans are often in the present: <span class="ex">Domani parto.</span> The future is for predictions and promises: <span class="ex">Domani pioverà. Ti chiamerò.</span></p>
+<p>Guesses about now: <span class="ex">Sarà a casa.</span> <em>(He's probably at home.)</em> <span class="ex">Avrà trent'anni.</span> <em>(She must be about thirty.)</em></p>
+<p>After <span class="ex">quando</span> and <span class="ex">se</span> about the future: <span class="ex">Quando arriverò, ti chiamerò. Se avrò tempo, verrò.</span></p>
+<div class="de-box"><b>German link:</b> as in German, the present often does: Morgen fahre ich = Domani parto. Sarà a casa = Er wird wohl zu Hause sein. After wenn German uses the present; Italian the future: Wenn ich ankomme = Quando arriverò.</div>`,
+
+imp:`
+<h4>Forms</h4>
+<div class="tbl"><table>
+<tr><th></th><th>parlare</th><th>prendere</th><th>dormire</th><th>finire</th></tr>
+<tr><td>tu</td><td>parla!</td><td>prendi!</td><td>dormi!</td><td>finisci!</td></tr>
+<tr><td>noi</td><td>parliamo!</td><td>prendiamo!</td><td>dormiamo!</td><td>finiamo!</td></tr>
+<tr><td>voi</td><td>parlate!</td><td>prendete!</td><td>dormite!</td><td>finite!</td></tr>
+</table></div>
+<p>Only the tu form of -are verbs differs from the present (<span class="ex">parla</span>, not <span class="ex">parli</span>).</p>
+<h4>Don't…</h4>
+<p>tu: <span class="ex">non</span> + infinitive: <span class="ex">Non parlare! Non preoccuparti!</span> noi, voi: <span class="ex">Non parlate!</span></p>
+<h4>Irregular</h4>
+<p class="ex">andare&nbsp;→&nbsp;va' / vai · fare&nbsp;→&nbsp;fa' / fai · dare&nbsp;→&nbsp;da' / dai · stare&nbsp;→&nbsp;sta' / stai · dire&nbsp;→&nbsp;di' · venire&nbsp;→&nbsp;vieni · uscire&nbsp;→&nbsp;esci · essere&nbsp;→&nbsp;sii, siate · avere&nbsp;→&nbsp;abbi, abbiate</p>
+<h4>With pronouns</h4>
+<p>Joined to the end of tu, noi, voi: <span class="ex">Alzati! Sedetevi! Andiamoci! Fallo! Dammelo!</span></p>
+<p>After <span class="ex">va', fa', da', sta', di'</span> the consonant doubles (not with gli): <span class="ex">dimmi, fammi, dallo, vacci</span>, but <span class="ex">dagli</span>.</p>
+<p>Negative: either place: <span class="ex">Non farlo! = Non lo fare!</span></p>
+<h4>Formal (Lei)</h4>
+<p>Uses the congiuntivo, with pronouns before it:</p>
+<p class="ex">Venga! Prenda! Scusi! Mi dica. Si accomodi. Non si preoccupi.</p>
+<h4>Traps</h4>
+<p><span class="ex">Non parla!</span> means "he doesn't speak" → <span class="ex">Non parlare!</span> · <span class="ex">Dimi</span> → <span class="ex">Dimmi</span> · <span class="ex">Scusa</span> is for tu, <span class="ex">Scusi</span> for Lei.</p>
+<div class="de-box"><b>German link:</b> Kommen Sie! = Venga! (no pronoun). Sprich nicht! = Non parlare! (infinitive). Setz dich! = Siediti!</div>`,
+
+cond:`
+<h4>Forms</h4>
+<p>Same stem as the future + <b>-ei, -esti, -ebbe, -emmo, -este, -ebbero</b>:</p>
+<div class="tbl"><table>
+<tr><th></th><th>parlare</th><th>essere</th><th>volere</th></tr>
+<tr><td>io</td><td>parlerei</td><td>sarei</td><td>vorrei</td></tr>
+<tr><td>tu</td><td>parleresti</td><td>saresti</td><td>vorresti</td></tr>
+<tr><td>lui, lei</td><td>parlerebbe</td><td>sarebbe</td><td>vorrebbe</td></tr>
+<tr><td>noi</td><td>parleremmo</td><td>saremmo</td><td>vorremmo</td></tr>
+<tr><td>voi</td><td>parlereste</td><td>sareste</td><td>vorreste</td></tr>
+<tr><td>loro</td><td>parlerebbero</td><td>sarebbero</td><td>vorrebbero</td></tr>
+</table></div>
+<p class="ex">avrei, andrei, farei, verrei, potrei, dovrei, saprei, berrei</p>
+<p>noi has <b>mm</b>: <span class="ex">parleremmo</span> <em>(we would speak)</em> ≠ <span class="ex">parleremo</span> <em>(we will speak)</em>.</p>
+<h4>Polite requests, wishes, advice</h4>
+<p class="ex">Vorrei un caffè. <em>(I'd like a coffee.)</em><br>Potrebbe aiutarmi? <em>(Could you help me?)</em><br>Mi piacerebbe venire. Dovresti dormire di più. <em>(You should…)</em></p>
+<h4>Condizionale passato</h4>
+<p><span class="ex">avrei / sarei</span> + participle: <span class="ex">Avrei voluto venire.</span> <em>(I would have liked to come.)</em> <span class="ex">Sarei venuto, ma ero malato.</span></p>
+<p>"Would" after a past verb also takes it: <span class="ex">Ha detto che sarebbe venuto.</span> <em>(He said he would come.)</em></p>
+<h4>Traps</h4>
+<p><span class="ex">Ha detto che verrebbe</span> → <span class="ex">Ha detto che sarebbe venuto</span> · <span class="ex">Voglio</span> in a shop → <span class="ex">Vorrei</span></p>
+<div class="de-box"><b>German link:</b> vorrei = ich möchte / hätte gern, potrebbe = könnten Sie, dovresti = du solltest. Er sagte, er würde kommen = Ha detto che sarebbe venuto: Italian needs the past form.</div>`,
+
+comp:`
+<h4>più / meno … di</h4>
+<p>Before a noun, pronoun or number:</p>
+<p class="ex">Marco è più alto di Luca. Roma è più grande di Milano.<br>Il treno è meno caro dell'aereo. Più di tre ore.</p>
+<h4>più / meno … che</h4>
+<p>Comparing two adjectives, verbs, or words after a preposition:</p>
+<p class="ex">È più bello che utile. Mi piace più leggere che guardare la TV.<br>Fa più caldo a Roma che a Milano.</p>
+<h4>as … as</h4>
+<p class="ex">È alto come suo padre. (così … come)<br>È tanto simpatico quanto intelligente. (tanto … quanto)</p>
+<h4>The most</h4>
+<p class="ex">il più alto della classe · la città più bella d'Italia · i ragazzi meno stanchi</p>
+<p>"in" after a superlative is <span class="ex">di</span>. Very: <b>-issimo</b>: <span class="ex">bellissimo, carissima, buonissimo, lunghissimo, facilissimo</span>.</p>
+<h4>better, worse</h4>
+<div class="tbl"><table>
+<tr><th></th><th>adjective</th><th>adverb</th></tr>
+<tr><td>better</td><td>migliore, il migliore</td><td>meglio</td></tr>
+<tr><td>worse</td><td>peggiore, il peggiore</td><td>peggio</td></tr>
+</table></div>
+<p class="ex">Il film è migliore del libro. Canta meglio di me. Oggi sto meglio.</p>
+<p>Also <span class="ex">maggiore</span> <em>(older)</em> and <span class="ex">minore</span> <em>(younger)</em>: <span class="ex">mio fratello maggiore</span>.</p>
+<h4>Traps</h4>
+<p><span class="ex">più meglio</span> → <span class="ex">meglio</span> · <span class="ex">più alto che Luca</span> → <span class="ex">più alto di Luca</span> · <span class="ex">Sto migliore</span> → <span class="ex">Sto meglio</span></p>
+<div class="de-box"><b>German link:</b> als = di or che, so … wie = così … come. German has one "besser"; Italian has two: der bessere Film = il film migliore, er singt besser = canta meglio.</div>`,
+
+rel:`
+<h4>che: who, which, that</h4>
+<p>For the subject and the direct object; never after a preposition:</p>
+<p class="ex">il ragazzo che parla · il libro che leggo · la ragazza che ho conosciuto</p>
+<p>It can't be left out: "the book I read" = <span class="ex">il libro che leggo</span>.</p>
+<h4>preposition + cui</h4>
+<p class="ex">la città in cui vivo · l'amico con cui parlo · la ragazza a cui scrivo<br>il film di cui parlavo · il motivo per cui</p>
+<p><span class="ex">cui</span> never changes. <span class="ex">in cui</span> for a place = <span class="ex">dove</span>: <span class="ex">la città dove vivo</span>. Formal: <span class="ex">il quale, la quale, i quali, le quali</span> (<span class="ex">nella quale</span>).</p>
+<h4>chi: whoever, people who</h4>
+<p class="ex">Chi cerca trova. <em>(Whoever seeks finds.)</em> Chi vuole, può venire.</p>
+<p>Singular verb.</p>
+<h4>quello che, ciò che: what</h4>
+<p class="ex">Non capisco quello che dici. Fa ciò che vuole. Tutto quello che ho.</p>
+<h4>Traps</h4>
+<p>The preposition goes at the front: <span class="ex">la ragazza che ho parlato con</span> → <span class="ex">la ragazza con cui ho parlato</span> · <span class="ex">il libro che ti ho parlato</span> → <span class="ex">il libro di cui ti ho parlato</span></p>
+<div class="de-box"><b>German link:</b> German der / den / dem change with the case; Italian uses che for der and den, preposition + cui for mit dem, von dem. Wer sucht, der findet = Chi cerca trova. was = quello che: Ich verstehe nicht, was du sagst = Non capisco quello che dici.</div>`,
+
+subj:`
+<h4>Congiuntivo presente</h4>
+<div class="tbl"><table>
+<tr><th>che…</th><th>parlare</th><th>prendere</th><th>dormire</th><th>finire</th></tr>
+<tr><td>io, tu, lui</td><td>parli</td><td>prenda</td><td>dorma</td><td>finisca</td></tr>
+<tr><td>noi</td><td>parliamo</td><td>prendiamo</td><td>dormiamo</td><td>finiamo</td></tr>
+<tr><td>voi</td><td>parliate</td><td>prendiate</td><td>dormiate</td><td>finiate</td></tr>
+<tr><td>loro</td><td>parlino</td><td>prendano</td><td>dormano</td><td>finiscano</td></tr>
+</table></div>
+<p>-are verbs take <b>-i</b>, -ere and -ire take <b>-a</b>. The three singular forms are the same, so add a pronoun if needed: <span class="ex">che tu parli</span>.</p>
+<h4>Irregular</h4>
+<p class="ex">essere&nbsp;→&nbsp;sia, siamo, siate, siano<br>avere&nbsp;→&nbsp;abbia, abbiamo, abbiate, abbiano<br>andare&nbsp;→&nbsp;vada · fare&nbsp;→&nbsp;faccia · venire&nbsp;→&nbsp;venga · uscire&nbsp;→&nbsp;esca · potere&nbsp;→&nbsp;possa · volere&nbsp;→&nbsp;voglia · dovere&nbsp;→&nbsp;debba · sapere&nbsp;→&nbsp;sappia · dare&nbsp;→&nbsp;dia · stare&nbsp;→&nbsp;stia · dire&nbsp;→&nbsp;dica</p>
+<h4>When: after che with…</h4>
+<p><b>opinion, doubt:</b> <span class="ex">penso che, credo che, mi sembra che, non sono sicuro che, dubito che</span><br><b>wish, will:</b> <span class="ex">voglio che, spero che, preferisco che</span><br><b>feeling:</b> <span class="ex">sono contento che, ho paura che, mi dispiace che</span><br><b>necessity, possibility:</b> <span class="ex">è importante che, bisogna che, è meglio che, è possibile che</span></p>
+<p class="ex">Penso che sia vero. Spero che tu stia bene. È importante che veniate.</p>
+<p>After these conjunctions: <span class="ex">benché, sebbene</span> <em>(although)</em>, <span class="ex">prima che</span> <em>(before)</em>, <span class="ex">affinché</span> <em>(so that)</em>, <span class="ex">a meno che</span> <em>(unless)</em>, <span class="ex">senza che</span> <em>(without)</em>.</p>
+<h4>When not</h4>
+<p>Certainty takes the indicative: <span class="ex">So che è vero. Sono sicuro che viene.</span></p>
+<p>Same subject in both parts → <span class="ex">di</span> + infinitive: <span class="ex">Penso di venire.</span> <em>(I think I'll come.)</em> <span class="ex">Spero di vederti. Prima di partire.</span></p>
+<h4>Traps</h4>
+<p><span class="ex">Penso che è vero</span> → <span class="ex">Penso che sia vero</span> · <span class="ex">Voglio che tu vieni</span> → <span class="ex">Voglio che tu venga</span> · <span class="ex">Spero che io possa</span> → <span class="ex">Spero di potere</span></p>
+<div class="de-box"><b>German link:</b> Konjunktiv I and II don't show where the congiuntivo goes. Ich glaube, dass er krank ist (indicative) = Credo che sia malato (congiuntivo): the word before che decides.</div>`,
+};
+const VOCAB = [   // themes (the word lists come with item 24)
   {id:'family', name:'Family & relationships', ro:'la famiglia'},
   {id:'food',   name:'Food & restaurants',     ro:'il cibo'},
   {id:'travel', name:'Travel & transport',     ro:'i viaggi'},

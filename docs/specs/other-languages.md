@@ -354,7 +354,17 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     topics in that order), GROUPS keep rules by subject. `DAILY_GROUPS` = the four groups. Test:
     `tests/italian-curriculum.test.js`. Left for later: sheets (22; `check-pack.js --lang it` reports the 21 missing
     sheets and nothing else, and an opened topic on the Rules screen reads "undefined" until then, as before), exercises (23).
-22. **Cheat sheets** for those rules, in English, with optional German notes. (L)
+22. ✓ **Cheat sheets** for those rules, in English, with optional German notes. (L)
+    *Built 23 Dec 2026:* `SHEETS` in the Italian pack for all 21 topics, in the Romanian sheets' shape (tables for
+    paradigms, examples with translations, a "Traps" section). Prose-heavy lists are wrapped lines rather than tables,
+    because `.tbl` cells don't wrap at 360px. Each sheet ends with a German note in a `.de-box` (essere / sein,
+    Perfekt vs passato prossimo, Konjunktiv vs congiuntivo, gefallen = piacere, seit = da, genders, halb drei …),
+    hidden when "I also speak German" is off; the sheet reads complete without it. Two rule descs fixed (`adj-bello`:
+    buon libro, buono studente, buona sera, buon'amica; `fut-prob`: Quando arriverò, ti chiamerò). Engine: a topic
+    without a sheet shows nothing instead of "undefined" (`rulesHTML()`, the rule card, the grader's sheet text).
+    `check-pack.js --lang it` passes and runs in `npm test` (`tests/pack.test.js`). Test:
+    `tests/italian-sheets.test.js` (every topic has a sheet, no German outside the German notes, notes shown only
+    with the switch on, no "undefined"; screenshots `tests/out/italian-sheet-*`). Not native-checked (item 27).
 23. **Exercise bank** for Italian (offline step 4 done per language): ~10 items per rule, several accepted
     answers each, checked by `check-pack.js`. (L)
 24. **Contrasts, vocab themes, write tasks, scenarios, Listen texts** for Italian. (M)
