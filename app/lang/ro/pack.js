@@ -672,7 +672,7 @@ ff:`
 <tr><td>a asista (la)</td><td>to attend</td><td>assist = a ajuta</td></tr>
 <tr><td>costum</td><td>suit</td><td>costume = costum de carnaval</td></tr>
 <tr><td>agendă</td><td>planner, diary</td><td>agenda = ordinea de zi</td></tr></table></div>
-<h4>Traps for German speakers</h4>
+<div class="de-only"><h4>Traps for German speakers</h4>
 <div class="tbl"><table>
 <tr><th>Romanian</th><th>means</th><th>not</th></tr>
 <tr><td>termen</td><td>deadline, term</td><td>Termin = programare</td></tr>
@@ -680,7 +680,7 @@ ff:`
 <tr><td>chef</td><td>party; mood (am chef de…)</td><td>Chef = șef</td></tr>
 <tr><td>gimnaziu</td><td>lower secondary school</td><td>Gymnasium = liceu</td></tr>
 <tr><td>brav</td><td>brave</td><td>brav = cuminte</td></tr>
-</table></div>
+</table></div></div>
 <div class="de-box"><b>Good news:</b> some English traps are true friends for you: actual ≈ aktuell, eventual ≈ eventuell, rată ≈ Rate (instalment), prospect ≈ Prospekt.</div>`,
 };
 

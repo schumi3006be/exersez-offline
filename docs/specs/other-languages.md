@@ -221,8 +221,15 @@ Each open item in phases 1–3 carries an estimate. How they were made:
     there's no `ok`). Not done: one streak across languages (still per language). Test: `tests/lang-picker.test.js`;
     `tests/packs-site.test.js` now opens with `?lang=ro`.
     *Usage estimate:* ~4.8M tokens (~0.91M weighted, ~30 tool calls) ≈ **1.9% of a week** in a fresh session.
-14. **German notes switch** (D3): "I also speak German" in Settings (off by default) shows the pack's German notes
+14. ✓ **German notes switch** (D3): "I also speak German" in Settings (off by default) shows the pack's German notes
     in cheat sheets and explanations; sheets without it read complete. (S)
+    *Built 23 Dec 2026:* `P.german` (saved with the progress, so it moves with export/import): `null` in
+    `freshProgress()`, set by `normalize()` to true for existing Romanian progress (answers, sessions or a save) and
+    false otherwise. Switch row in the Appearance sheet under "Language you're learning" (`data-act="germanToggle"`).
+    `render()` sets `data-de` on `<html>`; without it CSS hides `.de-box` (not `.tip`), `.de-only` (wraps the
+    "Traps for German speakers" table in the false-friends sheet) and `.de-note` (the "German link" line in exercise
+    feedback). Not done: the AI prompts still say the learner speaks German, and the `ff-de` rule ("German false
+    friends") is still offered. Test: `tests/german-notes.test.js`.
     *Usage estimate:* ~1.4M tokens (~0.40M weighted, ~12 tool calls) ≈ **0.8% of a week** in a fresh session.
 15. **Neutral branding**: app name without "Română", header shows the language, manifest name/description, flag
     colours and ornament from the pack. (S)

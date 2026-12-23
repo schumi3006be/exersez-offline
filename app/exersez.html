@@ -261,6 +261,8 @@ details.sheet[open] summary::after{content:"–"}
 .ex{font-family:var(--ro)}
 .ex em{color:var(--muted); font-family:var(--ui); font-style:normal; font-size:.88rem}
 .de-box{background:var(--accent-soft); border-radius:8px; padding:8px 10px; font-size:.9rem}
+.de-only{display:contents}
+html:not([data-de]) .de-box:not(.tip), html:not([data-de]) .de-only, html:not([data-de]) .de-note{display:none}
 
 /* Tabs */
 nav.tabs{position:fixed; left:0; right:0; bottom:0; z-index:6; background:var(--surface); border-top:1px solid var(--line);
@@ -823,7 +825,7 @@ function fsrsStep(o,g,now){
 // Leitner → FSRS: box gives the starting stability, accuracy the difficulty; the due date stays.
 const BOX_S=[.4,1.2,3.2,7,14,30];
 function migrateMem(o,now){ if(!o||typeof o!=='object'||o.s||!(o.seen||o.box))return; o.s=BOX_S[Math.max(0,Math.min(5,o.box||0))]; const acc=o.seen?o.correct/o.seen:.75; o.d=clampD(5+(.75-acc)*8); if(!o.last)o.last=now; if(!o.due)o.due=now }
-function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, listen:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], writeRecent:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, weekGoal:5, historySince:'', updatedAt:0}}
+function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, listen:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], writeRecent:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, weekGoal:5, german:null, historySince:'', updatedAt:0}}
 function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   for(const k of ['rules','vocab','words','history','lessons','reading','listen','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
@@ -840,6 +842,7 @@ function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   if(!p.historySince){const d=new Date(); p.historySince=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   if(!RETENTIONS.includes(p.retention))p.retention=.9;
   if(!WEEK_GOALS.includes(p.weekGoal))p.weekGoal=5;
+  if(typeof p.german!=='boolean')p.german=LANG.code==='ro'&&(p.answered>0||p.sessions>0||p.updatedAt>0);   // existing Romanian learners have German
   if(!p.contrasts||typeof p.contrasts!=='object'||Array.isArray(p.contrasts))p.contrasts={};
   if(!p.speak||typeof p.speak!=='object'||Array.isArray(p.speak))p.speak={}; if(!Array.isArray(p.speak.again))p.speak.again=[];
   { const now=Date.now(); for(const k in p.rules)migrateMem(p.rules[k],now); for(const k in p.words)migrateMem(p.words[k],now) }   // only touches entries without s
@@ -1123,6 +1126,7 @@ function appearanceHTML(){
   const opt=(id,label,a,b)=>`<button role="radio" aria-checked="${m===id}" data-act="look" data-m="${id}"><span class="sw" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i></span>${label}</button>`;
   return `<div class="inner" style="gap:14px"><div class="lem"><span style="font-family:var(--ui);font-size:1.2rem;font-weight:700">Appearance</span><button class="close" data-act="closeSheet">Close</button></div>
     ${PICK.list&&PICK.list.length?`<button class="switchrow card" data-act="langOpen"><span><b>Language you're learning</b><small>${esc(LANG.own||LANG.name)} · ${esc(LANG.name)}</small></span><span class="pill">Change</span></button>`:''}
+    <button class="switchrow" role="switch" aria-checked="${!!P.german}" data-act="germanToggle"><span><b>I also speak German</b><small>Shows comparisons with German in cheat sheets and feedback. Saved with your progress.</small></span><span class="switch" aria-hidden="true"></span></button>
     <div class="themes" role="radiogroup" aria-label="Theme">${opt('device','Follow device','#FBF3E8','#1A1314')}${opt('light','Light','#FBF3E8','#F3D9C4')}${opt('dark','Dark','#1A1314','#3A2826')}</div>
     <p class="tmeta">${m==='device'?'Switches with your phone: light by day, dark when Android is in dark mode.':m==='light'?'Always light, whatever the phone is set to.':'Always dark, whatever the phone is set to.'}</p>
     <button class="switchrow" role="switch" aria-checked="${!!P.audio}" data-act="audioToggle"><span><b>Read ${LANG.name} aloud</b><small>${roVoice?'Voice on this device: '+esc(roVoice.name):'Needs a '+LANG.name+' text-to-speech voice'}</small></span><span class="switch" aria-hidden="true"></span></button>
@@ -1711,6 +1715,7 @@ function errorCopy(code){
 
 /* ---------------- Rendering ---------------- */
 function render(){
+  document.documentElement.toggleAttribute('data-de',!!P.german);
   const TABOF={speak:'talk',listen:'talk',contrasts:'practice',home:'practice',words:'practice',read:'practice',drill:'practice',ndrill:'practice',story:'practice',rules:'practice',chat:'talk',lesson:'progress',notebook:'progress',appeals:'progress'};
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(TABOF[view]||view)?'page':'false'));
   const inRound=view==='session'||view==='chat'||(view==='speak'&&!!SPK&&SPK.idx<SPK.items.length);
@@ -2504,7 +2509,7 @@ function showFeedback(item,res,given){
   if(item.words&&item.words.length) html+=item.words.map(w=>`<div class="wordcard"><b>${esc(w.ro)}</b><span>${esc(w.en)}${w.info?' · '+esc(w.info):''}</span></div>`).join('');
   const undo=S.undoSnap?`<button class="textlink" data-act="retryItem" style="align-self:flex-start">I wasn't finished, let me try again</button>`:'';
   if(item.explain) html+=`<p>${esc(item.explain)}</p>`;
-  if(item.de) html+=`<p class="de"><b>German link:</b> ${esc(item.de)}</p>`;
+  if(item.de) html+=`<p class="de de-note"><b>German link:</b> ${esc(item.de)}</p>`;
   if(item.rules&&item.rules.length){const t=RULES[item.rules[0]].t; html+=`<button class="rulelink" data-act="rulesFromEx" data-t="${t}">Rule: ${esc(RULES[item.rules[0]].label)} →</button>`}
   html+=undo+'</div>';
   $('#fb').innerHTML=html;
@@ -3676,7 +3681,7 @@ function lessonHTML(){
       ${d.examples.slice(0,L.step+1).map(x=>`<div class="exline"><div><span class="ro">${esc(x.ro)}</span><span class="en">${esc(x.en)}</span>${x.note?`<span class="de">${esc(x.note)}</span>`:''}</div><button class="speak" data-act="sayText" data-text="${esc(x.ro)}" aria-label="Listen">${SPEAK_SVG}</button></div>`).join('')}
       ${!last?`<button class="btn small secondary" data-act="lessonNext">Next example</button>`:''}
     </div>
-    ${last?`${d.tip?`<p class="de-box"><b>Tip:</b> ${esc(d.tip)}</p>`:''}
+    ${last?`${d.tip?`<p class="de-box tip"><b>Tip:</b> ${esc(d.tip)}</p>`:''}
       ${d.check.length?`<button class="btn primary" data-act="lessonCheck">Check yourself<span>${d.check.length} quick questions on this rule</span></button>`:''}
       <button class="rulelink" data-act="rules" data-t="${t}">Open the full rule sheet →</button>`:''}
   </div>`;
@@ -4632,6 +4637,7 @@ function handleExtra(a,b){
     case 'look': try{localStorage.setItem(LOOK_KEY,b.dataset.m)}catch(e){} applyLook(); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
     case 'textSize': lsSet(SIZE_KEY,b.dataset.s); applyLook(); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
     case 'solidBars': lsSet(GLASS_KEY,solidBars()?'':'solid'); applyLook(); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
+    case 'germanToggle': P.german=!P.german; save(); document.documentElement.toggleAttribute('data-de',P.german); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
     case 'buzzToggle': lsSet(BUZZ_KEY,buzzOn()?'off':'on'); if(buzzOn())buzz(true); {const el=document.getElementById('wordSheet'); if(el)el.innerHTML=appearanceHTML()} return true;
     case 'audioToggle': toggleAudio(); return true;
     case 'xferSave': xferSave(); return true;
