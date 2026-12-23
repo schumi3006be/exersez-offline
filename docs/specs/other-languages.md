@@ -318,7 +318,25 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     (andarsene, farlo). Test: `tests/italian-pack.test.js`. Left for later: verbs with both auxiliaries (finire)
     take the first listed (avere) only; *sono* also looks up suonare (an old form-of entry); a few junk glosses
     ("See Category:…").
-20. **Noun list and noun drill** for Italian. (M)
+20. ✓ **Noun list and noun drill** for Italian. (M)
+    *Built 23 Dec 2026:* `data/it/nouns-core.txt` (A1–B1 nouns by theme, chosen from the frequency list) → 436 nouns
+    in the pack's generated NOUNS block (`build-nouns.js --lang it`). Italian `LANG.nouns`: row `[g, gloss, theme,
+    pl, gp]` (`gp` = plural gender when it differs: l'uovo / le uova, il braccio / le braccia, le ginocchia, le dita);
+    cells: singular and plural without article, the definite article and di / a / da / in / su + the article
+    (del, allo, dell', nella, sugli …), all built by rule in the pack (`art()`: lo / gli before s + consonant, z, gn,
+    ps, pn, x, y, i + vowel; l' before a vowel or h; le never elided; exception gli dei). `scripts/lang/it.js`
+    `nounFix()` (with `nounExtra:['gp']`, a new optional hook in `build-nouns.js`; Romanian unaffected) takes the
+    plural of the noun itself (dio: dei, not the feminine dee; "m or f by sense" nouns like collega are drilled as
+    masculine), invariable nouns from the headword or a final accent (città, re, caffè, foto, felicità), the plural
+    from the headword when no form is tagged (braccia f), and foreign words ending in a consonant as invariable
+    (bar). Chooser: Mixed, The … (articles), Plurals, Preposition + the …; built-in gap sentences; daily slots
+    form + gap (tired: form). Three rules under a new "Articles and plurals" topic (`noun-plural`, `noun-art`,
+    `noun-prep`) and hand lists `NOUN_MASS`/`NOUN_PERSONS`/`NOUN_OWNED`. In the noun drill the article is the
+    exercise, so *lo amico* for *l'amico* and *della acqua* for *dell'acqua* are errors with a hint (the pack's
+    `hint()` also explains lo / gli, l', le uova and il problema). Test: `tests/italian-nouns.test.js`. Romanian noun
+    data rebuilt byte-identical. Left out: the indefinite article (un / uno / una / un'), a space after the
+    apostrophe (*l' amico*) counts as wrong, feminine forms of "m or f" nouns, cheat sheets for the new rules (22);
+    `data/it/nouns-report.txt` lists entries chosen among several (riso, auto, moto, radio …).
 21. **Curriculum**: groups, topics and rules A1–B1 (aim for ~60–80 rules at first). (L)
 22. **Cheat sheets** for those rules, in English, with optional German notes. (L)
 23. **Exercise bank** for Italian (offline step 4 done per language): ~10 items per rule, several accepted

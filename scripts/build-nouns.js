@@ -27,7 +27,8 @@ fs.mkdirSync(CACHE, { recursive: true });
 const sandbox = { window: {} }; vm.runInNewContext(fs.readFileSync(APP, 'utf8'), sandbox);
 const NS = sandbox.window.EXERSEZ_PACK.LANG.nouns, FIELDS = NS.fields, ROW = FIELDS.slice(3), GENDERS = Object.keys(NS.genders);
 // Cells kept for each noun: the singular if tables list it (checked against the lemma) and the row's cells. Tags are wiktextract's.
-const CELLS = [...(C.nounCells.sg ? [['sg', C.nounCells.sg]] : []), ...ROW.map(k => { if (!C.nounCells[k]) throw new Error(`scripts/lang/${CODE}.js: no nounCells.${k}`); return [k, C.nounCells[k]]; })];
+// C.nounExtra: row fields that C.nounFix(entry, cells, lemma, gender) fills itself (Italian: invariable plurals, plural gender).
+const CELLS = [...(C.nounCells.sg ? [['sg', C.nounCells.sg]] : []), ...ROW.filter(k => !(C.nounExtra || []).includes(k)).map(k => { if (!C.nounCells[k]) throw new Error(`scripts/lang/${CODE}.js: no nounCells.${k}`); return [k, C.nounCells[k]]; })];
 const BAD_TAGS = new Set(['alternative', 'archaic', 'obsolete', 'regional', 'dated', 'rare', 'nonstandard',
   'colloquial', 'table-tags', 'inflection-template', 'romanization', 'class', 'error-unknown-tag']);
 const LATIN = new RegExp(`^[${C.nounLetters || C.letters} -]+$`, 'iu');
@@ -90,7 +91,7 @@ function cellsOf(entry) {
     let raw; try { raw = await fetchWord(it.lemma); } catch (e) { report.push(`FETCH ${e.message}`); continue; }
     if (raw == null) { report.push(`NOCACHE ${it.lemma}`); continue; }
     const entries = raw.split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(e => e.pos === 'noun' && e.word === it.lemma);
-    const usable = entries.map(e => ({ e, c: cellsOf(e), g: genderOf(e, it.lemma) })).filter(x => CELLS.every(([k]) => x.c[k]) && x.g);
+    const usable = entries.map(e => ({ e, c: cellsOf(e), g: genderOf(e, it.lemma) })).map(x => (C.nounFix && C.nounFix(x.e, x.c, it.lemma, x.g), x)).filter(x => CELLS.every(([k]) => x.c[k]) && x.g);
     if (!usable.length) { report.push(`SKIP ${it.lemma}: no full declension table (${entries.length} noun entries)`); continue; }
     usable.sort((a, b) => glossScore(b.e, it.gloss) - glossScore(a.e, it.gloss));
     const best = usable[0];
@@ -98,10 +99,11 @@ function cellsOf(entry) {
       const differ = usable.some(x => CELLS.some(([k]) => x.c[k][0] !== best.c[k][0]) || x.g !== best.g);
       if (differ) report.push(`CHECK ${it.lemma}: ${usable.length} entries with different forms; chose ${best.g} pl=${best.c.pl[0]} for "${it.gloss}" (${(best.e.senses || [{}])[0].glosses})`);
     }
+    if (best.c.note) report.push(`NOTE ${it.lemma}: ${best.c.note}`);
     if (best.c.sg && best.c.sg[0] !== it.lemma) report.push(`CHECK ${it.lemma}: table singular is ${best.c.sg.join('/')}`);
     for (const [k] of CELLS) if (best.c[k].length > 1) report.push(`NOTE ${it.lemma}: ${k} has variants ${best.c[k].join(' / ')} (first is the answer, others accepted)`);
     // Compact row in the pack's field order; variants joined with "/".
-    nouns[it.lemma] = [best.g, it.gloss, it.theme, ...ROW.map(k => best.c[k].join('/'))];
+    nouns[it.lemma] = [best.g, it.gloss, it.theme, ...ROW.map(k => (best.c[k] || []).join('/'))];
   }
   const data = { source: 'Wiktionary (en.wiktionary.org), extracted with wiktextract via kaikki.org; adapted',
     licence: 'CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)', built: new Date().toISOString().slice(0, 10),

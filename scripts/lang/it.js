@@ -23,6 +23,28 @@ module.exports = {
   badTags: [],
   dictVar: 'EXERSEZ_DICT',
   nounCells: { pl: ['plural'] },        // entries list only the plural; the lemma is the singular (item 20)
+  nounExtra: ['gp'],                    // plural gender when it differs (l'uovo → le uova), filled by nounFix
+  // Item 20 (research note §4): the plural of the noun itself, not of its feminine counterpart (dio: dei, not dee);
+  // invariable nouns (città, re, foto) and plurals only in the headword (braccio: braccia f) come from the headword.
+  nounFix(e, c, lemma, g) {
+    const head = (e.head_templates || []).map(h => h.expansion || '').join(' '), other = g === 'm' ? 'feminine' : 'masculine';
+    const forms = (e.forms || []).filter(f => !(f.tags || []).some(t => SKIP_TAGS.test(t) || t === 'error-unknown-tag'));
+    const twin = forms.some(f => f.tags.includes(other) && !f.tags.includes('plural'));
+    // "m or f by sense" (collega, turista): drilled as masculine, so the feminine plural is left out
+    const common = twin || /\bm or f\b/.test(head);
+    let pl = forms.filter(f => f.tags.includes('plural') && !(common && f.tags.includes(other)));
+    if (pl.length) {
+      if (pl[0].tags.includes(other)) pl = pl.filter(f => f.tags.includes(other));   // le ginocchia, not le ginocchi
+      c.pl = [...new Set(pl.map(f => unstress(f.form)))];
+      if (pl[0].tags.includes(other)) c.gp = [other[0]];
+      return;
+    }
+    const m = head.match(/\(plural (?:\([^)]*\) )?([^\s,()]+)(?: ([mf])\b)?/);
+    if (m) { c.pl = [unstress(m[1])]; if (m[2] && m[2] !== g) c.gp = [m[2]]; c.note = `plural from the headword: ${c.pl[0]}${c.gp ? ' ' + c.gp[0] : ''}`; return; }
+    if (/invariable/.test(head) || /[àèéìòù]$/.test(lemma)) { c.pl = [lemma]; return; }   // final accent: always invariable (felicità)
+    if (/[^aeiouàèéìòù]$/.test(lemma)) { c.pl = [lemma]; c.note = 'no plural listed; a foreign word ending in a consonant, taken as invariable'; }
+    else delete c.pl;
+  },
   cleanForm: unstress,
   firstPerCell: true,                  // every Wiktionary form, before indexing and the verb tables
   // Frequency list: e' / piu' / perche' are accent spellings (e' → è); po' stays.
