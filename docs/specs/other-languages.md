@@ -337,7 +337,23 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     data rebuilt byte-identical. Left out: the indefinite article (un / uno / una / un'), a space after the
     apostrophe (*l' amico*) counts as wrong, feminine forms of "m or f" nouns, cheat sheets for the new rules (22);
     `data/it/nouns-report.txt` lists entries chosen among several (riso, auto, moto, radio …).
-21. **Curriculum**: groups, topics and rules A1–B1 (aim for ~60–80 rules at first). (L)
+21. ✓ **Curriculum**: groups, topics and rules A1–B1 (aim for ~60–80 rules at first). (L)
+    *Built 23 Dec 2026:* 83 rules (A1 26, A2 37, B1 20) in 21 topics and 4 groups (Nouns, numbers & adjectives; Verbs;
+    Pronouns & determiners; Linking words), ordered from the research note's level lists: articles (definite,
+    indefinite, partitive, articulated prepositions), gender and plurals, adjective agreement and bello / buono,
+    numbers, time and dates, comparison; presente (regular, essere / avere, avere expressions, irregular, -isc-,
+    stare + gerundio, present + da), modals and sapere / conoscere, reflexives and si, piacere, passato prossimo
+    (avere or essere, agreement with the subject and with lo / la / li / le, irregular participles), imperfetto and
+    PP vs imperfetto, trapassato, futuro (irregular, guesses), imperativo (irregular, with pronouns, Lei), condizionale
+    (vorrei, forms, passato), congiuntivo (forms, irregular, opinion, wishes, conjunctions, vs indicative); subject,
+    direct, indirect, stressed and combined pronouns, Lei, possessives (family nouns), questo / quello, question
+    words, negation, c'è, ci and ne, che / cui / chi; di, a, in, da, per / fra / fa, verbs + a / di. Every earlier key
+    (the 7 verb rules, noun-plural, noun-art, noun-prep) and topic id kept. Each rule has a level `lv`; `pickRules()`
+    gives unseen rules of a higher level a lower start (A2 −0.6, B1 −1.2; packs without `lv`, Romanian, unchanged),
+    so a new learner's daily set and topic sessions begin at A1; TOPICS are in level order (Practice lists unseen
+    topics in that order), GROUPS keep rules by subject. `DAILY_GROUPS` = the four groups. Test:
+    `tests/italian-curriculum.test.js`. Left for later: sheets (22; `check-pack.js --lang it` reports the 21 missing
+    sheets and nothing else, and an opened topic on the Rules screen reads "undefined" until then, as before), exercises (23).
 22. **Cheat sheets** for those rules, in English, with optional German notes. (L)
 23. **Exercise bank** for Italian (offline step 4 done per language): ~10 items per rule, several accepted
     answers each, checked by `check-pack.js`. (L)

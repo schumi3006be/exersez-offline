@@ -124,29 +124,126 @@ const LANG={
   },
 };
 
-// Curriculum and content: items 21–24. Only the verb topics exist so far.
-const GROUPS = [{name:'Verbs', ids:['pres','past','fut','cond','subj','imp']}, {name:'Nouns', ids:['art']}];
-const TOPICS = [
-  {id:'pres', name:'Present tense', ro:'il presente'},
-  {id:'past', name:'Past tenses',   ro:'ho parlato, parlavo'},
-  {id:'fut',  name:'Future',        ro:'parlerò'},
-  {id:'cond', name:'Conditional',   ro:'parlerei'},
-  {id:'subj', name:'Subjunctive',   ro:'che parli'},
-  {id:'imp',  name:'Imperative',    ro:'parla! non parlare!'},
-  {id:'art',  name:'Articles and plurals', ro:"il, lo, l', la, i, gli, le"},   // the noun drill's rules (item 20)
+// Curriculum (item 21): groups, topics and rules A1–B1, each in level order. `lv` = CEFR level of the rule; unseen
+// rules of a higher level are picked later (pickRules). Sheets, exercises and the rest of the content: items 22–24.
+const GROUPS = [
+  {name:'Nouns, numbers & adjectives', ids:['art','adj','num','comp']},
+  {name:'Verbs', ids:['pres','modal','refl','piac','past','fut','imp','cond','subj']},
+  {name:'Pronouns & determiners', ids:['pp','poss','dem','qw','neg','cine','rel']},
+  {name:'Linking words', ids:['prep']},
 ];
-const R = (t,label,desc)=>({t,label,desc});
+const TOPICS = [   // Practice lists unseen topics in this order: by the level of their first rule
+  {id:'art',  name:'Articles and plurals', ro:"il, lo, l', la, un, uno, del"},   // the noun drill's rules (item 20)
+  {id:'pres', name:'Present tense',        ro:'il presente'},
+  {id:'pp',   name:'Personal pronouns',    ro:'io, lo, gli, me, glielo'},
+  {id:'adj',  name:'Adjectives',           ro:'rosso, rossa, rossi, rosse'},
+  {id:'num',  name:'Numbers, dates & time', ro:'ventuno, alle otto, il primo maggio'},
+  {id:'poss', name:'Possessives',          ro:'il mio, mia madre'},
+  {id:'dem',  name:'questo / quello',      ro:'questo, quel, quello'},
+  {id:'qw',   name:'Question words',       ro:'chi, dove, quanto, quale'},
+  {id:'neg',  name:'Negation',             ro:'non, niente, nessuno, mai'},
+  {id:'cine', name:'ci and ne',            ro:"c'è, ci vado, ne voglio due"},
+  {id:'modal',name:'Modal verbs',          ro:'posso, voglio, devo, so'},
+  {id:'refl', name:'Reflexive verbs & si', ro:'mi chiamo, si mangia'},
+  {id:'piac', name:'piacere',              ro:'mi piace, mi piacciono'},
+  {id:'prep', name:'Prepositions',         ro:'di, a, da, in, per'},
+  {id:'past', name:'Past tenses',          ro:'ho parlato, parlavo'},
+  {id:'fut',  name:'Future',               ro:'parlerò'},
+  {id:'imp',  name:'Imperative',           ro:'parla! non parlare!'},
+  {id:'cond', name:'Conditional',          ro:'vorrei, parlerei'},
+  {id:'comp', name:'Comparison',           ro:'più alto di, il migliore'},
+  {id:'rel',  name:'Relative pronouns',    ro:'che, cui, chi'},
+  {id:'subj', name:'Subjunctive',          ro:'penso che sia'},
+];
+const R = (t,label,desc,lv)=>({t,label,desc,lv});
 const RULES = {
-  'pres-forms':R('pres','Present tense','parlo, parli, parla, parliamo, parlate, parlano'),
-  'past-pp':R('past','Passato prossimo','avere or essere + participle: ho parlato, sono andato / andata'),
-  'past-imperf':R('past','Imperfetto','parlavo, parlavi, parlava, parlavamo, parlavate, parlavano'),
-  'fut-forms':R('fut','Futuro semplice','parlerò, parlerai, parlerà, parleremo, parlerete, parleranno'),
-  'cond-forms':R('cond','Condizionale presente','parlerei, parleresti, parlerebbe, parleremmo, parlereste, parlerebbero'),
-  'subj-forms':R('subj','Congiuntivo presente','che parli, che parliamo, che parliate, che parlino'),
-  'imp-forms':R('imp','Imperativo','parla! parlate! non parlare! non parlate!'),
-  'noun-plural':R('art','Plurals','libro → libri, casa → case, problema → problemi; invariable città, re, caffè, foto; uomo → uomini, uovo → le uova'),
-  'noun-art':R('art','The definite article',"il / i, lo / gli (before s + consonant, z, gn, ps, x, y), l' / gli before a vowel; la / le, l' before a vowel"),
-  'noun-prep':R('art','Preposition + article','di, a, da, in, su join the article: del, allo, dall\', nella, sugli, delle'),
+  // Nouns, numbers & adjectives
+  'noun-gender':R('art','Gender','-o masculine, -a feminine, -e either (il pane, la notte); il problema, la mano','A1'),
+  'noun-plural':R('art','Plurals','libro → libri, casa → case, problema → problemi; invariable città, re, caffè, foto; uomo → uomini, uovo → le uova','A1'),
+  'noun-art':R('art','The definite article',"il / i, lo / gli (before s + consonant, z, gn, ps, x, y), l' / gli before a vowel; la / le, l' before a vowel",'A1'),
+  'art-indef':R('art','The indefinite article',"un libro, un amico, uno studente, una casa, un'amica (apostrophe only for feminine)",'A1'),
+  'noun-prep':R('art','Preposition + article',"di, a, da, in, su join the article: del, allo, dall', nella, sugli, delle",'A2'),
+  'art-partitive':R('art','some: del, dei, delle',"del pane, dell'acqua, dei libri, degli amici, delle mele",'A2'),
+  'adj-agree':R('adj','Adjective agreement','rosso / rossa / rossi / rosse, grande / grandi; ragazzi e ragazze simpatici','A1'),
+  'adj-plural':R('adj','Tricky adjective plurals','bianco → bianchi, simpatico → simpatici, lungo → lunghi; blu, rosa, viola never change','A2'),
+  'adj-bello':R('adj','bello and buono before the noun',"bel ragazzo, bello zaino, bell'uomo, bei, begli, belle; buon giorno, buona sera",'A2'),
+  'num-card':R('num','Numbers','uno … venti, ventuno, ventotto (vowel dropped), cento, mille, duemila','A1'),
+  'num-time':R('num','Telling the time',"Che ore sono? Sono le tre. È l'una. È mezzogiorno. alle otto, alle otto e mezza",'A1'),
+  'num-dates':R('num','Dates and days','il primo maggio, il 2 giugno, nel 2024; lunedì, il lunedì; months and days in lower case','A1'),
+  'comp-more':R('comp','più / meno … di / che','Marco è più alto di Luca; più bello che utile; meno caro del treno','A2'),
+  'comp-equal':R('comp','as … as','(tanto) … quanto, (così) … come: È alto come suo padre.','A2'),
+  'comp-super':R('comp','The most, -issimo','il più alto della classe, la più bella; bellissimo, carissima','A2'),
+  'comp-irreg':R('comp','migliore, meglio','migliore / peggiore (adjective) vs meglio / peggio (adverb); maggiore, minore','B1'),
+  // Verbs
+  'pres-forms':R('pres','Present tense','parlo, parli, parla, parliamo, parlate, parlano','A1'),
+  'pres-essere':R('pres','essere and avere','sono, sei, è, siamo, siete, sono; ho, hai, ha, abbiamo, avete, hanno','A1'),
+  'pres-avere':R('pres','avere where English uses "be"',"ho fame, ho freddo, ho ragione, ho vent'anni, ho bisogno di (not sono freddo)",'A1'),
+  'pres-irreg':R('pres','Irregular present','vado, faccio, vengo, do, sto, esco, dico, bevo','A1'),
+  'pres-isc':R('pres','Verbs with -isc-','capisco, finisci, preferisce, capiscono, but capiamo, capite','A1'),
+  'pres-stare':R('pres','stare + gerund','sto mangiando, stai leggendo, stanno partendo (right now)','A2'),
+  'pres-da':R('pres','Present + da for "have been"','Studio italiano da due anni. Abito qui da maggio.','A2'),
+  'modal-forms':R('modal','potere, volere, dovere','posso, voglio, devo + infinitive: Posso entrare? Devo lavorare.','A1'),
+  'modal-sapere':R('modal','sapere, potere, conoscere','So nuotare (skill) vs Posso nuotare (allowed); so che…, conosco Marco, conosco Roma','A2'),
+  'refl-pres':R('refl','Reflexive verbs','mi chiamo, ti alzi, si veste, ci laviamo, vi sedete, si svegliano','A1'),
+  'refl-past':R('refl','Reflexive verbs in the past','essere + agreement: mi sono alzato / alzata, ci siamo visti','A2'),
+  'refl-si':R('refl','si impersonal and passive','Si mangia bene qui. Si vendono case. Come si dice…?','B1'),
+  'piac-pres':R('piac','mi piace, mi piacciono','the liked thing is the subject: mi piace il caffè, mi piacciono i libri, mi piace leggere','A1'),
+  'piac-who':R('piac','Who likes it','a Marco piace, gli piace, le piace, a me piace; Ti piaccio? mi manca, mi serve','A2'),
+  'piac-past':R('piac','piacere in the past','essere + agreement: mi è piaciuto il film, mi è piaciuta la pizza, mi sono piaciuti','A2'),
+  'past-pp':R('past','Passato prossimo','avere or essere + participle: ho parlato, sono andato / andata','A2'),
+  'past-aux':R('past','avere or essere','essere for going, coming, staying and changing (andare, venire, restare, nascere, diventare); avere for most others','A2'),
+  'past-agree':R('past','Agreement with essere','the participle agrees with the subject: Maria è partita, siamo arrivati, le ragazze sono uscite','A2'),
+  'past-irreg':R('past','Irregular participles','fatto, detto, visto, preso, messo, scritto, letto, venuto, stato, aperto','A2'),
+  'past-imperf':R('past','Imperfetto','parlavo, parlavi, parlava, parlavamo, parlavate, parlavano','A2'),
+  'past-vs':R('past','Passato prossimo or imperfetto','one finished event vs background, habit, description: Leggevo quando è arrivato.','A2'),
+  'past-obj':R('past','Agreement with lo, la, li, le',"L'ho vista. Li ho comprati. Le ho invitate. Ne ho mangiati due.",'B1'),
+  'past-trap':R('past','Trapassato prossimo','avevo già mangiato, ero già uscito (before another past event)','B1'),
+  'fut-forms':R('fut','Futuro semplice','parlerò, parlerai, parlerà, parleremo, parlerete, parleranno','A2'),
+  'fut-irreg':R('fut','Irregular future','sarò, avrò, andrò, farò, verrò, vorrò, potrò, dovrò, berrò','A2'),
+  'fut-prob':R('fut','Future for guesses and after quando','Sarà a casa. Avrà trent\'anni. Quando arriverò, ti chiamo.','B1'),
+  'imp-forms':R('imp','Imperativo','parla! parlate! non parlare! non parlate!','A2'),
+  'imp-irreg':R('imp','Irregular imperatives',"va', fa', da', sta', di'; sii, abbi; vieni, esci",'A2'),
+  'imp-pron':R('imp','Imperative with pronouns',"pronouns join it: dimmi, fallo, dammelo, alzati; non farlo / non lo fare",'B1'),
+  'imp-lei':R('imp','Formal imperative (Lei)','venga, scusi, prenda, mi dica, si accomodi','B1'),
+  'cond-polite':R('cond','vorrei and polite requests','vorrei, potrei, mi piacerebbe; Potrebbe aiutarmi? dovresti (advice)','A2'),
+  'cond-forms':R('cond','Condizionale presente','parlerei, parleresti, parlerebbe, parleremmo, parlereste, parlerebbero','B1'),
+  'cond-past':R('cond','Condizionale passato','avrei voluto, sarei venuto; Ha detto che sarebbe venuto (future in the past)','B1'),
+  'subj-forms':R('subj','Congiuntivo presente','che parli, che parliamo, che parliate, che parlino','B1'),
+  'subj-irreg':R('subj','Irregular congiuntivo','sia, abbia, vada, faccia, venga, possa, voglia, debba, sappia','B1'),
+  'subj-opinion':R('subj','Opinion and doubt','penso che, credo che, mi sembra che, non sono sicuro che + congiuntivo','B1'),
+  'subj-wish':R('subj','Wishes, feelings, necessity','voglio che, spero che, ho paura che, è importante che, bisogna che + congiuntivo','B1'),
+  'subj-conj':R('subj','Conjunctions with the congiuntivo','benché, sebbene, prima che, affinché, a meno che, senza che','B1'),
+  'subj-vs':R('subj','Congiuntivo or not','So che è vero / Penso che sia vero; same subject: Penso di venire (di + infinitive)','B1'),
+  // Pronouns & determiners
+  'pp-subj':R('pp','Subject pronouns','io, tu, lui, lei, noi, voi, loro (usually left out; used for emphasis)','A1'),
+  'pp-lei':R('pp','Formal Lei','third person for "you": Come sta? Lei è italiano? La ringrazio.','A1'),
+  'pp-dir':R('pp','Direct object pronouns','mi, ti, lo, la, ci, vi, li, le before the verb: Lo vedo. La conosco.','A2'),
+  'pp-ind':R('pp','Indirect object pronouns','mi, ti, gli, le, ci, vi, gli: Gli telefono. Le scrivo.','A2'),
+  'pp-strong':R('pp','Stressed pronouns','me, te, lui, lei, noi, voi, loro after prepositions and for emphasis: con me, per te, Chiamo te!','A2'),
+  'pp-inf':R('pp','Pronouns with infinitives and modals','Voglio vederlo / Lo voglio vedere; È difficile capirla.','A2'),
+  'pp-combined':R('pp','Combined pronouns','me lo, te la, ce li, ve le, glielo, gliela, gliene (Glielo do.)','B1'),
+  'poss-art':R('poss','Possessive + article','il mio libro, la mia casa, i miei amici, le mie chiavi, il loro, la loro','A1'),
+  'poss-family':R('poss','Family nouns','mia madre, mio fratello (no article in the singular), but le mie sorelle, la mia mamma, il loro padre','A1'),
+  'poss-pron':R('poss','Possessives on their own','È mio. Il mio è rosso. un mio amico, a casa mia','A2'),
+  'dem-questo':R('dem','questo','questo, questa, questi, queste; quest\'anno; Questo è mio.','A1'),
+  'dem-quello':R('dem','quello',"like the article: quel libro, quello zaino, quell'albero, quei, quegli, quelle; on its own quello, quella",'A2'),
+  'qw-basic':R('qw','Question words','chi, che cosa / cosa, dove, quando, come, perché, quale / qual è, quanto / quanti / quante','A1'),
+  'qw-prep':R('qw','Questions with prepositions','di dove sei, con chi, a che ora, da quanto tempo, di chi è','A2'),
+  'neg-non':R('neg','non','non before the verb and its pronouns: Non lo so. Non mi piace.','A1'),
+  'neg-words':R('neg','niente, nessuno, mai','double negation: Non vedo nessuno. Non ho mai visto… Non c\'è niente. nessun libro, nessuna idea; non… più','A2'),
+  'ci-ce':R('cine',"c'è, ci sono","c'è un problema, ci sono due bar; Che cosa c'è?",'A1'),
+  'ci-place':R('cine','ci = there','Ci vado domani. Ci sono stato. Ci abito da anni.','A2'),
+  'ne-quant':R('cine','ne = of it, of them','Ne voglio due. Quanti ne hai? Ne ho mangiati tre.','A2'),
+  'ci-ne-idioms':R('cine','ci and ne in set phrases','ci vuole, ci metto un\'ora, ci penso io, ne parliamo, me ne vado, non ne posso più','B1'),
+  'rel-che':R('rel','che','subject and object: il libro che leggo, la ragazza che parla','A2'),
+  'rel-cui':R('rel','preposition + cui','la città in cui vivo, l\'amico con cui parlo, il motivo per cui','B1'),
+  'rel-chi':R('rel','chi, quello che','Chi cerca trova. Non capisco quello che dici. Fa ciò che vuole.','B1'),
+  // Linking words
+  'prep-di-a':R('prep','di and a','Sono di Roma. Vado a Milano, a casa, a scuola; il libro di Marco','A1'),
+  'prep-in':R('prep','in','countries, regions, rooms, transport: in Italia, in Toscana, in cucina, in treno','A1'),
+  'prep-da':R('prep','da','from, at someone\'s, since: Vengo da Napoli. Vado dal medico. Abito qui da un anno.','A2'),
+  'prep-time':R('prep','per, fra, fa','Ho lavorato per due ore. Parto fra due giorni. Sono arrivato due giorni fa.','A2'),
+  'prep-verb':R('prep','Verbs + a / di','comincio a, provo a, continuo a; finisco di, cerco di, decido di + infinitive','B1'),
 };
 const SHEETS = {};
 const VOCAB = [   // themes (the word lists come with item 22)
@@ -1015,7 +1112,7 @@ const NOUN_OWNED = new Set(['cane','gatto','cavallo','casa','appartamento','stan
 const SCENARIOS = [];
 const LS_FALLBACK = {};
 const WRITE_TASKS = [];
-const DAILY_GROUPS = [['pres','past','fut','cond','subj','imp']];
+const DAILY_GROUPS = GROUPS.map(g=>g.ids);
 const ARTICLE_RULES = [];
 const BADGES = [
   {id:'first', ro:'Il primo passo', en:'Finish your first daily set', test:c=>c.completed>=1},
