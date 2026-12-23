@@ -1,0 +1,13 @@
+NOTE braccio: plural from the headword: braccia f
+NOTE stomaco: pl has variants stomaci / stomachi (first is the answer, others accepted)
+CHECK riso: 2 entries with different forms; chose m pl=risi for "rice" (rice)
+CHECK banana: 2 entries with different forms; chose f pl=banane for "banana" (banana (fruit))
+NOTE pomodoro: pl has variants pomodori / pomidoro / pomidori (first is the answer, others accepted)
+NOTE bar: no plural listed; a foreign word ending in a consonant, taken as invariable
+NOTE fuoco: pl has variants fuochi / fuocora (first is the answer, others accepted)
+CHECK auto: 3 entries with different forms; chose f pl=auto for "car" (clipping of automobile: car)
+CHECK moto: 2 entries with different forms; chose f pl=moto for "motorbike" (clipping of motocicletta; motorcycle)
+NOTE valigia: pl has variants valigie / valige (first is the answer, others accepted)
+CHECK fine: 2 entries with different forms; chose f pl=fini for "end" (end)
+CHECK tema: 2 entries with different forms; chose m pl=temi for "theme, essay" (theme, subject)
+CHECK radio: 3 entries with different forms; chose f pl=radio for "radio" (radio)
