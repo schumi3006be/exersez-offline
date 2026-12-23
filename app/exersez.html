@@ -1593,12 +1593,13 @@ function startSession(opts){
 function useFallback(msg){
   if(S.kind==='daily'){ const miss=S.items.map((x,i)=>x?-1:i).filter(i=>i>=0); return fillDailyFallback(S,miss) }
   const o=S.opts; let pool;
-  if(S.kind==='vocab'){ pool=FALLBACK_VOCAB.filter(x=>!o.theme||x.theme===o.theme); if(pool.length<3)pool=FALLBACK_VOCAB }
+  if(S.kind==='vocab'){ pool=FALLBACK_VOCAB.filter(x=>!o.theme||x.theme===o.theme); if(pool.length<3)pool=FALLBACK_VOCAB; pool=shuffle(pool).slice(0,10) }
   else if(S.kind==='drill'){ pool=VERBS.length?verbItems(o.tense,S.total||5):FALLBACK_DRILL.filter(x=>!o.tense||x.tense===o.tense); if(!pool.length)pool=FALLBACK_DRILL }
   else { const topics=o.topics||TOPICS.map(t=>t.id); pool=FALLBACK.filter(x=>x.rules.some(k=>topics.includes(RULES[k].t))); if(pool.length<4)pool=FALLBACK; pool=bankPick(pool,o.rules||pickRules(topics,o.mixed?7:5),S.total) }
   const keep=S.kind==='vocab'?S.items.filter(x=>x&&x.ctxCard):[];
   S.items=keep.concat(shuffle(pool).map(x=>JSON.parse(JSON.stringify(x))));
   if(S.kind==='drill')S.items.forEach(validDrill); else if(S.kind==='vocab')S.items.forEach(x=>x.ctxCard||validVocab(x,x.theme));
+  const con=o.contrast&&contrastById(o.contrast); if(con)S.items.forEach(x=>contrastItem(x,con));   // counted on the Contrasts screen
   S.total=S.items.length; S.genDone=true; S.offline=sampleFn?msg:''; S.idx=0; S.answered=false;
   render();
 }
@@ -2928,7 +2929,7 @@ async function lsCheck(t){
 }
 async function lsGenerate(t){
   const R=LST; t.loading=true; t.error=null;
-  if(!sampleFn){ t.data=JSON.parse(JSON.stringify(LS_FALLBACK[t.kind])); t.builtIn=true; t.loading=false; return }
+  if(!sampleFn){ t.data=JSON.parse(JSON.stringify(LS_FALLBACK[t.kind])); t.builtIn=true; t.loading=false; if(view==='listen'&&lsCur()===t)render(); return }
   try{
     const r=await sampleFn.json(listenPrompt(t.kind,R.level,(P.listen.titles||[]).slice(-8)),{cache:false,signal:R.ctl.signal});
     if(LST!==R)return;
@@ -3993,7 +3994,7 @@ function fillDailyFallback(sess,miss){
   const take=s=>{ const isW=s.block==='words'&&FALLBACK_VOCAB.length; if(isW){ if(!vp.length)vp=shuffle(FALLBACK_VOCAB); return vp.shift() }
     if(!gp.length)gp=shuffle(FALLBACK); const r=s.rules||[], has=x=>(x.rules||[]).some(k=>r.includes(k));
     let i=gp.findIndex(x=>has(x)&&x.type===s.type); if(i<0)i=gp.findIndex(has); return gp.splice(Math.max(0,i),1)[0] };
-  miss.forEach((i)=>{ const x=JSON.parse(JSON.stringify(take(D.plan[i]))); x.block=D.plan[i].block; if(x.type==='conj')validDrill(x); sess.items[i]=x; D.items[i]=cleanItem(x) });
+  miss.forEach((i)=>{ const x=JSON.parse(JSON.stringify(take(D.plan[i]))); x.block=D.plan[i].block; if(D.plan[i].contrast)x.contrast=D.plan[i].contrast; if(x.type==='conj')validDrill(x); sess.items[i]=x; D.items[i]=cleanItem(x) });
   save();
   sess.offline=!sampleFn?'':sampleFn?'Claude couldn\'t write these exercises just now, so here are built-in examples instead.':'Fresh daily exercises need Claude, which isn\'t available on this page right now. Here are built-in examples instead.';
   sess.genDone=true; render();

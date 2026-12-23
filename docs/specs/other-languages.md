@@ -380,7 +380,18 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     gap prompt has one `___`. Test: `tests/italian-bank.test.js` (every rule ≥ 8 items, all pass `validGrammar()`;
     three topic sessions and a daily set answered right on screen; 24 answers and slips; screenshots
     `tests/out/italian-bank-*`). Not native-checked (item 27).
-24. **Contrasts, vocab themes, write tasks, scenarios, Listen texts** for Italian. (M)
+24. ✓ **Contrasts, vocab themes, write tasks, scenarios, Listen texts** for Italian. (M)
+    *Built 23 Dec 2026:* the Italian pack now has 8 `CONTRASTS` (passato prossimo / imperfetto, avere / essere in the
+    past, essere / avere for "be", congiuntivo / indicativo, di / da, ci / ne, lo / gli, che / cui), 13 `VOCAB` themes
+    (the noun themes' ids) with 78 built-in word items, 6 per theme (`FALLBACK_VOCAB`, written with `VM`/`VI`/`VW`/`VG`
+    above the list: meaning, Italian, write it, gap), 16 `WRITE_TASKS`, 8 `SCENARIOS` (the Romanian ids, so the icons
+    match), the 3 Listen built-ins (`LS_FALLBACK`: a delayed train at Roma Termini, Giulia's voicemail, at the
+    chemist's) and 6 more badges (Romanian's, without article20: Italian has no `ARTICLE_RULES`). Engine, offline
+    only: a vocab session takes 10 built-in items (before: the whole list); built-in items in a contrast session or a
+    daily contrast slot now count for their pair on the Contrasts screen; a Listen round on built-ins now draws its
+    texts (before, it stayed on "Writing a announcement…"). Test: `tests/italian-content.test.js` (contrast session,
+    theme and mixed vocab sessions, daily word and contrast slots, a Listen round played; screenshots
+    `tests/out/italian-content-*`). Not native-checked (item 27).
 25. ✓ **Accent and apostrophe rules** in the Italian pack (item 5), with a test table of real learner slips. (S)
     *Built 23 Dec 2026:* the Italian `LANG` now has the agreed rule set (research note §3). `pairs`: è/e, sì/si, là/la,
     lì/li, dà/da, né/ne, sé/se, tè/te, dì/di, papà/papa, plus every VERBS form whose final accent is the ending
