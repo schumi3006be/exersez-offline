@@ -66,7 +66,7 @@ This is **Exersez offline**, a copy of the Exersez repository (`schumi3006be/exe
 - **Grader examples:** edit `data/ro/feedback-examples.txt`, then `node scripts/build-examples.js` (validates every example; `--check` only validates).
 - **Dictionary and verb tables:** per-language rules in `scripts/lang/<code>.js` (both scripts take `--lang`, default `ro`). Once, `NODE_USE_ENV_PROXY=1 node scripts/fetch-wiktionary.js` (streams kaikki.org's Romanian dump, ~430 MB, into `data/ro/cache/ro-wikt.jsonl`) and download the frequency list to `data/ro/cache/ro_50k.txt` (URL at the top of `scripts/build-dict.js`); then `node scripts/build-dict.js` (`--size`, `--verbs`). Check `data/ro/dict-report.txt`. Verbs that are impersonal or nearly always reflexive are in `drillSkip` (`scripts/lang/ro.js`).
 - **Site:** `node scripts/build-site.js`, then serve `site/` (e.g. `python3 -m http.server -d site`) to try the install and offline mode.
-- **Noun data:** `NODE_USE_ENV_PROXY=1 node scripts/build-nouns.js` (needs kaikki.org; `--offline` uses `data/ro/cache/`). Check `data/ro/nouns-report.txt` after a rebuild.
+- **Noun data:** `NODE_USE_ENV_PROXY=1 node scripts/build-nouns.js [--lang ro]` (row layout from the pack's `LANG.nouns`, cell tags `nounCells` in `scripts/lang/<code>.js`) (needs kaikki.org; `--offline` uses `data/ro/cache/`). Check `data/ro/nouns-report.txt` after a rebuild.
 
 - **Pack check:** `node scripts/check-pack.js --lang ro` (also in `npm test`): rule keys, built-in answers vs `compare()`, options, tiles, contrasts, sheets; `--pack file` checks another file.
 - **Syntax check:** `npm run check`

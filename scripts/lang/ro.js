@@ -7,6 +7,17 @@ module.exports = {
   letters: 'a-zăâîșț',                  // lower-case letters of a word (forms with other letters are dropped)
   badTags: ['Cyrillic', 'Moldavian'],   // form tags to drop on top of the shared ones (old scripts, spelling variants)
   dictVar: 'RO_DICT',                   // the global app/lang/ro/dict.js sets
+  // scripts/build-nouns.js (item 17): Wiktionary table tags of the singular and of each cell in LANG.nouns.fields.
+  nounLetters: 'a-zăâîșțéèü',           // letters of a noun table form (a few loanwords keep é, è, ü)
+  nounCells: {
+    sg:    ['nominative', 'indefinite', 'singular'],
+    pl:    ['nominative', 'indefinite', 'plural'],
+    def:   ['nominative', 'definite', 'singular'],
+    defpl: ['nominative', 'definite', 'plural'],
+    gd:    ['genitive', 'definite', 'singular'],
+    gdpl:  ['genitive', 'definite', 'plural'],
+    igd:   ['genitive', 'indefinite', 'singular'],   // bare form after unei/unui
+  },
   // Old or wrong code points in the frequency list → the standard ones (cedilla → comma below).
   fix: s => s.replace(/ş/g, 'ș').replace(/Ş/g, 'Ș').replace(/ţ/g, 'ț').replace(/Ţ/g, 'Ț'),
   formPrefix: /^(să|nu|a) /,            // words a dump form starts with that aren't part of it ("să meargă" → meargă)

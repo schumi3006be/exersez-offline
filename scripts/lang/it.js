@@ -8,6 +8,7 @@ module.exports = {
   letters: 'a-zàèéìíîòóùú',
   badTags: [],
   dictVar: 'EXERSEZ_DICT',
+  nounCells: { pl: ['plural'] },        // entries list only the plural; the lemma is the singular (first try, Phase 4)
   fix: s => s,
   formPrefix: /^(che|non) /,
   auxVerbs: /^$/,

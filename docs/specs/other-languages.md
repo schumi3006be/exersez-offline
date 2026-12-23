@@ -243,7 +243,7 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 
 ### Phase 3 – tools that build a new language
 
-16. **`fetch-wiktionary.js --lang`** (kaikki URL by language name) and **`build-dict.js --lang`**: language name,
+16. ✓ **`fetch-wiktionary.js --lang`** (kaikki URL by language name) and **`build-dict.js --lang`**: language name,
     output paths and the Romanian-only parts (`fix()` cedillas, `nounForms()` guessing articled forms,
     `DRILL_SKIP`, tense tag mapping) moved into a per-language config `scripts/lang/<code>.js`. (L)
     *Built 23 Dec 2026:* `scripts/lang/ro.js` holds `wiktName` (kaikki URL), `letters`, `badTags`, `dictVar`, `fix`,
@@ -256,7 +256,15 @@ Each open item in phases 1–3 carries an estimate. How they were made:
     verb tables built (not committed). Still to do in Phase 4, as the research note says: stress marks in forms
     (sóno, hò), elided words (un, quel, aver) counted as missing, folded frequency counting.
     *Usage estimate:* ~7.8M tokens (~1.34M weighted, ~40 tool calls) ≈ **2.8% of a week** in a fresh session.
-17. **`build-nouns.js --lang`** with the pack's table shape and `data/<code>/nouns-core.txt`. (M)
+17. ✓ **`build-nouns.js --lang`** with the pack's table shape and `data/<code>/nouns-core.txt`. (M)
+    *Built 23 Dec 2026:* `--lang <code>` (default `ro`) reads `data/<code>/nouns-core.txt`, writes `data/<code>/`
+    `nouns.json`/`nouns-report.txt` and the pack's NOUNS block. The row layout and genders come from the pack itself
+    (`LANG.nouns.fields`/`genders`, read by running `app/lang/<code>/pack.js` in a `vm` sandbox); each cell's
+    Wiktionary tags and the allowed letters are in `scripts/lang/<code>.js` (`nounCells`, `nounLetters`; `sg` optional,
+    for dumps that list only plurals); kaikki URL from `wiktName`. Romanian refetched and rebuilt: pack and report
+    byte-identical, `nouns.json` the same apart from its build date. Italian tried with a throwaway pack
+    (`fields:[g,gloss,theme,pl]`) and 5 words: libro/libri, casa/case, uomo/uomini, mano/mani right; invariable
+    città skipped (no plural form in the dump; Phase 4).
     *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **1.2% of a week** in a fresh session.
 18. ✓ **Per-language data folders**: `data/<code>/…` (core lists, reports, exercise bank sources); Romanian's files
     move to `data/ro/`. (S)
