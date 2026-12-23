@@ -37,6 +37,12 @@ const { chromium, APP, OUT } = require('./helpers');
   if (info.thin.length) errs.push('themes with fewer than 3 word items: ' + info.thin);
   if (info.write < 10 || info.sc < 6) errs.push('write tasks or scenarios missing');
   if (info.ls.some(x => !x)) errs.push('Listen built-ins missing or invalid');
+  // AI prompts for Listen name the pack's language; the loading line says "an announcement"
+  const pr = await p.evaluate(() => { startListen(); const t = lsCur(), was = t.loading; t.loading = true; const h = listenHTML(); t.loading = was;
+    return { a: listenPrompt('announce', 'B1', []) + listenPrompt('dialogue', 'A2', []), c: lsCheckPrompt(LS_FALLBACK.announce), h } });
+  if (/Romanian|păi|patru/.test(pr.a + pr.c) || !/Write an Italian listening/.test(pr.a)) errs.push('Listen prompt not in Italian: ' + ((pr.a + pr.c).match(/.{30}(Romanian|păi|patru).{30}/) || [pr.a.slice(0, 80)])[0]);
+  if (!/Check an Italian listening/.test(pr.c)) errs.push('Listen check prompt not in Italian');
+  if (!/Writing an announcement/.test(pr.h)) errs.push('loading line: ' + (pr.h.match(/Writing[^<]*/) || [''])[0]);
 
   // a contrast session on built-ins: items from the pair's rules, answered right, counted for the pair
   const con = await p.evaluate(async () => {

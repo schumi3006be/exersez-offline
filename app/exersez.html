@@ -2847,25 +2847,27 @@ const LS_PLAYS=2, LS_SLOWS=1, LS_TF=[['true','True'],['false','False'],['not sai
 let LST=null;    // round {texts:[{kind, loading, error, data, plays, slows, heard, qOpen, done, ev}], i, level, ctl, over}
 let LAUD=null;   // {t, i, only, playing, tok, rate, cover:Set}
 let LTOK=0;
+const aAn=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;   // "an Italian", "an announcement"
 function listenPrompt(kind,level,avoid){
+  const ro=LANG.code==='ro';
   const what={announce:'a public announcement (railway station, airport, supermarket, museum, bus or ferry): one speaker, with concrete details such as times, platform or gate numbers, prices, delays or opening hours',
     voicemail:'a voicemail message left for the listener (a friend changing plans, a doctor\'s surgery, a landlord, a delivery, a colleague): one speaker, a reason for calling, something that changed and something the listener should do',
     dialogue:'a short conversation between two people in an everyday place (café, pharmacy, ticket office, hotel reception, market, neighbours, a shop)'}[kind];
-  return `Write a Romanian listening text for an adult learner at level ${level} who speaks English and German. Text-to-speech reads it aloud; the learner does not see it.
+  return `Write ${aAn(LANG.name)} listening text for an adult learner at level ${level} who speaks English and German. Text-to-speech reads it aloud; the learner does not see it.
 Text: ${what}. Setting: Romania.
-Length: ${level==='A2'?'5–7 short sentences, very common words, mostly present tense and the perfect compus':'8–11 sentences of natural speech, with a few fillers (păi, deci, adică, mă rog) and contractions (n-am, mi-a zis), mixed tenses'}. Write numbers as words, the way they are said (e.g. "la ora paisprezece și treizeci", "douăzeci și cinci de lei"). Correct diacritics.
+Length: ${level==='A2'?'5–7 short sentences, very common words, mostly present tense and the '+(ro?'perfect compus':'most common past tense'):'8–11 sentences of natural speech, with a few '+(ro?'fillers (păi, deci, adică, mă rog) and contractions (n-am, mi-a zis)':'everyday fillers and contractions')+', mixed tenses'}. Write numbers as words, the way they are said'+(ro?' (e.g. "la ora paisprezece și treizeci", "douăzeci și cinci de lei")':'')+'. Correct accents and diacritics.
 ${avoid.length?'Do not reuse these earlier situations: '+avoid.join('; ')+'.':''}
-Speakers: ${kind==='dialogue'?'two, a woman and a man, with Romanian first names':'one'}. Each line is one or two sentences by one speaker.
+Speakers: ${kind==='dialogue'?'two, a woman and a man, with ${LANG.name} first names':'one'}. Each line is one or two sentences by one speaker.
 
 Then the questions, in English:
 - 1 "gist" question about the main point (why the call, what the announcement is about, what they decide), 4 options.
 - 2 "detail" questions about concrete facts (a number, time, place, name, what someone must do), 4 options each.
 - 2 "tf" statements whose answer is "true", "false" or "not said"; at least one of them is "false" or "not said". Use "not said" only when the text says nothing about it either way.
-${kind==='dialogue'?'':'- 1 "form" with 2–3 short fields to fill in from the text (e.g. Platform, New time, Price, Day), each with every accepted answer: the Romanian words and, for numbers and times, digits too (e.g. ["4","patru"], ["14:30","14.30","paisprezece și treizeci"]).\n'}Each question has "line": the 0-based index of the line with the answer (for "false" and "not said", the line it is checked against).
+${kind==='dialogue'?'':'- 1 "form" with 2–3 short fields to fill in from the text (e.g. Platform, New time, Price, Day), each with every accepted answer: the '+LANG.name+' words and, for numbers and times, digits too (e.g. ["4","'+(ro?'patru':'four in '+LANG.name)+'"], ["14:30","14.30","'+(ro?'paisprezece și treizeci':'the time in words')+'"]).\n'}Each question has "line": the 0-based index of the line with the answer (for "false" and "not said", the line it is checked against).
 "options" never give the answer away by being longer or more specific than the others.
 
 Reply with only this JSON:
-{"title":"short English title","situation":"one short English sentence that sets the scene without giving any answer","speakers":[{"name":"…","gender":"f"}],"lines":[{"sp":0,"ro":"…"}],"questions":[{"type":"gist","q":"…","options":["…","…","…","…"],"answer":"…","line":0},{"type":"tf","q":"…","answer":"not said","line":2},{"type":"form","q":"Fill in the details","fields":[{"label":"Platform","answers":["4","patru"]}],"line":1}]}`;
+{"title":"short English title","situation":"one short English sentence that sets the scene without giving any answer","speakers":[{"name":"…","gender":"f"}],"lines":[{"sp":0,"ro":"…"}],"questions":[{"type":"gist","q":"…","options":["…","…","…","…"],"answer":"…","line":0},{"type":"tf","q":"…","answer":"not said","line":2},{"type":"form","q":"Fill in the details","fields":[{"label":"Platform","answers":["4","${ro?'patru':'…'}"]}],"line":1}]}`;
 }
 function validListen(r){
   if(!r||typeof r!=='object'||!Array.isArray(r.lines)||!Array.isArray(r.questions))return null;
@@ -2898,7 +2900,7 @@ function validListen(r){
 // Answer-key check for a listening text: from the transcript alone, is each answer right (and "not said" really not said)?
 function lsCheckPrompt(d){
   const view=q=>{const o={type:q.type,q:q.q}; if(q.options){o.options=q.options; o.answer=q.answer} if(q.type==='tf')o.answer=q.answer; if(q.fields)o.fields=q.fields; return o};
-  return `Check a Romanian listening exercise before a learner (level A2–B1) hears it. The learner only hears the transcript.
+  return `Check ${aAn(LANG.name)} listening exercise before a learner (level A2–B1) hears it. The learner only hears the transcript.
 Transcript:
 ${d.lines.map((l,i)=>`${i}. ${d.speakers[l.sp].name}: ${l.ro}`).join('\n')}
 
@@ -3039,7 +3041,7 @@ function listenHTML(){
       <div class="row"><button class="btn primary" data-act="lsStart" style="text-align:center;flex:1">Another round</button><button class="btn secondary" data-act="tab" data-v="talk" style="text-align:center;flex:1">Done</button></div></div></div>`;
   }
   const t=lsCur(), kind=LS_KINDS[R.i][1];
-  if(t.loading)return `<div class="stack">${back}<div class="card loading"><div class="spinner"></div><p class="instr">Writing a ${kind.toLowerCase()}…</p><p class="muted">Usually 10–30 seconds.</p></div></div>`;
+  if(t.loading)return `<div class="stack">${back}<div class="card loading"><div class="spinner"></div><p class="instr">Writing ${aAn(kind.toLowerCase())}…</p><p class="muted">Usually 10–30 seconds.</p></div></div>`;
   if(t.error)return `<div class="stack">${back}<div class="card"><p>${esc(errorCopy(t.error))}</p><div class="row"><button class="btn small primary" data-act="lsRetry">Try again</button><button class="btn small secondary" data-act="lsBuiltIn">Use a built-in text</button></div></div></div>`;
   const d=t.data, qs=d.questions, gist=qs[0], rest=qs.slice(1), all=qs.every(lsAnswered);
   return `<div class="stack listen">${back}
