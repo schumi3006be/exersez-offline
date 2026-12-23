@@ -1897,7 +1897,7 @@ document.addEventListener('change',e=>{
 });
 function rulesHTML(){
   return `<div class="stack"><div class="sbar"><button class="quit" data-act="tab" data-v="practice">‹ Practice</button></div><h2 class="h2">Rules</h2>
-  ${GROUPS.map(g=>`<div class="label" style="margin-top:4px">${esc(g.name)}</div>`+g.ids.map(id=>{const t=topicById(id); return `<details class="sheet" id="sheet-${t.id}"><summary>${esc(t.name)}</summary><div class="sheetbody">${SHEETS[t.id]}
+  ${GROUPS.map(g=>`<div class="label" style="margin-top:4px">${esc(g.name)}</div>`+g.ids.map(id=>{const t=topicById(id); return `<details class="sheet" id="sheet-${t.id}"><summary>${esc(t.name)}</summary><div class="sheetbody">${SHEETS[t.id]||''}
     <button class="btn small primary" data-act="topic" data-t="${t.id}">Practise ${esc(t.name.toLowerCase())}</button></div></details>`}).join('')).join('')}${nounSourceHTML()}</div>`;
 }
 function dotsHTML(){
@@ -3649,7 +3649,7 @@ function stuckCard(){
   return `<div class="stuck"><p class="label">Stuck on a rule?</p><p><b>${esc(RULES[k].label)}</b> (${esc(topicById(RULES[k].t).name)}): ${r.correct} of ${r.seen} right so far. A 2-minute lesson walks you through what goes wrong.</p><div class="row"><button class="btn small primary" data-act="lesson" data-k="${k}">Start lesson</button></div></div>`;
 }
 function lessonPrompt(k){
-  const t=RULES[k].t; const tmp=document.createElement('div'); tmp.innerHTML=SHEETS[t]; const sheet=tmp.textContent.replace(/\s+/g,' ').trim().slice(0,3000);
+  const t=RULES[k].t; const tmp=document.createElement('div'); tmp.innerHTML=SHEETS[t]||''; const sheet=tmp.textContent.replace(/\s+/g,' ').trim().slice(0,3000);
   const mis=P.mistakes.filter(m=>(m.item.rules||[]).includes(k)).slice(-6).map(m=>`- wrote "${m.given}"; correct: "${m.item.type==='conj'?m.item.forms.join(', '):(m.item.ro||m.item.answers&&m.item.answers[0]||'')}"`).join('\n');
   const r=ruleStat(k);
   return `You are a patient Romanian teacher. An adult learner (level A2–B1, speaks English and German) keeps getting one grammar rule wrong: ${r.correct} of ${r.seen} right so far.
@@ -4788,7 +4788,7 @@ document.addEventListener('click',e=>{
     const anchor=b.closest('.fb')||b.closest('.corr')||b.closest('.card');
     let box=document.getElementById('inlineSheet'); if(box){box.remove(); return}
     box=document.createElement('div'); box.id='inlineSheet'; box.className='card'; box.style.marginTop='4px';
-    box.innerHTML=`<p class="label">${esc(topicById(t).name)}</p><div class="sheetbody" style="padding:0">${SHEETS[t]}</div>`;
+    box.innerHTML=`<p class="label">${esc(topicById(t).name)}</p><div class="sheetbody" style="padding:0">${SHEETS[t]||''}</div>`;
     anchor.after(box); box.scrollIntoView({block:'start',behavior:'smooth'});
   }
   else if(a==='mc')doCheck(+b.dataset.i);
