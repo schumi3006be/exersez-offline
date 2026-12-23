@@ -785,8 +785,8 @@ function verbItems(tense,n){
     if(out.length>=n)break;
     const t=tense||tenses[out.length%tenses.length], forms=conjForms(v,t); if(!forms)continue;
     const T=V.tenses[t], rules=[T.rule,...(T.more?T.more(v):[]).filter(k=>RULES[k])];
-    const also=((V.also||{})[v.w]||{})[t];
-    out.push({type:'conj', tense:t, verb:V.inf(v.w), verbEn:V.infEn(v.en), rules, forms, alt:also?also.map(x=>[x]):[], explain:conjExplain(v,t), de:'', src:'table'});
+    const also=((V.also||{})[v.w]||{})[t], alt=T.alt&&T.alt(v)||(also?also.map(x=>[x]):[]);   // T.alt(v): accepted forms per person (Italian andata)
+    out.push({type:'conj', tense:t, verb:V.inf(v.w), verbEn:V.infEn(v.en), rules, forms, alt, explain:conjExplain(v,t), de:'', src:'table'});
   }
   return out;
 }
@@ -3849,7 +3849,7 @@ function buildDailyPlan(tier){
   // 5. Noun forms: built from the noun tables, so they are ready at once
   if(Object.keys(NOUNS).length) LANG.nouns.daily.forEach(k=>plan.push({block:'nouns',noun:k}));
   // 6. Challenge: two weak rules from different topics
-  const w2=weakRules(30).map(x=>x.k); const c1=w2[0]||pick(all); const c2=w2.find(k=>k!==c1&&RULES[k].t!==RULES[c1].t)||pick(all.filter(t=>t!==RULES[c1].t));
+  const w2=weakRules(30).map(x=>x.k); const c1=w2[0]||pick(all); const c2=c1&&(w2.find(k=>k!==c1&&RULES[k].t!==RULES[c1].t)||pick(all.filter(t=>t!==RULES[c1].t)));   // c1 missing: a small pack ran out of rules
   plan.push({block:'challenge',type:'translate',rules:[c1,c2].filter(Boolean)});
   if(tier==='deep') plan.push({block:'write', write:pickWrite()});
   return plan.filter(s=>s.nb||s.noun||s.words||s.newWord||s.write!=null||(s.rules&&s.rules.length&&s.rules.every(Boolean)));

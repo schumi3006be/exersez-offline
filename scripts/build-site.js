@@ -5,7 +5,7 @@
 //   site/sw.js                 caches every file of the site, so it opens without a network after the first visit
 //   site/packs.json            the language packs: code, name, own name, version (hash of its files), files, size
 //   site/lang/<code>/pack.js and dict.js (language packs, not precached: each is cached on choice in its own cache), site/icons/*
-// Usage: node scripts/build-site.js [--app <dir>] [--out <dir>]   (then host site/ on any static host over HTTPS, e.g. GitHub Pages or Netlify)
+// Usage: node scripts/build-site.js [--app <dir>] [--out <dir>] [--drafts]  (--drafts: also packs marked LANG.draft)   (then host site/ on any static host over HTTPS, e.g. GitHub Pages or Netlify)
 const fs=require('fs'), path=require('path'), crypto=require('crypto'), vm=require('vm');
 const arg=n=>{ const i=process.argv.indexOf(n); return i>0?path.resolve(process.argv[i+1]):null };
 const root=path.join(__dirname,'..'), app=arg('--app')||path.join(root,'app'), out=arg('--out')||path.join(root,'site');
@@ -17,10 +17,12 @@ function copyDir(from,to){ fs.mkdirSync(to,{recursive:true}); const files=[];
 const icons=copyDir(path.join(app,'icons'),path.join(out,'icons')).map(f=>'icons/'+f);
 const sha=bufs=>{ const h=crypto.createHash('sha256'); for(const b of bufs)h.update(b); return h.digest('hex').slice(0,12) };
 // Language packs (D4): copied, listed in packs.json, downloaded by the service worker only when chosen.
-const packs=fs.readdirSync(path.join(app,'lang')).sort().map(code=>{
+// A pack with LANG.draft (not checked by a native speaker yet) is left out unless --drafts is given.
+const packLang=code=>{ const win={}; vm.runInNewContext(fs.readFileSync(path.join(app,'lang',code,'pack.js'),'utf8'),{window:win}); return win.EXERSEZ_PACK.LANG };
+const drafts=process.argv.includes('--drafts');
+const packs=fs.readdirSync(path.join(app,'lang')).sort().filter(code=>drafts||!packLang(code).draft).map(code=>{
   const dir=path.join(out,'lang',code), files=copyDir(path.join(app,'lang',code),dir).sort(), bufs=files.map(f=>fs.readFileSync(path.join(dir,f)));
-  const win={}; vm.runInNewContext(bufs[files.indexOf('pack.js')].toString(),{window:win});
-  const L=win.EXERSEZ_PACK.LANG; if(L.code!==code) throw new Error(`lang/${code}/pack.js says its code is ${L.code}`);
+  const L=packLang(code); if(L.code!==code) throw new Error(`lang/${code}/pack.js says its code is ${L.code}`);
   return {code, name:L.name, own:L.own, version:sha(bufs), files, size:bufs.reduce((n,b)=>n+b.length,0)};
 });
 fs.writeFileSync(path.join(out,'packs.json'),JSON.stringify({packs},null,1)+'\n');

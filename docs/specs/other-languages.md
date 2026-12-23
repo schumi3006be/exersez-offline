@@ -299,7 +299,25 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
 - **Double consonants** (*capelli/cappelli*) count as errors only when they make another word.
 - **Spelling rules agreed** 19 Dec 2026: the table in section 3 of the research note is the rule set for item 25.
 
-19. **Dictionary and verb tables** for Italian: run phase 3 tools, check the report. (M)
+19. ✓ **Dictionary and verb tables** for Italian: run phase 3 tools, check the report. (M)
+    *Built 23 Dec 2026:* the Italian pack skeleton `app/lang/it/pack.js` (`LANG` it / Italian / Italiano, `it-IT`,
+    à è é ì ò ù, the apostrophe joins words; verb shape: presente, passato prossimo with a per-verb **avere/essere**
+    column and participle agreement with essere (siamo andati; andata/andate accepted through a new per-tense
+    `alt(v)` hook in `verbItems()`), imperfetto, futuro semplice, condizionale presente, congiuntivo presente (with
+    *che*), imperativo (va', fa', da', sta', dì as second forms); 7 verb rules and 3 vocab themes, every other list
+    empty), the generated VERBS block (400 verbs: essere, avere, andare, fare, potere … in the top ten) and
+    `app/lang/it/dict.js` (10,000 lemmas, 1.4 MB). `LANG.draft:true`: `scripts/build-site.js` leaves draft packs out
+    of `packs.json` and `site/` unless `--drafts`. `scripts/lang/it.js` switches on Italian-only steps in
+    `build-dict.js` (all off for Romanian, whose rebuild is byte-identical): `cleanForm` (stress marks: pàrlo → parlo,
+    và → va, keeps è dà sì più può …), `firstPerCell` (untagged old variants: fare fò, suonare sòno), `mergeAccents`
+    with `keepPlain`/`goodSpelling` (perche/perche' → perché before ranking, but e/è, si/sì … stay apart),
+    `shortOf` (apocopic un, quel, aver, ben, ed count for uno, quello, avere …), `formChain` (andati → andato →
+    andare, written into dict.js), `formOfPos` (sono → the verb essere, not the noun), `headwordFirst` (noi is the
+    pronoun, not a form of noiare), `verbRank:'score'` and `verbGloss`. `data/it/dict-report.txt`: 448 frequent
+    words with no entry, nearly all names and English words; the verbs left out are reflexive or clitic forms
+    (andarsene, farlo). Test: `tests/italian-pack.test.js`. Left for later: verbs with both auxiliaries (finire)
+    take the first listed (avere) only; *sono* also looks up suonare (an old form-of entry); a few junk glosses
+    ("See Category:…").
 20. **Noun list and noun drill** for Italian. (M)
 21. **Curriculum**: groups, topics and rules A1–B1 (aim for ~60–80 rules at first). (L)
 22. **Cheat sheets** for those rules, in English, with optional German notes. (L)
