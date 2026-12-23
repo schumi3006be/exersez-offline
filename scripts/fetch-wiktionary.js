@@ -1,14 +1,16 @@
-// Streams kaikki.org's Romanian Wiktionary dump (~430 MB) and keeps only what the offline dictionary and
-// verb tables need, in data/ro/cache/ro-wikt.jsonl (not committed, about 1/10 of the size). Run once:
-//   NODE_USE_ENV_PROXY=1 node scripts/fetch-wiktionary.js
+// Streams kaikki.org's Wiktionary dump for one language (Romanian: ~430 MB) and keeps only what the offline
+// dictionary and verb tables need, in data/<code>/cache/<code>-wikt.jsonl (not committed, about 1/10 of the size).
+// The language's name, letters and extra tags to drop are in scripts/lang/<code>.js. Run once:
+//   NODE_USE_ENV_PROXY=1 node scripts/fetch-wiktionary.js [--lang ro]
 // Data: Wiktionary via kaikki.org (wiktextract), CC BY-SA 4.0.
 const fs = require('fs'), path = require('path'), readline = require('readline'), { Readable } = require('stream');
-const ROOT = path.resolve(__dirname, '..'), CACHE = path.join(ROOT, 'data/ro/cache');
-const URL = 'https://kaikki.org/dictionary/Romanian/kaikki.org-dictionary-Romanian.jsonl';
-const OUT = path.join(CACHE, 'ro-wikt.jsonl');
+const i = process.argv.indexOf('--lang'), C = require('./lang/' + (i > 0 ? process.argv[i + 1] : 'ro') + '.js');
+const ROOT = path.resolve(__dirname, '..'), CACHE = path.join(ROOT, `data/${C.code}/cache`);
+const URL = `https://kaikki.org/dictionary/${C.wiktName}/kaikki.org-dictionary-${C.wiktName.replace(/ /g, '')}.jsonl`;
+const OUT = path.join(CACHE, `${C.code}-wikt.jsonl`);
 const BAD = new Set(['alternative', 'archaic', 'obsolete', 'regional', 'dated', 'rare', 'nonstandard', 'table-tags',
-  'inflection-template', 'romanization', 'class', 'error-unknown-tag', 'Cyrillic', 'Moldavian']);
-const LATIN = /^[a-zăâîșțA-ZĂÂÎȘȚ' -]+$/;
+  'inflection-template', 'romanization', 'class', 'error-unknown-tag', ...C.badTags]);
+const LATIN = new RegExp(`^[${C.letters}' -]+$`, 'i');
 (async () => {
   fs.mkdirSync(CACHE, { recursive: true });
   const r = await fetch(URL, { headers: { 'User-Agent': 'exersez-offline-dictionary (personal language-learning app)' } });
@@ -19,7 +21,7 @@ const LATIN = /^[a-zăâîșțA-ZĂÂÎȘȚ' -]+$/;
   for await (const line of rl) {
     n++; if (!line) continue;
     let e; try { e = JSON.parse(line) } catch { continue }
-    if (e.lang_code !== 'ro' || !e.word || !LATIN.test(e.word)) continue;
+    if (e.lang_code !== C.code || !e.word || !LATIN.test(e.word)) continue;
     const of = new Set(), gl = [];
     for (const s of e.senses || []) {
       for (const f of s.form_of || []) if (f.word) of.add(f.word);

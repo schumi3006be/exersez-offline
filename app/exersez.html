@@ -3251,8 +3251,8 @@ const foldRo=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function loadDict(){
   if(RD_P)return RD_P;
   RD_P=new Promise(res=>{
-    const done=()=>{ try{RD=parseDict(window.RO_DICT||'')}catch(e){RD=null} res(RD) };
-    if(window.RO_DICT)return done();
+    const done=()=>{ try{RD=parseDict(window.EXERSEZ_DICT||window.RO_DICT||'')}catch(e){RD=null} res(RD) };
+    if(window.EXERSEZ_DICT||window.RO_DICT)return done();
     const sc=document.createElement('script'); sc.src='lang/'+LANG.code+'/dict.js'; sc.onload=done; sc.onerror=()=>{RD_P=null; res(null)};
     document.head.appendChild(sc);
   });

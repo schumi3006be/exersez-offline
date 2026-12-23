@@ -246,6 +246,15 @@ Each open item in phases 1–3 carries an estimate. How they were made:
 16. **`fetch-wiktionary.js --lang`** (kaikki URL by language name) and **`build-dict.js --lang`**: language name,
     output paths and the Romanian-only parts (`fix()` cedillas, `nounForms()` guessing articled forms,
     `DRILL_SKIP`, tense tag mapping) moved into a per-language config `scripts/lang/<code>.js`. (L)
+    *Built 23 Dec 2026:* `scripts/lang/ro.js` holds `wiktName` (kaikki URL), `letters`, `badTags`, `dictVar`, `fix`,
+    `formPrefix`, `auxVerbs`, `nounForms()`, `info()` (grammar note), `drillSkip` and `verbRow()` (tense tags → one
+    VERBS row, with `verbRowNote` for the generated comment). Both scripts take `--lang <code>` (default `ro`) and use
+    `data/<code>/cache/<code>-wikt.jsonl`, `<code>_50k.txt`, `app/lang/<code>/dict.js` and `pack.js` (VERBS skipped
+    with a warning when the pack has no markers). Romanian refetched and rebuilt: `dict.js`, VERBS and
+    `dict-report.txt` byte-identical. The app also reads `window.EXERSEZ_DICT` (the neutral name new languages use).
+    Italian tried with a first `scripts/lang/it.js`: the whole dump (624k entries) fetched, 10,000 lemmas and 400 full
+    verb tables built (not committed). Still to do in Phase 4, as the research note says: stress marks in forms
+    (sóno, hò), elided words (un, quel, aver) counted as missing, folded frequency counting.
     *Usage estimate:* ~7.8M tokens (~1.34M weighted, ~40 tool calls) ≈ **2.8% of a week** in a fresh session.
 17. **`build-nouns.js --lang`** with the pack's table shape and `data/<code>/nouns-core.txt`. (M)
     *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **1.2% of a week** in a fresh session.
