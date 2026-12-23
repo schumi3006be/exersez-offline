@@ -1064,7 +1064,8 @@ function pickRules(topicIds,n){
   const now=Date.now();
   return Object.keys(RULES).filter(k=>topicIds.includes(RULES[k].t)).map(k=>{
     const r=ruleStat(k); let s=Math.random()*0.9;
-    if(!r.seen) s+=1.2; else { s+=(1-r.correct/r.seen)*2.2; if(r.due<=now) s+=1.6; s-=r.box*0.25 }
+    if(!r.seen) s+=1.2-0.6*Math.max(0,['A1','A2','B1','B2'].indexOf(RULES[k].lv));   // a pack's rule levels: basics first
+    else { s+=(1-r.correct/r.seen)*2.2; if(r.due<=now) s+=1.6; s-=r.box*0.25 }
     return {k,s};
   }).sort((a,b)=>b.s-a.s).slice(0,n).map(c=>c.k);
 }
