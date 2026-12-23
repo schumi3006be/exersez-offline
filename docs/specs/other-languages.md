@@ -365,8 +365,21 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     `check-pack.js --lang it` passes and runs in `npm test` (`tests/pack.test.js`). Test:
     `tests/italian-sheets.test.js` (every topic has a sheet, no German outside the German notes, notes shown only
     with the switch on, no "undefined"; screenshots `tests/out/italian-sheet-*`). Not native-checked (item 27).
-23. **Exercise bank** for Italian (offline step 4 done per language): ~10 items per rule, several accepted
+23. ✓ **Exercise bank** for Italian (offline step 4 done per language): ~10 items per rule, several accepted
     answers each, checked by `check-pack.js`. (L)
+    *Built 23 Dec 2026:* `FALLBACK` in the Italian pack: 830 items, 10 for each of the 83 rules — 390 gap fills,
+    283 multiple choice, 89 translations, 68 word tiles (transforms are gap fills with the cue in the instruction:
+    "Fill in partire (passato prossimo)"). English prompts, A1–B1 words. Written in a shorthand at the top of the
+    bank (`Fi`/`Ch`/`Ti`/`Tr`); a typed answer is a pattern with `(optional words)` and `{either|or}`, expanded into
+    every accepted answer (pronoun dropped or not, tu / Lei / voi where English "you" is open, word order,
+    d'Italia / dell'Italia, Gliel'ho / Glielo ho …); the first expansion is the key shown. Elided answers join the
+    next vowel in the full sentence (un'idea, but di' la verità). Engine: a grammar session on built-ins now takes 10
+    items, one per session rule in turn (`bankPick()`; before, it took every item of the topics, or all of them);
+    a daily slot takes an item for its own rule and type when there is one, and a word slot a grammar item when
+    the pack has no word list yet (Italian until item 24; before, it crashed). `check-pack.js` also checks that a
+    gap prompt has one `___`. Test: `tests/italian-bank.test.js` (every rule ≥ 8 items, all pass `validGrammar()`;
+    three topic sessions and a daily set answered right on screen; 24 answers and slips; screenshots
+    `tests/out/italian-bank-*`). Not native-checked (item 27).
 24. **Contrasts, vocab themes, write tasks, scenarios, Listen texts** for Italian. (M)
 25. ✓ **Accent and apostrophe rules** in the Italian pack (item 5), with a test table of real learner slips. (S)
     *Built 23 Dec 2026:* the Italian `LANG` now has the agreed rule set (research note §3). `pairs`: è/e, sì/si, là/la,

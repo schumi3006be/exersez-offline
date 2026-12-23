@@ -1595,12 +1595,18 @@ function useFallback(msg){
   const o=S.opts; let pool;
   if(S.kind==='vocab'){ pool=FALLBACK_VOCAB.filter(x=>!o.theme||x.theme===o.theme); if(pool.length<3)pool=FALLBACK_VOCAB }
   else if(S.kind==='drill'){ pool=VERBS.length?verbItems(o.tense,S.total||5):FALLBACK_DRILL.filter(x=>!o.tense||x.tense===o.tense); if(!pool.length)pool=FALLBACK_DRILL }
-  else { const topics=o.topics||TOPICS.map(t=>t.id); pool=FALLBACK.filter(x=>x.rules.some(k=>topics.includes(RULES[k].t))); if(pool.length<4)pool=FALLBACK }
+  else { const topics=o.topics||TOPICS.map(t=>t.id); pool=FALLBACK.filter(x=>x.rules.some(k=>topics.includes(RULES[k].t))); if(pool.length<4)pool=FALLBACK; pool=bankPick(pool,o.rules||pickRules(topics,o.mixed?7:5),S.total) }
   const keep=S.kind==='vocab'?S.items.filter(x=>x&&x.ctxCard):[];
   S.items=keep.concat(shuffle(pool).map(x=>JSON.parse(JSON.stringify(x))));
   if(S.kind==='drill')S.items.forEach(validDrill); else if(S.kind==='vocab')S.items.forEach(x=>x.ctxCard||validVocab(x,x.theme));
   S.total=S.items.length; S.genDone=true; S.offline=sampleFn?msg:''; S.idx=0; S.answered=false;
   render();
+}
+// A built-in bank (offline item 4): n items, one per wanted rule in turn so a session mixes them, then any others.
+function bankPick(pool,want,n){
+  const sh=shuffle(pool), out=[];
+  for(let more=true;more&&out.length<n;){ more=false; for(const k of want){ const i=sh.findIndex(x=>x.rules.includes(k)); if(i>=0&&out.length<n){out.push(sh.splice(i,1)[0]); more=true} } }
+  return out.concat(sh.slice(0,n-out.length));
 }
 async function runGen(sess,prompt,n){
   const ctl=new AbortController(); sess.ctl=ctl; const start=sess.items.length;
@@ -3982,8 +3988,12 @@ function startDaily(){
   generateDaily(S,D,miss);
 }
 function fillDailyFallback(sess,miss){
-  const D=P.daily, gp=shuffle(FALLBACK), vp=shuffle(FALLBACK_VOCAB); let gi=0, vi=0;
-  miss.forEach((i)=>{ const isW=D.plan[i].block==='words'; const x=JSON.parse(JSON.stringify(isW?vp[vi++%vp.length]:gp[gi++%gp.length])); x.block=D.plan[i].block; if(x.type==='conj')validDrill(x); sess.items[i]=x; D.items[i]=cleanItem(x) });
+  const D=P.daily; let gp=[], vp=[];
+  // each slot takes an item for its rules (and type) when the bank has one; no word list yet: a grammar item
+  const take=s=>{ const isW=s.block==='words'&&FALLBACK_VOCAB.length; if(isW){ if(!vp.length)vp=shuffle(FALLBACK_VOCAB); return vp.shift() }
+    if(!gp.length)gp=shuffle(FALLBACK); const r=s.rules||[], has=x=>(x.rules||[]).some(k=>r.includes(k));
+    let i=gp.findIndex(x=>has(x)&&x.type===s.type); if(i<0)i=gp.findIndex(has); return gp.splice(Math.max(0,i),1)[0] };
+  miss.forEach((i)=>{ const x=JSON.parse(JSON.stringify(take(D.plan[i]))); x.block=D.plan[i].block; if(x.type==='conj')validDrill(x); sess.items[i]=x; D.items[i]=cleanItem(x) });
   save();
   sess.offline=!sampleFn?'':sampleFn?'Claude couldn\'t write these exercises just now, so here are built-in examples instead.':'Fresh daily exercises need Claude, which isn\'t available on this page right now. Here are built-in examples instead.';
   sess.genDone=true; render();

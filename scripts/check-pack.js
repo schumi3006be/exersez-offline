@@ -30,6 +30,7 @@ const ALLOW = [];
       if (x.type === 'conj') { if (!x.forms || x.forms.length !== (x.tense === 'imp' ? 4 : 6) || x.forms.some(f => !f)) bad(w, 'conj needs 6 forms (4 for the imperative)'); return }
       const ans = x.answers; if (!ans || !ans.length || ans.some(s => !s || !String(s).trim())) return bad(w, 'no answers');
       ans.forEach(s => { const r = compare(s, ans); if (!r.ok) bad(w, 'answer "' + s + '" fails compare() against itself') });
+      if (x.type === 'gap' && String(x.prompt).split('___').length !== 2) bad(w, 'gap prompt needs one ___');
       if (x.type === 'mc') {
         if (!x.options || new Set(x.options).size !== x.options.length) bad(w, 'options missing or repeated');
         else if (!ans.some(s => x.options.includes(s))) bad(w, 'options do not contain the answer');
