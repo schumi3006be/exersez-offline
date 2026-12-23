@@ -1,0 +1,475 @@
+# Core A1–B1 nouns for the Italian noun drill.  Format: lemma | English gloss | theme
+# The gloss names the meaning we want (it picks the right Wiktionary entry when a word has several)
+# and is shown in the drill. Lines starting with # are ignored; theme "-" marks a line kept as a note but
+# skipped by the build. Chosen from the frequency list (FrequencyWords, OpenSubtitles 2018) by theme;
+# the tricky ones are in on purpose: lo studente, lo zio, l'uomo / gli uomini, la mano, l'uovo / le uova,
+# il braccio / le braccia, il problema, invariable città, re, caffè, foto, bar, sport.
+
+# family
+uomo | man, person | family
+donna | woman | family
+bambino | child, little boy | family
+bambina | little girl | family
+ragazzo | boy, young man | family
+ragazza | girl, young woman | family
+madre | mother | family
+padre | father | family
+mamma | mum | family
+papà | dad | family
+genitore | parent | family
+figlio | son | family
+figlia | daughter | family
+fratello | brother | family
+sorella | sister | family
+nonno | grandfather | family
+nonna | grandmother | family
+zio | uncle | family
+zia | aunt | family
+cugino | cousin | family
+cugina | cousin (female) | family
+nipote | nephew, niece, grandchild | family
+marito | husband | family
+moglie | wife | family
+famiglia | family | family
+amico | friend | family
+amica | friend (female) | family
+fidanzato | boyfriend, fiancé | family
+fidanzata | girlfriend, fiancée | family
+vicino | neighbour | family
+gente | people | family
+persona | person | family
+signore | gentleman, sir | family
+signora | lady, madam | family
+re | king | family
+regina | queen | family
+dio | god | family
+nome | name | family
+compleanno | birthday | family
+matrimonio | wedding, marriage | family
+cane | dog | family
+gatto | cat | family
+animale | animal | family
+cavallo | horse | family
+uccello | bird | family
+pesce | fish | family
+
+# body and health
+corpo | body | health
+testa | head | health
+faccia | face | health
+occhio | eye | health
+orecchio | ear | health
+naso | nose | health
+bocca | mouth | health
+dente | tooth | health
+capello | hair (one hair) | health
+collo | neck | health
+spalla | shoulder | health
+braccio | arm | health
+mano | hand | health
+dito | finger | health
+gamba | leg | health
+ginocchio | knee | health
+piede | foot | health
+cuore | heart | health
+stomaco | stomach | health
+schiena | back | health
+pelle | skin | health
+sangue | blood | health
+osso | bone | health
+labbro | lip | health
+salute | health | health
+malattia | illness | health
+febbre | fever | health
+dolore | pain | health
+medico | doctor | health
+dottore | doctor | health
+infermiera | nurse | health
+ospedale | hospital | health
+farmacia | chemist's, pharmacy | health
+medicina | medicine | health
+ricetta | prescription, recipe | health
+sonno | sleep | health
+paura | fear | health
+
+# food
+cibo | food | food
+pane | bread | food
+acqua | water | food
+latte | milk | food
+caffè | coffee | food
+tè | tea | food
+vino | wine | food
+birra | beer | food
+succo | juice | food
+uovo | egg | food
+formaggio | cheese | food
+burro | butter | food
+carne | meat | food
+pollo | chicken | food
+prosciutto | ham | food
+pasta | pasta | food
+riso | rice | food
+pizza | pizza | food
+panino | sandwich, roll | food
+zuppa | soup | food
+insalata | salad | food
+frutta | fruit | food
+mela | apple | food
+arancia | orange | food
+banana | banana | food
+limone | lemon | food
+fragola | strawberry | food
+verdura | vegetables | food
+patata | potato | food
+pomodoro | tomato | food
+cipolla | onion | food
+zucchero | sugar | food
+sale | salt | food
+olio | oil | food
+dolce | dessert, sweet | food
+torta | cake | food
+gelato | ice cream | food
+cioccolato | chocolate | food
+biscotto | biscuit | food
+colazione | breakfast | food
+pranzo | lunch | food
+cena | dinner | food
+pasto | meal | food
+ristorante | restaurant | food
+bar | bar, café | food
+cameriere | waiter | food
+menù | menu | food
+conto | bill | food
+bicchiere | glass | food
+bottiglia | bottle | food
+tazza | cup | food
+piatto | plate, dish | food
+forchetta | fork | food
+coltello | knife | food
+cucchiaio | spoon | food
+
+# home
+casa | house, home | home
+appartamento | flat, apartment | home
+stanza | room | home
+camera | bedroom, room | home
+cucina | kitchen | home
+bagno | bathroom | home
+salotto | living room | home
+porta | door | home
+finestra | window | home
+muro | wall | home
+pavimento | floor | home
+scala | staircase, ladder | home
+piano | floor, storey | home
+tetto | roof | home
+giardino | garden | home
+letto | bed | home
+tavolo | table | home
+sedia | chair | home
+divano | sofa | home
+armadio | wardrobe | home
+specchio | mirror | home
+lampada | lamp | home
+frigorifero | fridge | home
+forno | oven | home
+chiave | key | home
+luce | light | home
+fuoco | fire | home
+doccia | shower | home
+asciugamano | towel | home
+sapone | soap | home
+spazzolino | toothbrush | home
+orologio | clock, watch | home
+regalo | present, gift | home
+scatola | box | home
+borsa | bag, handbag | home
+zaino | backpack | home
+ombrello | umbrella | home
+cosa | thing | home
+oggetto | object | home
+
+# clothes and shopping
+vestito | dress, suit | clothes
+camicia | shirt | clothes
+maglietta | T-shirt | clothes
+maglione | jumper | clothes
+giacca | jacket | clothes
+cappotto | coat | clothes
+pantaloni | trousers | -
+gonna | skirt | clothes
+scarpa | shoe | clothes
+calza | sock | clothes
+cappello | hat | clothes
+sciarpa | scarf | clothes
+guanto | glove | clothes
+occhiali | glasses | -
+anello | ring | clothes
+negozio | shop | shopping
+supermercato | supermarket | shopping
+mercato | market | shopping
+prezzo | price | shopping
+soldi | money | -
+denaro | money | shopping
+euro | euro | shopping
+moneta | coin | shopping
+carta | paper, card | shopping
+cliente | customer | shopping
+taglia | size (clothes) | shopping
+sconto | discount | shopping
+scontrino | receipt | shopping
+pacco | parcel | shopping
+
+# town
+città | town, city | town
+paese | country, village | town
+villaggio | village | town
+strada | street, road | town
+via | street | town
+piazza | square | town
+ponte | bridge | town
+chiesa | church | town
+museo | museum | town
+teatro | theatre | town
+cinema | cinema | town
+banca | bank | town
+posta | post office, mail | town
+ufficio | office | town
+scuola | school | town
+università | university | town
+biblioteca | library | town
+parco | park | town
+albergo | hotel | town
+hotel | hotel | town
+edificio | building | town
+palazzo | building, palace | town
+centro | centre | town
+quartiere | district, neighbourhood | town
+angolo | corner | town
+polizia | police | town
+poliziotto | police officer | town
+semaforo | traffic light | town
+traffico | traffic | town
+mondo | world | town
+stato | state | town
+governo | government | town
+legge | law | town
+guerra | war | town
+pace | peace | town
+
+# travel
+viaggio | journey, trip | travel
+vacanza | holiday | travel
+treno | train | travel
+stazione | station | travel
+binario | platform, track | travel
+autobus | bus | travel
+macchina | car | travel
+auto | car | travel
+bicicletta | bicycle | travel
+moto | motorbike | travel
+aereo | aeroplane | travel
+aeroporto | airport | travel
+volo | flight | travel
+nave | ship | travel
+barca | boat | travel
+porto | harbour | travel
+biglietto | ticket | travel
+valigia | suitcase | travel
+passaporto | passport | travel
+mappa | map | travel
+turista | tourist | travel
+straniero | foreigner | travel
+lingua | language, tongue | travel
+mare | sea | travel
+spiaggia | beach | travel
+montagna | mountain | travel
+lago | lake | travel
+fiume | river | travel
+isola | island | travel
+campagna | countryside | travel
+bosco | wood, forest | travel
+albero | tree | travel
+fiore | flower | travel
+erba | grass | travel
+pietra | stone | travel
+terra | earth, ground | travel
+strada | road | -
+nord | north | travel
+sud | south | travel
+
+# weather and nature
+tempo | weather, time | weather
+sole | sun | weather
+pioggia | rain | weather
+neve | snow | weather
+vento | wind | weather
+nuvola | cloud | weather
+cielo | sky | weather
+temperatura | temperature | weather
+caldo | heat | weather
+freddo | cold | weather
+aria | air | weather
+stella | star | weather
+luna | moon | weather
+estate | summer | weather
+inverno | winter | weather
+primavera | spring | weather
+autunno | autumn | weather
+stagione | season | weather
+
+# time
+giorno | day | time
+notte | night | time
+mattina | morning | time
+pomeriggio | afternoon | time
+sera | evening | time
+settimana | week | time
+mese | month | time
+anno | year | time
+ora | hour | time
+minuto | minute | time
+secondo | second | time
+momento | moment | time
+volta | time (occasion) | time
+data | date | time
+fine | end | time
+inizio | beginning | time
+passato | past | time
+futuro | future | time
+domenica | Sunday | time
+sabato | Saturday | time
+festa | party, holiday | time
+natale | Christmas | -
+appuntamento | appointment, date | time
+ritardo | delay | time
+
+# work and school
+lavoro | work, job | work
+ufficio | office | -
+capo | boss, head | work
+collega | colleague | work
+direttore | director, manager | work
+impiegato | clerk, employee | work
+operaio | worker | work
+avvocato | lawyer | work
+giudice | judge | work
+insegnante | teacher | work
+professore | teacher, professor | work
+studente | student | work
+studentessa | student (female) | work
+scienziato | scientist | work
+artista | artist | work
+giornalista | journalist | work
+cuoco | cook | work
+autista | driver | work
+soldato | soldier | work
+problema | problem | work
+programma | programme, plan | work
+sistema | system | work
+tema | theme, essay | work
+idea | idea | work
+progetto | project | work
+riunione | meeting | work
+lettera | letter | work
+messaggio | message | work
+telefono | telephone | work
+cellulare | mobile phone | work
+computer | computer | work
+email | email | work
+foto | photo | work
+libro | book | work
+quaderno | exercise book | work
+penna | pen | work
+matita | pencil | work
+pagina | page | work
+parola | word | work
+frase | sentence | work
+domanda | question | work
+risposta | answer | work
+errore | mistake | work
+esame | exam | work
+lezione | lesson | work
+classe | class | work
+esempio | example | work
+numero | number | work
+società | company, society | work
+azienda | firm, company | work
+fabbrica | factory | work
+macchina | machine | -
+stipendio | salary | work
+affare | deal, business | work
+contratto | contract | work
+
+# culture and hobbies
+musica | music | culture
+canzone | song | culture
+film | film | culture
+storia | story, history | culture
+racconto | short story | culture
+giornale | newspaper | culture
+rivista | magazine | culture
+notizia | piece of news | culture
+arte | art | culture
+quadro | painting | culture
+attore | actor | culture
+attrice | actress | culture
+cantante | singer | culture
+spettacolo | show | culture
+gioco | game | hobbies
+sport | sport | hobbies
+calcio | football | hobbies
+squadra | team | hobbies
+partita | match, game | hobbies
+palla | ball | hobbies
+pallone | football (ball) | hobbies
+televisione | television | hobbies
+radio | radio | hobbies
+chitarra | guitar | hobbies
+pianoforte | piano | hobbies
+ballo | dance | hobbies
+corsa | run, race | hobbies
+nuoto | swimming | hobbies
+piscina | swimming pool | hobbies
+palestra | gym | hobbies
+giro | tour, ride | hobbies
+passeggiata | walk | hobbies
+
+# everyday ideas
+vita | life | culture
+morte | death | culture
+amore | love | culture
+cuore | heart | -
+anima | soul | culture
+verità | truth | culture
+bugia | lie | culture
+pensiero | thought | culture
+sogno | dream | culture
+ricordo | memory | culture
+speranza | hope | culture
+fortuna | luck | culture
+felicità | happiness | culture
+libertà | freedom | culture
+sorpresa | surprise | culture
+favore | favour | culture
+aiuto | help | culture
+consiglio | advice | culture
+motivo | reason | culture
+modo | way, manner | culture
+parte | part | culture
+posto | place, seat | culture
+luogo | place | culture
+lato | side | culture
+mezzo | middle, means | culture
+colore | colour | culture
+voce | voice | culture
+rumore | noise | culture
+silenzio | silence | culture
+odore | smell | culture
+crisi | crisis | culture
+analisi | analysis | culture
+zaino | backpack | -
+gnocco | dumpling (gnocchi) | food
+yogurt | yoghurt | food
+psicologo | psychologist | work
