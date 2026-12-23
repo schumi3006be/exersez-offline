@@ -249,8 +249,14 @@ Each open item in phases 1–3 carries an estimate. How they were made:
     *Usage estimate:* ~7.8M tokens (~1.34M weighted, ~40 tool calls) ≈ **2.8% of a week** in a fresh session.
 17. **`build-nouns.js --lang`** with the pack's table shape and `data/<code>/nouns-core.txt`. (M)
     *Usage estimate:* ~2.6M tokens (~0.57M weighted, ~22 tool calls) ≈ **1.2% of a week** in a fresh session.
-18. **Per-language data folders**: `data/<code>/…` (core lists, reports, exercise bank sources); Romanian's files
+18. ✓ **Per-language data folders**: `data/<code>/…` (core lists, reports, exercise bank sources); Romanian's files
     move to `data/ro/`. (S)
+    *Built 23 Dec 2026:* `data/ro/` now holds `nouns-core.txt`, `nouns.json`, `nouns-report.txt`, `dict-report.txt`,
+    `feedback-examples.txt` and the download cache `data/ro/cache/` (ignored: `data/*/cache/`). `build-dict.js`,
+    `build-nouns.js`, `fetch-wiktionary.js` and `build-examples.js` use the new paths (still fixed to `ro`; `--lang`
+    is items 16–17); the "generated from" headers in the pack and app say `data/ro/…`. Also fixed:
+    `build-examples.js` read the rule keys from `app/exersez.html`, where they no longer are since item 10; now from
+    the pack (rebuild gives the same 38 examples). Not re-run: the noun and dictionary builds (need kaikki.org, items 16–17).
     *Usage estimate:* ~0.9M tokens (~0.30M weighted, ~8 tool calls) ≈ **0.6% of a week** in a fresh session.
 
 ### Phase 4 – Italian

@@ -2,20 +2,20 @@
 //
 //   node scripts/build-dict.js [--size 10000] [--verbs 400]
 //
-// Needs data/cache/ro-wikt.jsonl (run scripts/fetch-wiktionary.js once) and data/cache/ro_50k.txt
+// Needs data/ro/cache/ro-wikt.jsonl (run scripts/fetch-wiktionary.js once) and data/ro/cache/ro_50k.txt
 // (FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0:
 //  https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/ro/ro_50k.txt).
 // Writes
 //   app/lang/ro/dict.js        window.RO_DICT: the most frequent lemmas with short English glosses and every
 //                           inflected form (loaded on the first look-up; cached by the service worker)
 //   app/lang/ro/pack.js        VERBS between /* VERBS:BEGIN */ and /* VERBS:END */ (conjugation tables for the verb drill)
-//   data/dict-report.txt    counts, frequent words with no entry, verbs left out
+//   data/ro/dict-report.txt    counts, frequent words with no entry, verbs left out
 // Data: Wiktionary contributors, CC BY-SA 4.0 (adapted: glosses shortened, forms selected).
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const WIKT = path.join(ROOT, 'data/cache/ro-wikt.jsonl'), FREQ = path.join(ROOT, 'data/cache/ro_50k.txt');
+const WIKT = path.join(ROOT, 'data/ro/cache/ro-wikt.jsonl'), FREQ = path.join(ROOT, 'data/ro/cache/ro_50k.txt');
 const OUT_DICT = path.join(ROOT, 'app/lang/ro/dict.js'), APP = path.join(ROOT, 'app/lang/ro/pack.js');
-const REPORT = path.join(ROOT, 'data/dict-report.txt');
+const REPORT = path.join(ROOT, 'data/ro/dict-report.txt');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d };
 const SIZE = arg('--size', 10000), NVERBS = arg('--verbs', 400);
 for (const f of [WIKT, FREQ]) if (!fs.existsSync(f)) { console.error('Missing ' + f + ' (see the comment at the top).'); process.exit(1) }

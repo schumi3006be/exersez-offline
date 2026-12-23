@@ -1,9 +1,9 @@
 // Streams kaikki.org's Romanian Wiktionary dump (~430 MB) and keeps only what the offline dictionary and
-// verb tables need, in data/cache/ro-wikt.jsonl (not committed, about 1/10 of the size). Run once:
+// verb tables need, in data/ro/cache/ro-wikt.jsonl (not committed, about 1/10 of the size). Run once:
 //   NODE_USE_ENV_PROXY=1 node scripts/fetch-wiktionary.js
 // Data: Wiktionary via kaikki.org (wiktextract), CC BY-SA 4.0.
 const fs = require('fs'), path = require('path'), readline = require('readline'), { Readable } = require('stream');
-const ROOT = path.resolve(__dirname, '..'), CACHE = path.join(ROOT, 'data/cache');
+const ROOT = path.resolve(__dirname, '..'), CACHE = path.join(ROOT, 'data/ro/cache');
 const URL = 'https://kaikki.org/dictionary/Romanian/kaikki.org-dictionary-Romanian.jsonl';
 const OUT = path.join(CACHE, 'ro-wikt.jsonl');
 const BAD = new Set(['alternative', 'archaic', 'obsolete', 'regional', 'dated', 'rare', 'nonstandard', 'table-tags',
