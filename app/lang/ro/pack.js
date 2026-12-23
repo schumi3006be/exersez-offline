@@ -5,6 +5,9 @@
 window.EXERSEZ_PACK=(()=>{
 const LANG={
   code:'ro', name:'Romanian', own:'Română', tts:'ro-RO',
+  flag:['#002B7F','#FCD116','#CE1126'],         // header stripe and finish-title stripe
+  burst:['#4F7BD9','#FCD116','#E8434F'],        // finish burst rays (flag colours lightened for dark mode)
+  ornament:'M10 1 14 5 10 9 6 5Z M0 4.3h3v1.4H0z M17 4.3h3v1.4h-3z',  // Today card border: folk diamond, 20×10 SVG path
   special:'ăâîșțşţ',                          // letters with diacritics: "typed with diacritics", "this is target-language text"
   fix:{'ş':'ș','Ş':'Ș','ţ':'ț','Ţ':'Ț'},       // old or wrong code points → the standard ones (cedilla → comma below)
   punct:'.,!?;:„“”"«»()…',                    // ignored when answers are compared

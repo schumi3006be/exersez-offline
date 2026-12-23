@@ -231,8 +231,14 @@ Each open item in phases 1–3 carries an estimate. How they were made:
     feedback). Not done: the AI prompts still say the learner speaks German, and the `ff-de` rule ("German false
     friends") is still offered. Test: `tests/german-notes.test.js`.
     *Usage estimate:* ~1.4M tokens (~0.40M weighted, ~12 tool calls) ≈ **0.8% of a week** in a fresh session.
-15. **Neutral branding**: app name without "Română", header shows the language, manifest name/description, flag
+15. ✓ **Neutral branding**: app name without "Română", header shows the language, manifest name/description, flag
     colours and ornament from the pack. (S)
+    *Built 23 Dec 2026:* page title "Exersez"; the header's small label is `LANG.own` (else `LANG.name`), set at start
+    (`#brandLang`). `LANG.flag` (3 colours: header and finish-title stripe via `--flag1..3`), `LANG.burst` (finish
+    rays, defaults to `flag`, then accent/gold/green), `LANG.ornament` (a 20×10 SVG path → `--ornament` mask on the
+    Today card). A pack without `flag`/`ornament` gets no stripe/ornament (`data-noflag`, `data-noorn`). Manifest
+    name "Exersez", description and `<meta name="description">` neutral. Romanian looks the same (checked at 360×740,
+    light and dark). Not done: the AI prompts and some UI texts still name Romanian where `LANG.name` isn't used yet.
     *Usage estimate:* ~1.7M tokens (~0.45M weighted, ~14 tool calls) ≈ **0.9% of a week** in a fresh session.
 
 ### Phase 3 – tools that build a new language

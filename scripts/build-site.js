@@ -33,7 +33,7 @@ const head=`<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF3E8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1314" media="(prefers-color-scheme: dark)">
-<meta name="description" content="A Romanian grammar and vocabulary trainer that works offline.">
+<meta name="description" content="A grammar and vocabulary trainer that works offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -54,7 +54,7 @@ if(!/<\/head>\n<body>\n<style>/.test(html)) throw new Error('could not find the 
 fs.writeFileSync(path.join(out,'index.html'),html);
 
 const manifest={
-  name:'Exersez Română', short_name:'Exersez', description:'Romanian grammar and vocabulary, offline.',
+  name:'Exersez', short_name:'Exersez', description:'Grammar and vocabulary practice, offline.',
   start_url:'./', scope:'./', display:'standalone', orientation:'any',
   background_color:'#FBF3E8', theme_color:'#B4471F', lang:'en',
   icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any maskable'},
