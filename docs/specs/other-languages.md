@@ -324,7 +324,20 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
 23. **Exercise bank** for Italian (offline step 4 done per language): ~10 items per rule, several accepted
     answers each, checked by `check-pack.js`. (L)
 24. **Contrasts, vocab themes, write tasks, scenarios, Listen texts** for Italian. (M)
-25. **Accent and apostrophe rules** in the Italian pack (item 5), with a test table of real learner slips. (S)
+25. ✓ **Accent and apostrophe rules** in the Italian pack (item 5), with a test table of real learner slips. (S)
+    *Built 23 Dec 2026:* the Italian `LANG` now has the agreed rule set (research note §3). `pairs`: è/e, sì/si, là/la,
+    lì/li, dà/da, né/ne, sé/se, tè/te, dì/di, papà/papa, plus every VERBS form whose final accent is the ending
+    (parlerò, sarà, può …, added below the VERBS block): an error with the accent verdict. Other accents (città,
+    perché/perchè, più, così, caffé) are forgiven and pointed out. `aposAccent` (e', piu', perche', pò). `noTypo:/'/`
+    (un'amico, dell'aqcua, l'amcio are mistakes). `typoRealWord` (capelli/cappelli, sete/sette, nona/nonna): the
+    dictionary now loads at start when a pack wants it, and a slip listed under the answer's own entry (machina for
+    macchina) stays a typo (`realWord(u, a)`). New `aposSpace` (qual'è for qual è: pointed out only). Look-up of an
+    elided word: `dictFind()` takes the parts (dell'acqua → acqua, also dell'; c'è → essere, ci) and `LANG.elided`
+    names the full word of an elided part the dictionary lacks (l' → il, un' → una, po' → poco). Romanian answer
+    checking is unchanged. Test: `tests/italian-rules.test.js` (42 slips). Left as plain mistakes: *lo amico* for
+    *l'amico* and *della acqua* (the note's "error where the article is the exercise, else pointed out" needs the
+    noun drill, item 20); passato remoto pairs (parlò/parlo) are not in the verb tables, so only the forms in VERBS
+    count; the forgiven-accent note still says "Diacritics".
 26. **Voices**: check Italian TTS and speech recognition on an Android phone; note it in the pack. (S)
 27. **Native check** of the Italian pack before it is listed in `packs.json`. (M)
 

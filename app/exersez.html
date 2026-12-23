@@ -938,13 +938,15 @@ function isTypo(u,a){ // u, a folded words; one slip, not in the ending (the las
   if(LANG.noTypo&&(LANG.noTypo.test(a)||LANG.noTypo.test(u)))return false;   // pronoun clusters (s-a / și-a, l-aș / i-aș): one letter is the grammar
   if(osa(u,a)!==1)return false;
   if(u.slice(-LANG.ending)!==a.slice(-LANG.ending))return false;
-  return !realWord(u);   // with typoRealWord: a slip that makes another word (capelli for cappelli) is a mistake
+  return !realWord(u,a);   // with typoRealWord: a slip that makes another word (capelli for cappelli) is a mistake
 }
-// Is u (folded) a word of its own? Only asked when the language wants it; loads the dictionary on first use.
-function realWord(u){
+// Is u (folded) another word than a? Only asked when the language wants it; loads the dictionary on first use.
+// A spelling listed under the same entry (machina, an old form of macchina) is still the same word.
+function realWord(u,a){
   if(!LANG.typoRealWord)return false;
   if(typeof RD==='undefined'||!RD){ if(typeof loadDict==='function')loadDict(); return false }
-  return RD.fx.has(u);
+  const same=RD.fx.get(a)||[];
+  return (RD.fx.get(u)||[]).some(i=>!same.includes(i));
 }
 const slipRules=()=>[].concat(LANG.slip||[]);
 const slipOf=res=>slipRules()[res&&res.rule>=0?res.rule:0]||{};
@@ -972,9 +974,12 @@ function aposForAccent(u,a){
   const acc=w=>/\p{M}$/u.test(w.normalize('NFD')), one=(x,y)=>x.endsWith("'")&&acc(y)&&fold(x.slice(0,-1))===fold(y);
   return one(u,a)||one(a,u);
 }
+const APOS_SPACE=LANG.aposSpace&&LANG.aposSpace.length?new RegExp("(^| )("+LANG.aposSpace.join('|')+")'\\s*",'g'):null;
 function matchOne(input,answer){
   const ui=norm(input), an=norm(answer); if(!ui)return null;
   if(ui===an)return {ok:true, correct:answer};
+  // an apostrophe typed for a space (Italian qual'è for qual è): only a spelling slip
+  if(APOS_SPACE&&ui.replace(APOS_SPACE,'$1$2 ')!==ui){ const r=matchOne(ui.replace(APOS_SPACE,'$1$2 '),answer); if(r&&r.ok)return Object.assign(r,{diac:true}) }
   const uw=ui.split(' '), aw=an.split(' ');
   if(uw.length!==aw.length)return null;
   const usesDiac=DIAC_RE.test(input);
@@ -3268,10 +3273,15 @@ const dictLemma=e=>e.p==='v'&&!e.w.includes(' ')?'a '+e.w:e.w;
 // Entries for a Romanian word or phrase as written; without diacritics if that's all there is (stiu → știu).
 function dictFind(word){
   if(!RD)return [];
-  const w=fixChars(lower(word)).replace(/[’']/g,'').replace(PUNCT_RE,'').trim();
-  let ids=RD.ix.get(w)||RD.fx.get(foldRo(w));
+  const raw=fixChars(lower(word)).replace(/’/g,"'").replace(PUNCT_RE,'').trim(), w=raw.replace(/'/g,'');
+  const get=x=>RD.ix.get(x)||RD.fx.get(foldRo(x)), el=LANG.elided||{};
+  const one=x=>RD.ix.get(x)||get(x.replace(/'/g,''))||((el[x]||el[x+"'"])&&get(el[x]||el[x+"'"]));   // l' → il, po' → poco
+  const apos=raw.includes("'");   // an elided word is looked up by its parts, not as one word without the apostrophe (c'è is not ce)
+  let ids=RD.ix.get(raw)||(!apos&&(get(w)||(el[raw+"'"]&&get(el[raw+"'"]))));
   // a clitic cluster (mi-a, dă-mi, s-a): the longest part that is in the dictionary
   if(!ids&&w.includes('-')) for(const part of w.split('-').sort((a,b)=>b.length-a.length)){ ids=RD.ix.get(part)||RD.fx.get(foldRo(part)); if(ids)break }
+  // an elided word (dell'acqua, l'amico, c'è): both parts, the word after the apostrophe first
+  if(!ids&&apos){ ids=[...new Set(raw.split(/(?<=')/).reverse().flatMap(x=>one(x)||[]))]; if(!ids.length)ids=get(w) }
   return (ids||[]).map(i=>RD.E[i]);
 }
 // English → Romanian: lemmas whose gloss has the word, exact meanings first, then by frequency.
@@ -4833,5 +4843,6 @@ document.addEventListener('focusin',e=>{ if(e.target.matches&&e.target.matches('
 document.addEventListener('focusout',()=>{ setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches('input:not([type=checkbox]),textarea,select'))) document.body.classList.remove('typing') },80) });
 render();
 initRuntime();
+if(LANG.typoRealWord)setTimeout(loadDict,0);   // the typo check needs the dictionary (capelli / cappelli)
 </script>
 
