@@ -14,6 +14,7 @@ fs.rmSync(out,{recursive:true,force:true}); fs.mkdirSync(out,{recursive:true});
 function copyDir(from,to){ fs.mkdirSync(to,{recursive:true}); const files=[];
   for(const f of fs.readdirSync(from)){ const s=path.join(from,f); if(fs.statSync(s).isFile()){ fs.copyFileSync(s,path.join(to,f)); files.push(f) } }
   return files }
+fs.copyFileSync(path.join(root,'LICENSE'),path.join(out,'LICENSE.txt'));   // code MIT, packs CC BY-SA 4.0 (item 30)
 const icons=copyDir(path.join(app,'icons'),path.join(out,'icons')).map(f=>'icons/'+f);
 const sha=bufs=>{ const h=crypto.createHash('sha256'); for(const b of bufs)h.update(b); return h.digest('hex').slice(0,12) };
 // Language packs (D4): copied, listed in packs.json, downloaded by the service worker only when chosen.

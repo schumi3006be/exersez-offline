@@ -71,6 +71,7 @@ This is **Exersez offline**, a copy of the Exersez repository (`schumi3006be/exe
 - **Site:** `node scripts/build-site.js`, then serve `site/` (e.g. `python3 -m http.server -d site`) to try the install and offline mode.
 - **Noun data:** `NODE_USE_ENV_PROXY=1 node scripts/build-nouns.js [--lang ro]` (row layout from the pack's `LANG.nouns`, cell tags `nounCells` in `scripts/lang/<code>.js`, optional `nounFix()`/`nounExtra` there) (needs kaikki.org; `--offline` uses `data/ro/cache/`). Check `data/<code>/nouns-report.txt` after a rebuild.
 
+- **Licences (item 30):** code MIT (`LICENSE`), language packs CC BY-SA 4.0 — every `app/lang/<code>/pack.js` and `dict.js` says so at its top (`tests/licence.test.js`); a new pack copies the line.
 - **Pack check:** `node scripts/check-pack.js --lang ro` (`ro` and `it` in `npm test`, `tests/pack.test.js`): rule keys, built-in answers vs `compare()`, options, tiles, contrasts, sheets; `--pack file` checks another file.
 - **Syntax check:** `npm run check`
 - **Tests:** `npm test` runs every `tests/*.test.js` (Playwright, headless Chromium). Tests load the file from disk with a stubbed `window.claude`, call the app's own functions, and print results; a non-empty `errors [...]` line or a thrown error fails the run. Screenshots go to `tests/out/` (ignored).
