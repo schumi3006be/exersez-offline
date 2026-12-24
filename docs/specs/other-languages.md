@@ -437,8 +437,22 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     `package.json`; `LICENSE` also says the packs are CC BY-SA 4.0. Each `pack.js` has a licence and credits line at
     its top (the generated `dict.js` already had one); README has a Licence section; `scripts/build-site.js` copies
     `LICENSE` to `site/LICENSE.txt`. Test: `tests/licence.test.js` (every pack in `app/lang/` must carry the line).
-31. **Hosting** (offline step 7) on a public static host with its own domain or path, and an update flow that
+31. ✓ **Hosting** (offline step 7) on a public static host with its own domain or path, and an update flow that
     never breaks a learner's offline copy. (M)
+    **Built 24 Dec 2026.** GitHub Pages, deployed by `.github/workflows/pages.yml` (push to `main` or by hand:
+    `node scripts/build-site.js` without `--drafts`, then the official Pages actions) at a project path
+    (`https://schumi3006be.github.io/exersez-offline/`); manifest, service worker, `packs.json`, packs and icons were
+    already relative and are now tested under a sub-path. Update flow in `sw.js`: a new build installs in the
+    background and **waits** (no `skipWaiting` on install); it takes over when the app is next opened, or when the
+    learner taps **Reload** on the calm "A new version is ready." toast (the registration script in `index.html`;
+    the toast never redraws the exercise). The install fetches every shell file with `cache:'reload'` (no stale
+    file from the HTTP cache) and the new version of every downloaded pack; if any file fails (offline, a 404 in a
+    broken deploy) the install fails, its half-filled shell cache is deleted and the old version keeps its shell
+    and packs. The old version serves its own shell cache, not a waiting build's. README: "Hosting" section with
+    the user's steps (repository public or Pro; Settings → Pages → Source: GitHub Actions). Test:
+    `tests/hosting.test.js` (four builds at `/exersez-offline/`: install, offline, broken deploy, update while an
+    exercise is open, Reload, next launch); `tests/packs-site.test.js` now takes the update via the toast. Left out:
+    custom domain.
 
 ### Later
 
