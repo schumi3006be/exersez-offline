@@ -411,14 +411,55 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
 
 ### Phase 5 – going public (D3)
 
-28. **No personal traces**: remove Chris-specific text and defaults from the app (CLAUDE.md stays the developer's
+28. ✓ **No personal traces**: remove Chris-specific text and defaults from the app (CLAUDE.md stays the developer's
     note); first-run setup asks for the language and level only. (S)
-29. **About page**: what the app is, that progress never leaves the device, credits and licences per pack
+    **Built 24 Dec 2026.** The screens and pack content already named no one; the AI prompts described one learner
+    ("adult, A2–B1, speaks English and German"). Now they read the learner's level (`lvlRange()`: A1 → A1–A2,
+    A2 → A2–B1, B1 → B1–B2) and add German only when `P.german` is on. New `P.level` (`LEVELS` A1/A2/B1, `null` =
+    not asked): a fresh learner, after the language picker, gets "What's your level in …?" on Today (`levelHTML()`,
+    `setLevel`: sets the level and the story level, rebuilds an unstarted daily set); `pickRules()` treats rules up to
+    that level as basics (packs with `lv`). Progress saved before this (no `level` key, some activity) becomes A2,
+    never sees the question, and its prompts read exactly as before. Test: `tests/first-run.test.js`. Left out: a way
+    to change the level later (only the Read/Listen level switch exists).
+29. ✓ **About page**: what the app is, that progress never leaves the device, credits and licences per pack
     (Wiktionary and FrequencyWords, CC BY-SA 4.0), the source of each voice (the phone's). (S)
-30. **Licence of the packs**: packs derived from Wiktionary are shared under CC BY-SA 4.0; say so in each pack and
+    **Built 24 Dec 2026.** View `about` (`aboutHTML()`, under Progress in the back hierarchy), opened from the last
+    row of Appearance (`aboutOpen`): what Exersez is, that progress stays in this browser and is never uploaded
+    (recordings too; "Move your progress" is the backup), voices and recognition are the phone's own, the current
+    pack's credits and the licences (code MIT → `LICENSE.txt`, packs CC BY-SA 4.0). Credits come from the pack:
+    `LANG.credits` `[{what, who, url}]` (Romanian and Italian: Wiktionary via kaikki.org, FrequencyWords);
+    `scripts/check-pack.js` fails a pack without them. Also a **Level** row in Appearance (A1/A2/B1, the same
+    `setLevel` as the first-run question; the sheet stays open). Test: `tests/about.test.js`. Left out: credits of
+    the other packs in `packs.json` (only the current pack is loaded); `nounSourceHTML()` is unchanged. Sheets (`.sheetpop`) now scroll within 92% of the screen height: the longer Appearance sheet had pushed its top off a 740px screen.
+30. ✓ **Licence of the packs**: packs derived from Wiktionary are shared under CC BY-SA 4.0; say so in each pack and
     in the repository; choose a licence for the code. (S)
-31. **Hosting** (offline step 7) on a public static host with its own domain or path, and an update flow that
+    **Built 24 Dec 2026.** Code: MIT (chosen by the user), `LICENSE` at the root, `"license": "MIT"` in
+    `package.json`; `LICENSE` also says the packs are CC BY-SA 4.0. Each `pack.js` has a licence and credits line at
+    its top (the generated `dict.js` already had one); README has a Licence section; `scripts/build-site.js` copies
+    `LICENSE` to `site/LICENSE.txt`. Test: `tests/licence.test.js` (every pack in `app/lang/` must carry the line).
+31. ✓ **Hosting** (offline step 7) on a public static host with its own domain or path, and an update flow that
     never breaks a learner's offline copy. (M)
+    **Built 24 Dec 2026.** GitHub Pages, deployed by `.github/workflows/pages.yml` (push to `main` or by hand:
+    `node scripts/build-site.js` without `--drafts`, then the official Pages actions) at a project path
+    (`https://schumi3006be.github.io/exersez-offline/`); manifest, service worker, `packs.json`, packs and icons were
+    already relative and are now tested under a sub-path. Update flow in `sw.js`: a new build installs in the
+    background and **waits** (no `skipWaiting` on install); it takes over when the app is next opened, or when the
+    learner taps **Reload** on the calm "A new version is ready." toast (the registration script in `index.html`;
+    the toast never redraws the exercise). The install fetches every shell file with `cache:'reload'` (no stale
+    file from the HTTP cache) and the new version of every downloaded pack; if any file fails (offline, a 404 in a
+    broken deploy) the install fails, its half-filled shell cache is deleted and the old version keeps its shell
+    and packs. The old version serves its own shell cache, not a waiting build's. README: "Hosting" section with
+    the user's steps (repository public or Pro; Settings → Pages → Source: GitHub Actions). Test:
+    `tests/hosting.test.js` (four builds at `/exersez-offline/`: install, offline, broken deploy, update while an
+    exercise is open, Reload, next launch); `tests/packs-site.test.js` now takes the update via the toast. Left out:
+    custom domain.
+
+Proposed (found during phase 5, not agreed yet):
+- **One origin for every project site:** caches and localStorage on `schumi3006be.github.io` are shared by every
+  Pages site there; a second Exersez build on that origin (e.g. a dev copy) would delete the other's `exersez-*`
+  caches on activate and share its progress. Use a custom domain or a separate account before hosting a dev copy.
+- **Credits of every pack on About:** only the current pack's are listed (`LANG.credits`); others would need
+  `packs.json` to carry them.
 
 ### Later
 

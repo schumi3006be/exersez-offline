@@ -2,9 +2,15 @@
 // A plain script that sets one global, window.EXERSEZ_PACK; the app (app/exersez.html) loads it before its own script,
 // so it works from file:// too. Generated blocks (NOUNS, VERBS) are rewritten by scripts/build-nouns.js and build-dict.js.
 // docs/specs/other-languages.md, item 10.
+// Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). This pack includes material from Wiktionary
+// contributors (via kaikki.org) and FrequencyWords (OpenSubtitles 2018), adapted; share changed copies under the same
+// licence and keep these credits. The app's code is under the MIT licence (LICENSE).
 window.EXERSEZ_PACK=(()=>{
 const LANG={
   code:'ro', name:'Romanian', own:'Română', tts:'ro-RO',
+  credits:[                                     // About page (item 29): sources of this pack's content, all CC BY-SA 4.0, adapted
+    {what:'Dictionary, noun and verb tables', who:'Wiktionary contributors, via kaikki.org (wiktextract)', url:'https://kaikki.org/dictionary/Romanian/'},
+    {what:'Word frequency list', who:'FrequencyWords by Hermit Dave (OpenSubtitles 2018)', url:'https://github.com/hermitdave/FrequencyWords'}],
   flag:['#002B7F','#FCD116','#CE1126'],         // header stripe and finish-title stripe
   burst:['#4F7BD9','#FCD116','#E8434F'],        // finish burst rays (flag colours lightened for dark mode)
   ornament:'M10 1 14 5 10 9 6 5Z M0 4.3h3v1.4H0z M17 4.3h3v1.4h-3z',  // Today card border: folk diamond, 20×10 SVG path

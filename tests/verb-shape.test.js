@@ -14,6 +14,7 @@ const RO_HASH = 'ce1c48a4';   // taken from the app before item 7 (same evaluati
   await p.goto(APP); await p.waitForTimeout(300);
 
   const ro=await p.evaluate(()=>{
+    P.level='A2';   // item 28: prompts follow the learner's level; A2 (old progress) reads as before
     let h=0x811c9dc5, n=0; const add=s=>{ s=JSON.stringify(s); for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0} n++ };
     const tenses=['present','perfect','imperfect','future','osa','subj','cond','imp'];
     for(const r of VERBS){ const v=verbRow(r); add(v); for(const t of tenses) add([t,conjForms(v,t),conjExplain(v,t)]) }

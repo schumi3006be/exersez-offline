@@ -68,10 +68,13 @@ const stop = () => new Promise(res => { server.closeAllConnections(); server.clo
   console.log('offline', JSON.stringify(off));
   assert.strictEqual(off.code, 'ro'); assert.ok(off.n >= 9000 && off.fetei.includes('fată') && off.nav);
 
-  // A new build with a changed Romanian pack: the next visit fetches the new version and deletes the old one.
+  // A new build with a changed Romanian pack: after Reload on the update toast the app fetches the new version and deletes the old one.
   fs.appendFileSync(path.join(APPCOPY, 'lang/ro/pack.js'), '\n// changed\n');
   packs = build(); const ro2 = packs.find(x => x.code === 'ro'); assert.notStrictEqual(ro2.version, ro1.version);
+  // (item 31) the new version installs in the background and waits; the toast's Reload switches to it
   await serve(); await p.reload();
+  await until(() => /new version/.test((document.getElementById('toast') || {}).textContent || ''), null, 'update toast');
+  await Promise.all([p.waitForNavigation(), p.click('#toast button')]);
   await until(([a, b]) => caches.keys().then(ks => ks.includes('exersez-pack-ro-' + b) && !ks.includes('exersez-pack-ro-' + a)), [ro1.version, ro2.version], 'new Romanian version');
   ks = await keys(); console.log('after update', ks);
   assert.strictEqual(ks.filter(k => k.startsWith('exersez-shell-')).length, 1);

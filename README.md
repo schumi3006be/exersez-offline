@@ -11,6 +11,16 @@ python3 -m http.server 8000 -d site
 
 Open http://localhost:8000, or host `site/` on any static HTTPS host. On Android, Chrome offers "Install app" / "Add to home screen".
 
+## Hosting
+
+The site is deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main` (or by hand: Actions → "Deploy to GitHub Pages" → Run workflow). It builds `site/` without draft packs. To go live:
+
+1. GitHub Pages on a private repository needs a paid plan (Pro): either make the repository public (Settings → General → Danger Zone → Change visibility) or upgrade.
+2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+3. Push to `main` (or run the workflow by hand). The app is then at `https://schumi3006be.github.io/exersez-offline/`.
+
+A new deploy reaches an installed app in the background: it takes over the next time the app is opened, or when the learner taps Reload on "A new version is ready.". A broken deploy (a missing file) is ignored by installed apps, which keep the version they have.
+
 ## Layout
 
 | Path | What |
@@ -28,3 +38,8 @@ Open http://localhost:8000, or host `site/` on any static HTTPS host. On Android
 
 - Dictionary, verb and noun tables: Wiktionary contributors, via kaikki.org (wiktextract), CC BY-SA 4.0, adapted.
 - Word frequencies: FrequencyWords (Hermit Dave), OpenSubtitles 2018, CC BY-SA 4.0.
+
+## Licence
+
+- Code: MIT (`LICENSE`).
+- Language packs (`app/lang/<code>/pack.js` and `dict.js`): CC BY-SA 4.0, because they include adapted Wiktionary and FrequencyWords data. A pack built from these, or a changed copy, must be shared under CC BY-SA 4.0 with the credits above. A new pack says so at its top (`tests/licence.test.js` checks it).

@@ -79,6 +79,7 @@ select.sel{width:100%; border:1px solid var(--line); background:var(--surface); 
 .bar i{display:block; height:100%; background:var(--accent); border-radius:3px}
 .bar.ok i{background:var(--ok)} .bar.mid i{background:var(--warn)} .bar.low i{background:var(--red)}
 .tmeta{font-size:.84rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.about a{color:var(--accent)} .about h3{margin:0 0 6px} .about .credits{padding-left:18px; margin:6px 0}
 .topics .rulesbtn{background:none; border:0; border-left:1px solid var(--line); padding:0 14px; color:var(--accent); font-weight:600; font-size:.85rem}
 .chooser{display:flex; flex-direction:column; gap:8px}
 .choice{border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:12px 14px; text-align:left; display:flex; justify-content:space-between; gap:10px; align-items:baseline}
@@ -424,7 +425,7 @@ textarea.sel{min-height:4em; resize:vertical; font-family:var(--ui)}
 .packscreen h1{font-size:1.4rem; margin:0}
 @media (hover:hover){.w:hover{background:var(--accent-soft)}}
 .w.tapped{background:var(--warn-soft); box-shadow:0 1px 0 var(--warn)}
-.sheetpop{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -6px 24px rgba(0,0,0,.12);
+.sheetpop{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -6px 24px rgba(0,0,0,.12); max-height:92vh; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain;
   padding-top:14px; padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)); padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
 .sheetpop .inner{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:6px}
 .sheetpop .lem{font-family:var(--ro); font-size:1.35rem; font-weight:600; display:flex; align-items:center; gap:10px}
@@ -807,7 +808,9 @@ const DAY=86400000;
    second try keeps the memory as it was (agreed rule). The next review is when predicted recall reaches the
    target retention (P.retention). "box" (0–5) is still kept, derived from s, for badges and stats. */
 const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
-const F_DECAY=-0.5, F_FACTOR=19/81, MIN_GAP=10*60000, RETENTIONS=[.85,.9,.95], WEEK_GOALS=[3,4,5,6,7];
+const F_DECAY=-0.5, F_FACTOR=19/81, MIN_GAP=10*60000, RETENTIONS=[.85,.9,.95], WEEK_GOALS=[3,4,5,6,7], LEVELS=['A1','A2','B1'];
+// The learner's level (asked once on Today), described in AI prompts as a range: A2 → A2–B1.
+function lvlRange(){return {A1:'A1–A2',A2:'A2–B1',B1:'B1–B2'}[P.level||'A1']}
 const clampD=d=>Math.min(10,Math.max(1,d));
 const fD0=g=>clampD(FW[4]-Math.exp(FW[5]*(g-1))+1);
 function retention(){return RETENTIONS.includes(P.retention)?P.retention:.9}
@@ -830,8 +833,8 @@ function fsrsStep(o,g,now){
 // Leitner → FSRS: box gives the starting stability, accuracy the difficulty; the due date stays.
 const BOX_S=[.4,1.2,3.2,7,14,30];
 function migrateMem(o,now){ if(!o||typeof o!=='object'||o.s||!(o.seen||o.box))return; o.s=BOX_S[Math.max(0,Math.min(5,o.box||0))]; const acc=o.seen?o.correct/o.seen:.75; o.d=clampD(5+(.75-acc)*8); if(!o.last)o.last=now; if(!o.due)o.due=now }
-function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, listen:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], writeRecent:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, weekGoal:5, german:null, historySince:'', updatedAt:0}}
-function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
+function freshProgress(){return {v:4, rules:{}, vocab:{}, words:{}, history:{}, lessons:{}, reading:{}, listen:{}, talk:{by:{}}, dailyLog:{}, nouns:{}, daily:null, mistakes:[], talkQueue:[], writeRecent:[], sessions:0, answered:0, correct:0, days:[], recent:[], drillRecent:[], storyTitles:[], audio:true, theme:'', storyLevel:'A2', listenFirst:false, retention:.9, contrasts:{}, speak:{said:0,good:0,sessions:0,again:[]}, weekGoal:5, german:null, level:null, historySince:'', updatedAt:0}}
+function normalize(p){const d=freshProgress(), old=!!p&&!('level' in p); p=Object.assign(d,p||{});
   for(const k of ['rules','vocab','words','history','lessons','reading','listen','talk','dailyLog','nouns']) if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={};
   if(!p.daily||typeof p.daily!=='object'||!Array.isArray(p.daily.plan))p.daily=null;
   else { if(!Array.isArray(p.daily.items))p.daily.items=[]; if(!Array.isArray(p.daily.results))p.daily.results=[]; }
@@ -846,6 +849,7 @@ function normalize(p){const d=freshProgress(); p=Object.assign(d,p||{});
   if(typeof p.jStep!=='number'||!isFinite(p.jStep)) p.jStep=p.journeyCount>0?[0,3,5,6,8,9,22,24,25,28,29,34,39][(p.journeyCount-1)%13]:-1;
   if(!p.historySince){const d=new Date(); p.historySince=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   if(!RETENTIONS.includes(p.retention))p.retention=.9;
+  if(!LEVELS.includes(p.level))p.level=old&&(p.answered>0||p.sessions>0||p.updatedAt>0)?'A2':null;   // null = not asked yet; progress from before the question is A2
   if(!WEEK_GOALS.includes(p.weekGoal))p.weekGoal=5;
   if(typeof p.german!=='boolean')p.german=LANG.code==='ro'&&(p.answered>0||p.sessions>0||p.updatedAt>0);   // existing Romanian learners have German
   if(!p.contrasts||typeof p.contrasts!=='object'||Array.isArray(p.contrasts))p.contrasts={};
@@ -1064,7 +1068,7 @@ function pickRules(topicIds,n){
   const now=Date.now();
   return Object.keys(RULES).filter(k=>topicIds.includes(RULES[k].t)).map(k=>{
     const r=ruleStat(k); let s=Math.random()*0.9;
-    if(!r.seen) s+=1.2-0.6*Math.max(0,['A1','A2','B1','B2'].indexOf(RULES[k].lv));   // a pack's rule levels: basics first
+    if(!r.seen) s+=1.2-0.6*Math.max(0,['A1','A2','B1','B2'].indexOf(RULES[k].lv)-LEVELS.indexOf(P.level||'A1'));   // a pack's rule levels: basics first, up to the learner's level
     else { s+=(1-r.correct/r.seen)*2.2; if(r.due<=now) s+=1.6; s-=r.box*0.25 }
     return {k,s};
   }).sort((a,b)=>b.s-a.s).slice(0,n).map(c=>c.k);
@@ -1145,7 +1149,19 @@ function appearanceHTML(){
     <div class="field"><span class="label">Text size</span><div class="seg tsize" role="group" aria-label="Text size">${SIZES.map(([v,l])=>`<button data-act="textSize" data-s="${v}" aria-pressed="${textSize()===v}">${l}</button>`).join('')}</div></div>
     <button class="switchrow" role="switch" aria-checked="${solidBars()}" data-act="solidBars"><span><b>Solid bars</b><small>Less glass: the top bar, tab bar and sheets get a plain background</small></span><span class="switch" aria-hidden="true"></span></button>
     ${canBuzz()?`<button class="switchrow" role="switch" aria-checked="${buzzOn()}" data-act="buzzToggle"><span><b>Vibrate on answers</b><small>A short tap when right, a double tap when wrong</small></span><span class="switch" aria-hidden="true"></span></button>`:''}
-    <p class="tmeta">These settings are for this device only. More voice settings are on the Progress page.</p></div>`;
+    <div class="field"><span class="label">Your level in ${esc(LANG.name)}</span><div class="seg lvlseg" role="group" aria-label="Level">${LEVELS.map(l=>`<button data-act="setLevel" data-l="${l}" aria-pressed="${P.level===l}">${l}</button>`).join('')}</div></div>
+    <p class="tmeta">These settings are for this device only, except your level and German notes, which are saved with your progress. More voice settings are on the Progress page.</p>
+    <button class="switchrow card" data-act="aboutOpen"><span><b>About Exersez</b><small>Privacy, voices, credits and licences</small></span><span class="chev" aria-hidden="true">›</span></button></div>`;
+}
+function aboutHTML(){   // item 29; the pack brings its own credits (LANG.credits)
+  const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`, BYSA=a('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0');
+  return `<div class="stack about"><div class="sbar"><button class="quit" data-act="tab" data-v="progress">Back</button></div><h2 class="h2">About Exersez</h2>
+    <div class="card"><p>Exersez is a grammar and vocabulary trainer for ${esc(LANG.name)}. It works offline once installed: no account, no subscription and no AI needed. Exercises, answer checking, verb and noun drills and the dictionary all run on this device.</p></div>
+    <div class="card"><h3>Your data</h3><p>Your progress stays in this browser on this device (its local storage). It is never uploaded. Recordings from Speak also stay on the device. To keep a backup or move to another phone, use <b>Move your progress</b> on the Progress page.</p></div>
+    <div class="card"><h3>Voices</h3><p>Reading aloud and speech recognition use your phone's own voices (its text-to-speech and dictation), so how they sound depends on the phone. You choose the voice under Appearance and on the Progress page.</p></div>
+    <div class="card"><h3>${esc(LANG.name)} pack: credits</h3><ul class="credits">${(LANG.credits||[]).map(c=>`<li><b>${esc(c.what)}</b>: ${a(c.url,c.who)}</li>`).join('')}</ul>
+      <p class="tmeta">Adapted (shortened, selected and combined) and shared under ${BYSA}.</p></div>
+    <div class="card"><h3>Licences</h3><p>The app's code: ${a('LICENSE.txt','MIT licence')}. Language packs: ${BYSA}; share changed copies under the same licence and keep the credits.</p></div></div>`;
 }
 function langSheetHTML(){ return `<div class="inner" style="gap:14px"><div class="lem"><span style="font-family:var(--ui);font-size:1.2rem;font-weight:700">Language you're learning</span><button class="close" data-act="closeSheet">Close</button></div>${langsHTML(LANG.code)}<p class="tmeta">Each language keeps its own progress. Switching saves yours and reopens the app.</p></div>` }
 function openLangs(){ PICK.err=PICK.retry=''; PICK.draw=()=>{const el=document.getElementById('wordSheet'); if(el&&el.querySelector('.langs'))el.innerHTML=langSheetHTML()}; mountSheet(langSheetHTML(),"Language you're learning"); packList().then(l=>{PICK.list=l; PICK.draw()}) }
@@ -1194,7 +1210,7 @@ function buildGrammarPrompt(rules,n,mixed,avoid,contrast){
     ruleTopics.has('num')?'- Numbers: write numbers out in words in answers and options; include prices in lei, ages, times, dates.':'',
     ruleTopics.has('ff')?'- False friends: use mc items that show a Romanian sentence and ask for the correct English meaning (options are English sentences, one using the false-friend meaning), or gap items where the learner writes the right Romanian word. Rule ff-en for English false friends, ff-de for German ones (termen, pensie, chef, gimnaziu…).':'',
   ].filter(Boolean).join('\n');
-  return `You write grammar exercises for an adult learning Romanian at level A2–B1. They speak English and German. All instructions and explanations are in English.
+  return `You write grammar exercises for an adult learning Romanian at level ${lvlRange()}. They speak English${P.german?' and German':''}. All instructions and explanations are in English.
 
 Write exactly ${n} exercises. ${COMMON}
 
@@ -1214,7 +1230,7 @@ Per type:
 ${listen?'- listen: the learner hears "ro" read aloud and types it. "ro" is a natural sentence of 5–10 words practising the rule. "prompt": the English meaning. "answers": ["ro"]. "hint": the first two words.\n':''}
 Quality:
 ${QUALITY}
-- Everyday A2–B1 vocabulary. ${themeText()}
+- Everyday ${lvlRange()} vocabulary. ${themeText()}
 ${specifics}
 - Use every listed rule key exactly as written; do not invent keys.
 ${recentBlock(P.recent.slice(-30).concat(avoid||[]),'Do not reuse these recent sentences')}`;
@@ -1225,7 +1241,7 @@ function buildVocabPrompt(theme,review,n,avoidWords,avoid){
   const known=Object.keys(P.words).filter(k=>P.words[k].theme===theme&&P.words[k].box>=4).slice(-60);
   const reviewList=review.map(k=>`  ${k} (${P.words[k].en||''})${ctxLine(k)}`).join('\n');
   const mix=listen?'mc 3, word 3, gap 3, listen 1':'mc 3, word 3, gap 4';
-  return `You write vocabulary exercises for an adult learning Romanian at level A2–B1. They speak English and German. All instructions and explanations are in English.
+  return `You write vocabulary exercises for an adult learning Romanian at level ${lvlRange()}. They speak English${P.german?' and German':''}. All instructions and explanations are in English.
 
 Write exactly ${n} exercises. ${COMMON}
 
@@ -1253,7 +1269,7 @@ ${recentBlock(P.recent.slice(-20).concat(avoid||[]),'Do not reuse these recent s
 }
 function buildDrillPrompt(tenses,n){
   const recent=P.drillRecent.slice(-30);
-  return `You write verb conjugation drills for an adult learning Romanian at level A2–B1.
+  return `You write verb conjugation drills for an adult learning Romanian at level ${lvlRange()}.
 
 Write exactly ${n} drills. ${COMMON}
 
@@ -1469,7 +1485,7 @@ async function upgradeNounGaps(sess,idxs){
   idxs=idxs.filter(i=>sess.items[i]&&sess.items[i].type==='ngap'&&sess.items[i].src==='built-in');
   if(!sampleFn||!idxs.length)return;
   const want=idxs.map(i=>{const it=sess.items[i]; return {i, noun:it.noun.l, meaning:nounGloss(it.noun.l), form:it.answers[0], role:nounCellEn(it.noun.l,it.noun.cell)}});
-  const prompt=`Write one short, natural Romanian sentence (A2–B1, 5–10 words, everyday topics) for each item below. Each sentence must contain the given form EXACTLY as written (same spelling and diacritics), exactly once, used in the role given; no other form of that noun in the sentence. Use correct, standard Romanian with full diacritics (ș ț with comma below). Add a natural English translation.
+  const prompt=`Write one short, natural Romanian sentence (${lvlRange()}, 5–10 words, everyday topics) for each item below. Each sentence must contain the given form EXACTLY as written (same spelling and diacritics), exactly once, used in the role given; no other form of that noun in the sentence. Use correct, standard Romanian with full diacritics (ș ț with comma below). Add a natural English translation.
 Items:
 ${want.map(w=>`- i=${w.i}: form "${w.form}" of "${w.noun}" (${w.meaning}), role: ${w.role}`).join('\n')}
 Reply with only JSON: {"items":[{"i":number,"ro":"…","en":"…"}]}`;
@@ -1651,7 +1667,7 @@ function keyView(it){
   return o;
 }
 function keyPrompt(list){
-  return `You are checking Romanian exercises for a learner (level A2–B1) before they are shown. For each exercise check:
+  return `You are checking Romanian exercises for a learner (level ${lvlRange()}) before they are shown. For each exercise check:
 1. "key" (the accepted answers) and "full" (the whole correct sentence) are correct, natural Romanian, with the right diacritics, articles and endings.
 2. The key is the only right answer. "mc": exactly one option is correct. "gap": name any other word or form that would also be fully correct in the gap, given the English and the hint. "word", "translate", "listen", "tiles": only check that the key is right.
 3. The English ("prompt" or "en") means the same as the Romanian.
@@ -1752,6 +1768,7 @@ function render(){
   else if(view==='chat')renderChat();
   else if(view==='read')v.innerHTML=readHTML();
   else if(view==='contrasts')v.innerHTML=contrastsHTML();
+  else if(view==='about')v.innerHTML=aboutHTML();
   else if(view==='speak')v.innerHTML=speakHTML();
   else if(view==='listen')v.innerHTML=listenHTML();
   else if(view==='story')v.innerHTML=storyHTML();
@@ -2375,9 +2392,9 @@ function fbExampleText(x){
 const FB_EDIT_SPEC=`List every change between the learner's sentence and "corrected" as an edit, and change as little as possible: keep the learner's own words, word order and choices wherever they are correct Romanian, even if a reference says it differently. Never list an edit that changes nothing, and never call something wrong that is fine.
 Each edit: "from" = the exact words from the learner's sentence ("" if a word is missing), "to" = the words that replace them, exactly as in "corrected" ("" if they must go), "cat" = one of article, case, agreement, verb-form, tense-mood, pronoun, preposition, conjunction, order, word, slip ("slip" only for forgiven typos and diacritics), "rule" = the best-fitting key from the rule list or "", "why" = one short English sentence with the rule, "hint" = a few English words saying what to look at, without giving the answer.`;
 function gradePrompt(item,given,again){
-  return (item.type==='fix'?`A Romanian learner (level A2–B1) was asked to correct their own earlier sentence.
+  return (item.type==='fix'?`A Romanian learner (level ${lvlRange()}) was asked to correct their own earlier sentence.
 Their earlier sentence: ${item.prompt}
-Reference correction: ${item.answers.join(' | ')}`:`A Romanian learner (level A2–B1) translated an English sentence into Romanian.
+Reference correction: ${item.answers.join(' | ')}`:`A Romanian learner (level ${lvlRange()}) translated an English sentence into Romanian.
 English: ${item.prompt}
 Reference translations: ${item.answers.join(' | ')}`)+`
 Learner wrote: ${given}
@@ -2420,7 +2437,7 @@ async function gradeWithClaude(item,given){
 // Deep tier writing: minimal corrections of a free text (no reference). Submitting counts; real errors go to the notebook.
 function writePrompt(item,given){
   const t=RULES[item.target];
-  return `A Romanian learner (level A2–B1, native German speaker) wrote a short text in Romanian.
+  return `A Romanian learner (level ${lvlRange()}${P.german?', speaks German':''}) wrote a short text in Romanian.
 Task: ${item.prompt}
 Learner wrote: ${given}
 
@@ -2583,10 +2600,10 @@ const RULE_KEYS_TEXT=()=>Object.keys(RULES).map(k=>`${k} (${RULES[k].label})`).j
 function chatTranscript(upto){return CHAT.turns.slice(0,upto).map(t=>t.role==='ai'?`Partner: ${t.ro}`:`Learner: ${t.text}`).join('\n')||'(nothing yet)'}
 function chatPrompt(userMsg){
   const sc=CHAT.sc; const n=CHAT.turns.length;
-  return `You are role-playing to help an adult learner practise Romanian conversation at level A2–B1. They speak English and German.
+  return `You are role-playing to help an adult learner practise Romanian conversation at level ${lvlRange()}. They speak English${P.german?' and German':''}.
 Scenario: ${sc.en}. You play: ${sc.ai}. The learner: ${sc.you} The learner's goal: ${sc.goal}
 
-How you reply: speak only Romanian, 1–3 short sentences, everyday A2–B1 language, natural and friendly. Usually end with a question that moves the conversation on. Stay in role. When the goal is reached and the talk comes to a natural end (usually after 8–12 exchanges), close politely and set "done" to true.
+How you reply: speak only Romanian, 1–3 short sentences, everyday ${lvlRange()} language, natural and friendly. Usually end with a question that moves the conversation on. Stay in role. When the goal is reached and the talk comes to a natural end (usually after 8–12 exchanges), close politely and set "done" to true.
 
 Conversation so far:
 ${chatTranscript(userMsg?n-1:n)}
@@ -2666,7 +2683,7 @@ async function suggestReply(){
   const chat=CHAT; chat.sugg='loading'; renderChat();
   const sc=chat.sc;
   try{
-    const r=await sampleFn.json(`You help a Romanian learner (level A2–B1) in a role-play. Scenario: ${sc.en}. The learner: ${sc.you} Their goal: ${sc.goal}
+    const r=await sampleFn.json(`You help a Romanian learner (level ${lvlRange()}) in a role-play. Scenario: ${sc.en}. The learner: ${sc.you} Their goal: ${sc.goal}
 Conversation so far:
 ${chatTranscript(chat.turns.length)}
 
@@ -2731,7 +2748,7 @@ function finishChat(chat){
 async function coachNote(chat){
   const errs=chat.report.picks.map(p=>{const t=chat.turns[p.i]; return `- "${t.text}" → "${t.check.corrected}"`}).join('\n')||'(no corrections)';
   try{
-    const r=await sampleFn.json(`An adult learner of Romanian (level A2–B1, speaks English and German) just finished a role-play conversation. Scenario: ${chat.sc.en}. Their goal: ${chat.sc.goal}
+    const r=await sampleFn.json(`An adult learner of Romanian (level ${lvlRange()}, speaks English${P.german?' and German':''}) just finished a role-play conversation. Scenario: ${chat.sc.en}. Their goal: ${chat.sc.goal}
 Conversation:
 ${chatTranscript(chat.turns.length)}
 
@@ -2853,7 +2870,7 @@ function listenPrompt(kind,level,avoid){
   const what={announce:'a public announcement (railway station, airport, supermarket, museum, bus or ferry): one speaker, with concrete details such as times, platform or gate numbers, prices, delays or opening hours',
     voicemail:'a voicemail message left for the listener (a friend changing plans, a doctor\'s surgery, a landlord, a delivery, a colleague): one speaker, a reason for calling, something that changed and something the listener should do',
     dialogue:'a short conversation between two people in an everyday place (café, pharmacy, ticket office, hotel reception, market, neighbours, a shop)'}[kind];
-  return `Write ${aAn(LANG.name)} listening text for an adult learner at level ${level} who speaks English and German. Text-to-speech reads it aloud; the learner does not see it.
+  return `Write ${aAn(LANG.name)} listening text for an adult learner at level ${level} who speaks English${P.german?' and German':''}. Text-to-speech reads it aloud; the learner does not see it.
 Text: ${what}. Setting: Romania.
 Length: ${level==='A2'?'5–7 short sentences, very common words, mostly present tense and the '+(ro?'perfect compus':'most common past tense'):'8–11 sentences of natural speech, with a few '+(ro?'fillers (păi, deci, adică, mă rog) and contractions (n-am, mi-a zis)':'everyday fillers and contractions')+', mixed tenses'}. Write numbers as words, the way they are said'+(ro?' (e.g. "la ora paisprezece și treizeci", "douăzeci și cinci de lei")':'')+'. Correct accents and diacritics.
 ${avoid.length?'Do not reuse these earlier situations: '+avoid.join('; ')+'.':''}
@@ -2900,7 +2917,7 @@ function validListen(r){
 // Answer-key check for a listening text: from the transcript alone, is each answer right (and "not said" really not said)?
 function lsCheckPrompt(d){
   const view=q=>{const o={type:q.type,q:q.q}; if(q.options){o.options=q.options; o.answer=q.answer} if(q.type==='tf')o.answer=q.answer; if(q.fields)o.fields=q.fields; return o};
-  return `Check ${aAn(LANG.name)} listening exercise before a learner (level A2–B1) hears it. The learner only hears the transcript.
+  return `Check ${aAn(LANG.name)} listening exercise before a learner (level ${lvlRange()}) hears it. The learner only hears the transcript.
 Transcript:
 ${d.lines.map((l,i)=>`${i}. ${d.speakers[l.sp].name}: ${l.ro}`).join('\n')}
 
@@ -3076,7 +3093,7 @@ let STORY=null, READ_THEME='';
 const WORD_RE=new RegExp('([\\p{L}\\p{M}]+'+(LANG.join?'(?:'+reClass(LANG.join)+'[\\p{L}\\p{M}]+)*':'')+')','u');   // a word: letters (any script) joined by LANG.join
 function storyPrompt(st){
   const v=vocabById(st.theme);
-  return `Write a short story in Romanian for an adult learner at level ${st.level}. They speak English and German.
+  return `Write a short story in Romanian for an adult learner at level ${st.level}. They speak English${P.german?' and German':''}.
 ${v?`Theme: ${v.name}.`:'Choose an everyday theme yourself.'} Realistic everyday life in Romania or Switzerland; a little humour is welcome.
 Length: 140–180 words in 3 paragraphs. ${st.level==='A2'?'Mostly present tense and the perfect compus, short sentences, very common words.':'A mix of tenses including the imperfect, the subjunctive and the conditional, some longer sentences, a few less common words.'} Correct diacritics.
 ${P.storyTitles.length?'Do not reuse these earlier titles or plots: '+P.storyTitles.slice(-10).join('; ')+'.':''}
@@ -3348,7 +3365,7 @@ async function tapLookup(wait){
     }
     if(wait){ await new Promise(r=>setTimeout(r,wait)); if(TAP!==t||t.lk!==tok)return }   // growing a phrase: look up once the taps stop
     try{
-      const r=await sampleFn.json(`A Romanian learner (level A2–B1) taps ${multi?'the phrase':'the word'} "${ph}" in this sentence: "${t.sentence.trim()}"
+      const r=await sampleFn.json(`A Romanian learner (level ${lvlRange()}) taps ${multi?'the phrase':'the word'} "${ph}" in this sentence: "${t.sentence.trim()}"
 Give its dictionary form and its meaning in this context. Reply with only this JSON: {"lemma":"dictionary form (nouns: nominative singular without article; verbs: infinitive with \\"a\\"; ${multi?'a fixed expression in its dictionary form, e.g. \\"a-i fi dor de\\" for \\"mi-e dor de\\"; a free combination of words: the words as they are':'personal names as they are'})","en":"English meaning here","info":"${multi?'\\"phrase\\" or \\"expression\\", plus a short usage note':'gender and plural for nouns (e.g. f., pl. case), or the verb form (e.g. perfect compus, eu), otherwise empty'}"}`,{modelTier:'quick'});
       if(r&&r.lemma){ g={lemma:String(r.lemma).trim(),en:String(r.en||''),info:String(r.info||'')}; LOOK_CACHE.set(key,g) }
     }catch(e){}
@@ -3661,7 +3678,7 @@ function lessonPrompt(k){
   const t=RULES[k].t; const tmp=document.createElement('div'); tmp.innerHTML=SHEETS[t]||''; const sheet=tmp.textContent.replace(/\s+/g,' ').trim().slice(0,3000);
   const mis=P.mistakes.filter(m=>(m.item.rules||[]).includes(k)).slice(-6).map(m=>`- wrote "${m.given}"; correct: "${m.item.type==='conj'?m.item.forms.join(', '):(m.item.ro||m.item.answers&&m.item.answers[0]||'')}"`).join('\n');
   const r=ruleStat(k);
-  return `You are a patient Romanian teacher. An adult learner (level A2–B1, speaks English and German) keeps getting one grammar rule wrong: ${r.correct} of ${r.seen} right so far.
+  return `You are a patient Romanian teacher. An adult learner (level ${lvlRange()}, speaks English${P.german?' and German':''}) keeps getting one grammar rule wrong: ${r.correct} of ${r.seen} right so far.
 Rule: ${k}: ${RULES[k].label} (${RULES[k].desc})
 Reference notes for this topic: ${sheet}
 ${mis?'Their recent mistakes with this rule:\n'+mis:'There are no recorded examples of their mistakes yet.'}
@@ -3926,14 +3943,14 @@ function dailyPrompt(D,miss){
   const theme=vocabById(D.theme);
   const slotText=i=>{const s=D.plan[i]; const r=(s.rules||[]).map(k=>`${k} (${RULES[k].label}: ${RULES[k].desc})`).join('; ');
     if(s.words){const w=P.words[s.words[0]]||{}; return `slot ${i} [words]: type gap or mc, reviewing the word "${s.words[0]}" (${w.en||''})${ctxLine(s.words[0])}, in a new sentence; "words" must be [{"ro":"${s.words[0]}","en":"…","info":"…"}] with that exact "ro".`}
-    if(s.newWord){const known=Object.keys(P.words).filter(k=>P.words[k].theme===s.theme).slice(-80); return `slot ${i} [words]: type word, teaching one useful new A2–B1 word from the theme "${(vocabById(s.theme)||{name:'everyday life'}).name}"${known.length?' that is not one of: '+known.join(', '):''}. Put gender/plural or a short usage note in "explain".`}
+    if(s.newWord){const known=Object.keys(P.words).filter(k=>P.words[k].theme===s.theme).slice(-80); return `slot ${i} [words]: type word, teaching one useful new ${lvlRange()} word from the theme "${(vocabById(s.theme)||{name:'everyday life'}).name}"${known.length?' that is not one of: '+known.join(', '):''}. Put gender/plural or a short usage note in "explain".`}
     if(s.type==='reading')return `slot ${i} [listen]: type mc with an extra field "passage": a Romanian text of 40–70 words about today's theme that naturally uses ${r}. "prompt" is one comprehension question in simple Romanian (no blank), 4 options in Romanian, "ro" = the correct answer as a full Romanian sentence.`;
     if(s.type==='listen')return `slot ${i} [listen]: type listen (dictation), practising ${r}.`;
     if(s.contrast){const c=contrastById(s.contrast); if(c)return `slot ${i} [contrast]: type ${s.type}, choosing between ${r}. ${contrastText(c)} If another slot has the same contrast, use the other side there.`}
     if(s.block==='challenge')return `slot ${i} [challenge]: type translate. An English sentence of 12–18 words that needs all of these: ${r}. "answers": 2–4 natural correct translations.`;
     return `slot ${i} [${s.block}]: type ${s.type}, practising ${r}.`;
   };
-  return `You write today's daily Romanian exercise set for an adult learner at level A2–B1. They speak English and German. All instructions and explanations are in English.
+  return `You write today's daily Romanian exercise set for an adult learner at level ${lvlRange()}. They speak English${P.german?' and German':''}. All instructions and explanations are in English.
 
 Today's theme for sentences: ${theme?theme.name:'everyday life'}. Day ${dayNumber()}: make the sentences fresh and different from earlier days.
 
@@ -4130,6 +4147,12 @@ function weekSheetHTML(){
     ${row>1?`<p class="tmeta">${row} weeks in a row at your goal.</p>`:''}
   </div>`;
 }
+// First run: the one question after the language. Shown on Today until answered; old progress has a level already.
+function levelHTML(){
+  if(P.level)return '';
+  const L=[['A1','Beginner','I know a few words'],['A2','Elementary','I can manage simple everyday talk'],['B1','Intermediate','I can follow most everyday conversations']];
+  return `<section class="card lvlq"><h2>What's your level in ${esc(LANG.name)}?</h2><p class="muted">Exercises start there. Not sure? Start with Beginner.</p>
+    <div class="stack" style="gap:8px">${L.map(([l,n,d])=>`<button class="rowcard" data-act="setLevel" data-l="${l}"><span><b>${n} · ${l}</b><small class="muted">${d}</small></span></button>`).join('')}</div></section>`}
 function dailyHTML(){
   const D=ensureDaily(); syncListenSlot(D); checkBadges();
   const dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -4164,7 +4187,7 @@ function dailyHTML(){
   const weak=weakRules(2);
   return `<div class="stack">
     <div class="greet"><p>${esc(dateStr)}</p><h1>${greeting()}!</h1></div>
-    ${hero}
+    ${levelHTML()}${hero}
     <div class="stats"><button class="stat streakstat" data-act="freezeInfo" aria-label="${st} day streak, ${P.freezes||0} of 2 streak freezes. More about freezes"><span class="srow"><b>${st}</b>${slotsHTML()}</span><span>day streak</span></button><div class="stat"><b class="gold">${(P.xp||0).toLocaleString('en-GB')}</b><span>points</span></div><div class="stat"><b>${acc}</b><span>right</span></div></div>
     ${weekHTML()}
     ${weak.length?`<section class="stack" style="gap:8px"><div class="sechead"><h2>Needs attention</h2><button class="textlink" data-act="tab" data-v="notebook">Notebook</button></div>
@@ -4421,7 +4444,7 @@ async function runLookup(word){
   try{
     let r=LOOKUP_CACHE.get(key);
     if(!r){
-      r=await sampleFn.json(`A Romanian learner (level A2–B1, speaks English and German) is doing an exercise and does not know a word.
+      r=await sampleFn.json(`A Romanian learner (level ${lvlRange()}, speaks English${P.german?' and German':''}) is doing an exercise and does not know a word.
 Word: "${word}"
 ${ctx?`It appears in: "${ctx}"`:''}
 If the word is English, give the Romanian word for the meaning used here; if it is Romanian, give the English meaning. Give the dictionary form only: nouns in the nominative singular without article plus gender, verbs as the infinitive with "a". Do not translate the rest of the sentence and do not give the inflected form the exercise needs.
@@ -4493,7 +4516,7 @@ function appealPrompt(a){
   }
   if(rules)ex+=`\nGrammar rule practised: ${rules}`; if(it.explain)ex+=`\nApp's explanation: ${it.explain}`;
   const who=a.skipped?`The learner did not answer. They flagged the exercise itself as possibly wrong before answering.`:`Learner's answer: ${a.given}\nThe app marked it ${a.ok?'correct':'wrong'}.${a.fb?`\nThe app's feedback: ${a.fb}`:''}`;
-  return `You are a careful native Romanian teacher double-checking an automatically generated exercise for a learner (level A2–B1). The learner thinks something is wrong. Check independently and be honest: do not side with the learner or with the app by default.
+  return `You are a careful native Romanian teacher double-checking an automatically generated exercise for a learner (level ${lvlRange()}). The learner thinks something is wrong. Check independently and be honest: do not side with the learner or with the app by default.
 
 ${ex}
 
@@ -4613,7 +4636,7 @@ function toast(msg,label,fn,ms){
 
 /* ---------------- Back gesture / history ---------------- */
 let HDEPTH=0, IGNORE_POP=0;
-const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts'], LEVEL2_PROGRESS=['notebook','lesson','appeals'];
+const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts'], LEVEL2_PROGRESS=['notebook','lesson','appeals','about'];
 function parentOf(v){
   if(v==='daily')return null;
   if(['practice','progress','talk'].includes(v))return 'daily';
@@ -4658,6 +4681,7 @@ function handleExtra(a,b){
     case 'dailyTier': {const D=ensureDaily(); if(D.done||dailyStarted(D)||tierOf(D)===b.dataset.t)return true; rebuildDaily(b.dataset.t); save(); render(); return true}
     case 'appearance': openAppearance(); return true;
     case 'langOpen': openLangs(); return true;
+    case 'aboutOpen': view='about'; render(); window.scrollTo(0,0); return true;
     case 'pickLang': if(b.dataset.c===LANG.code)closeWordSheet(); else pickLang(b.dataset.c); return true;
     case 'packRemove': packRemove(b.dataset.c).then(packList).then(l=>{PICK.list=l; PICK.draw()}); return true;
     case 'freezeInfo': mountSheet(freezeSheetHTML(),'Streak freezes'); return true;
@@ -4721,6 +4745,9 @@ function handleExtra(a,b){
     case 'lsNextText': if(LST){lsStop(); if(LST.i<LST.texts.length-1)LST.i++; else {LST.over=true; P.listen.sets=(P.listen.sets||0)+1; save()} render(); window.scrollTo(0,0)} return true;
     case 'lsRetry': {const t=lsCur(); if(t){lsGenerate(t); render()} return true}
     case 'lsBuiltIn': {const t=lsCur(); if(t){t.data=JSON.parse(JSON.stringify(LS_FALLBACK[t.kind])); t.builtIn=true; t.error=null; t.loading=false; render()} return true}
+    case 'setLevel': P.level=LEVELS.includes(b.dataset.l)?b.dataset.l:'A1'; P.storyLevel=P.level==='B1'?'B1':'A2'; if(P.daily&&!P.daily.done&&!dailyStarted(P.daily))rebuildDaily(tierOf(P.daily)); save();
+      {const el=document.getElementById('wordSheet'); if(el&&el.querySelector('.lvlseg')){el.innerHTML=appearanceHTML(); const q=document.querySelector('.lvlq'); if(q)q.remove(); return true}}   // from Appearance: keep the sheet open
+      render(); return true;
     case 'lvl': P.storyLevel=b.dataset.l==='B1'?'B1':'A2'; save(); render(); return true;
     case 'rtheme': READ_THEME=b.dataset.t||''; render(); return true;
     case 'storyGo': startStory(); return true;
