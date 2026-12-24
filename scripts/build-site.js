@@ -45,7 +45,14 @@ const reg=`
 <script>
 // Offline edition: cache the whole site so it opens without a network (sw.js). Only over http(s), never inside a Claude artifact.
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  // A new build installs in the background and waits (sw.js); it takes over when the app is next opened, or at once
+  // when the learner taps Reload on the toast, never in the middle of an exercise.
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+    const ready=w=>{ if(!w||!navigator.serviceWorker.controller||typeof toast!=='function')return;
+      toast('A new version is ready.','Reload',()=>{ navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload()); w.postMessage({type:'skipWaiting'}) },864e5) };
+    ready(reg.waiting);
+    reg.addEventListener('updatefound',()=>{ const w=reg.installing; if(w)w.addEventListener('statechange',()=>{ if(w.state==='installed')ready(w) }) });
+  }).catch(()=>{}));
 }
 </script>
 </body>
@@ -100,13 +107,18 @@ async function packMatch(code,r){
   for(const k of [...ks.filter(k=>k===cur),...ks.filter(k=>k!==cur).reverse()]){ const hit=await (await caches.open(k)).match(r,{ignoreSearch:true}); if(hit)return {hit,cur:k===cur} }
   return {};
 }
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))
-  .then(cachedCodes).then(cs=>Promise.all(cs.filter(c=>PACKS[c]).map(c=>cachePack(c,true).catch(()=>{}))))   // new versions of the packs already downloaded; old ones stay until activate
-  .then(()=>self.skipWaiting())) });
+// Install = the whole new shell and the new versions of the packs already downloaded; if any file fails (offline, a
+// broken deploy) the install fails and the old version keeps running with its caches. No skipWaiting here: the new
+// version waits until the app is closed, or the learner taps Reload ({type:'skipWaiting'}), so an open app never
+// switches shell under an exercise. cache:'reload' so no file comes from an older build in the HTTP cache.
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))
+  .then(cachedCodes).then(cs=>Promise.all(cs.filter(c=>PACKS[c]).map(c=>cachePack(c,true))))
+  .catch(err=>caches.delete(CACHE).then(()=>{throw err}))) });   // old pack versions stay until activate
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('exersez-')&&!k.startsWith(PK)&&k!=='exersez-fonts').map(k=>caches.delete(k))))
   .then(cachedCodes).then(cs=>Promise.all(cs.filter(c=>PACKS[c]).map(prune))).then(()=>self.clients.claim())) });
 // The app asks: {type:'cachePack', code} → reply {ok}. (Removing is done by the app itself with the Cache API.)
 self.addEventListener('message',e=>{ const d=e.data||{}, port=e.ports&&e.ports[0];
+  if(d.type==='skipWaiting') self.skipWaiting();
   if(d.type==='cachePack') e.waitUntil(cachePack(d.code).then(()=>({ok:true}),err=>({ok:false,error:String(err&&err.message||err)})).then(m=>port&&port.postMessage(m))) });
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET')return;
@@ -126,8 +138,8 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(u.origin!==location.origin)return;
-  // The app's own files: cache first (they only change with a new build, which brings a new cache).
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r)));
+  // The app's own files: this version's cache first (not a newer build's that is installed and waiting).
+  e.respondWith(caches.open(CACHE).then(c=>c.match(r,{ignoreSearch:true})).then(hit=>hit||fetch(r)));
 });
 `;
 fs.writeFileSync(path.join(out,'sw.js'),sw);

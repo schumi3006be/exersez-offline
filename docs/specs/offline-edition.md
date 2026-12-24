@@ -12,7 +12,7 @@ Goal: the same trainer without any AI at runtime, so it runs without a Claude su
 | 4 | A pre-built exercise bank (written once with AI help, checked, stored in the repo) | next |
 | 5 | Local grading: several accepted answers per exercise, "I was right" to overrule a verdict | |
 | 6 | Read/Listen libraries (pre-written texts with questions) and scripted role-plays for Talk | |
-| 7 | Hosting on a free static host, update flow | |
+| 7 | Hosting on a free static host, update flow | done (Dec 2026) |
 
 ## Step 2: what changed
 
@@ -40,3 +40,9 @@ In the app:
 - Verb drill: five verbs from the 150 most frequent, in the chosen tense (or mixed), checked like the AI-written tables. The explanation names the pattern (participle, subjunctive third person, imperfect stem).
 
 Tests: `tests/offline.test.js` (plus the inherited suite).
+
+## Step 7: hosting and updates (24 Dec 2026)
+
+- GitHub Pages at a project path, deployed by `.github/workflows/pages.yml` on every push to `main` (or by hand). The user's steps are in the README ("Hosting").
+- Updates never break the installed copy: a new build installs in the background (whole shell plus the new versions of the downloaded packs, nothing from the HTTP cache) and waits. It takes over when the app is next opened, or at once when the learner taps Reload on the "A new version is ready." toast. A failed or broken deploy (a missing file) fails the install and changes nothing. Until the switch the open app keeps its own shell and pack versions.
+- Test: `tests/hosting.test.js` (details in `docs/specs/other-languages.md`, item 31).
