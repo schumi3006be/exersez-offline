@@ -413,6 +413,14 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
 
 28. **No personal traces**: remove Chris-specific text and defaults from the app (CLAUDE.md stays the developer's
     note); first-run setup asks for the language and level only. (S)
+    **Built 24 Dec 2026.** The screens and pack content already named no one; the AI prompts described one learner
+    ("adult, A2–B1, speaks English and German"). Now they read the learner's level (`lvlRange()`: A1 → A1–A2,
+    A2 → A2–B1, B1 → B1–B2) and add German only when `P.german` is on. New `P.level` (`LEVELS` A1/A2/B1, `null` =
+    not asked): a fresh learner, after the language picker, gets "What's your level in …?" on Today (`levelHTML()`,
+    `setLevel`: sets the level and the story level, rebuilds an unstarted daily set); `pickRules()` treats rules up to
+    that level as basics (packs with `lv`). Progress saved before this (no `level` key, some activity) becomes A2,
+    never sees the question, and its prompts read exactly as before. Test: `tests/first-run.test.js`. Left out: a way
+    to change the level later (only the Read/Listen level switch exists).
 29. **About page**: what the app is, that progress never leaves the device, credits and licences per pack
     (Wiktionary and FrequencyWords, CC BY-SA 4.0), the source of each voice (the phone's). (S)
 30. ✓ **Licence of the packs**: packs derived from Wiktionary are shared under CC BY-SA 4.0; say so in each pack and
