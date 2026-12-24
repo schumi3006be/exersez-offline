@@ -3,6 +3,9 @@
 // Item 19 built the language settings, the verb drill shape and the generated VERBS block; nouns, the curriculum,
 // and the other content are items 20–24 (item 25 added the answer-checking rules).
 // A plain script that sets one global, window.EXERSEZ_PACK; the VERBS block is rewritten by scripts/build-dict.js --lang it.
+// Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). This pack includes material from Wiktionary
+// contributors (via kaikki.org) and FrequencyWords (OpenSubtitles 2018), adapted; share changed copies under the same
+// licence and keep these credits. The app's code is under the MIT licence (LICENSE).
 window.EXERSEZ_PACK=(()=>{
 // The definite article by rule (research note §1): lo / gli before s + consonant, z, gn, ps, pn, x, y and i + vowel;
 // l' before a vowel or h (le stays le). With a preposition the article joins it: di + il = del, in + gli = negli.

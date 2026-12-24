@@ -415,8 +415,12 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     note); first-run setup asks for the language and level only. (S)
 29. **About page**: what the app is, that progress never leaves the device, credits and licences per pack
     (Wiktionary and FrequencyWords, CC BY-SA 4.0), the source of each voice (the phone's). (S)
-30. **Licence of the packs**: packs derived from Wiktionary are shared under CC BY-SA 4.0; say so in each pack and
+30. ✓ **Licence of the packs**: packs derived from Wiktionary are shared under CC BY-SA 4.0; say so in each pack and
     in the repository; choose a licence for the code. (S)
+    **Built 24 Dec 2026.** Code: MIT (chosen by the user), `LICENSE` at the root, `"license": "MIT"` in
+    `package.json`; `LICENSE` also says the packs are CC BY-SA 4.0. Each `pack.js` has a licence and credits line at
+    its top (the generated `dict.js` already had one); README has a Licence section; `scripts/build-site.js` copies
+    `LICENSE` to `site/LICENSE.txt`. Test: `tests/licence.test.js` (every pack in `app/lang/` must carry the line).
 31. **Hosting** (offline step 7) on a public static host with its own domain or path, and an update flow that
     never breaks a learner's offline copy. (M)
 
