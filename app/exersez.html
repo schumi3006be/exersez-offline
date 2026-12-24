@@ -79,6 +79,7 @@ select.sel{width:100%; border:1px solid var(--line); background:var(--surface); 
 .bar i{display:block; height:100%; background:var(--accent); border-radius:3px}
 .bar.ok i{background:var(--ok)} .bar.mid i{background:var(--warn)} .bar.low i{background:var(--red)}
 .tmeta{font-size:.84rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.about a{color:var(--accent)} .about h3{margin:0 0 6px} .about .credits{padding-left:18px; margin:6px 0}
 .topics .rulesbtn{background:none; border:0; border-left:1px solid var(--line); padding:0 14px; color:var(--accent); font-weight:600; font-size:.85rem}
 .chooser{display:flex; flex-direction:column; gap:8px}
 .choice{border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:12px 14px; text-align:left; display:flex; justify-content:space-between; gap:10px; align-items:baseline}
@@ -424,7 +425,7 @@ textarea.sel{min-height:4em; resize:vertical; font-family:var(--ui)}
 .packscreen h1{font-size:1.4rem; margin:0}
 @media (hover:hover){.w:hover{background:var(--accent-soft)}}
 .w.tapped{background:var(--warn-soft); box-shadow:0 1px 0 var(--warn)}
-.sheetpop{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -6px 24px rgba(0,0,0,.12);
+.sheetpop{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -6px 24px rgba(0,0,0,.12); max-height:92vh; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain;
   padding-top:14px; padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)); padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
 .sheetpop .inner{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:6px}
 .sheetpop .lem{font-family:var(--ro); font-size:1.35rem; font-weight:600; display:flex; align-items:center; gap:10px}
@@ -1148,7 +1149,19 @@ function appearanceHTML(){
     <div class="field"><span class="label">Text size</span><div class="seg tsize" role="group" aria-label="Text size">${SIZES.map(([v,l])=>`<button data-act="textSize" data-s="${v}" aria-pressed="${textSize()===v}">${l}</button>`).join('')}</div></div>
     <button class="switchrow" role="switch" aria-checked="${solidBars()}" data-act="solidBars"><span><b>Solid bars</b><small>Less glass: the top bar, tab bar and sheets get a plain background</small></span><span class="switch" aria-hidden="true"></span></button>
     ${canBuzz()?`<button class="switchrow" role="switch" aria-checked="${buzzOn()}" data-act="buzzToggle"><span><b>Vibrate on answers</b><small>A short tap when right, a double tap when wrong</small></span><span class="switch" aria-hidden="true"></span></button>`:''}
-    <p class="tmeta">These settings are for this device only. More voice settings are on the Progress page.</p></div>`;
+    <div class="field"><span class="label">Your level in ${esc(LANG.name)}</span><div class="seg lvlseg" role="group" aria-label="Level">${LEVELS.map(l=>`<button data-act="setLevel" data-l="${l}" aria-pressed="${P.level===l}">${l}</button>`).join('')}</div></div>
+    <p class="tmeta">These settings are for this device only, except your level and German notes, which are saved with your progress. More voice settings are on the Progress page.</p>
+    <button class="switchrow card" data-act="aboutOpen"><span><b>About Exersez</b><small>Privacy, voices, credits and licences</small></span><span class="chev" aria-hidden="true">›</span></button></div>`;
+}
+function aboutHTML(){   // item 29; the pack brings its own credits (LANG.credits)
+  const a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`, BYSA=a('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0');
+  return `<div class="stack about"><div class="sbar"><button class="quit" data-act="tab" data-v="progress">Back</button></div><h2 class="h2">About Exersez</h2>
+    <div class="card"><p>Exersez is a grammar and vocabulary trainer for ${esc(LANG.name)}. It works offline once installed: no account, no subscription and no AI needed. Exercises, answer checking, verb and noun drills and the dictionary all run on this device.</p></div>
+    <div class="card"><h3>Your data</h3><p>Your progress stays in this browser on this device (its local storage). It is never uploaded. Recordings from Speak also stay on the device. To keep a backup or move to another phone, use <b>Move your progress</b> on the Progress page.</p></div>
+    <div class="card"><h3>Voices</h3><p>Reading aloud and speech recognition use your phone's own voices (its text-to-speech and dictation), so how they sound depends on the phone. You choose the voice under Appearance and on the Progress page.</p></div>
+    <div class="card"><h3>${esc(LANG.name)} pack: credits</h3><ul class="credits">${(LANG.credits||[]).map(c=>`<li><b>${esc(c.what)}</b>: ${a(c.url,c.who)}</li>`).join('')}</ul>
+      <p class="tmeta">Adapted (shortened, selected and combined) and shared under ${BYSA}.</p></div>
+    <div class="card"><h3>Licences</h3><p>The app's code: ${a('LICENSE.txt','MIT licence')}. Language packs: ${BYSA}; share changed copies under the same licence and keep the credits.</p></div></div>`;
 }
 function langSheetHTML(){ return `<div class="inner" style="gap:14px"><div class="lem"><span style="font-family:var(--ui);font-size:1.2rem;font-weight:700">Language you're learning</span><button class="close" data-act="closeSheet">Close</button></div>${langsHTML(LANG.code)}<p class="tmeta">Each language keeps its own progress. Switching saves yours and reopens the app.</p></div>` }
 function openLangs(){ PICK.err=PICK.retry=''; PICK.draw=()=>{const el=document.getElementById('wordSheet'); if(el&&el.querySelector('.langs'))el.innerHTML=langSheetHTML()}; mountSheet(langSheetHTML(),"Language you're learning"); packList().then(l=>{PICK.list=l; PICK.draw()}) }
@@ -1755,6 +1768,7 @@ function render(){
   else if(view==='chat')renderChat();
   else if(view==='read')v.innerHTML=readHTML();
   else if(view==='contrasts')v.innerHTML=contrastsHTML();
+  else if(view==='about')v.innerHTML=aboutHTML();
   else if(view==='speak')v.innerHTML=speakHTML();
   else if(view==='listen')v.innerHTML=listenHTML();
   else if(view==='story')v.innerHTML=storyHTML();
@@ -4622,7 +4636,7 @@ function toast(msg,label,fn,ms){
 
 /* ---------------- Back gesture / history ---------------- */
 let HDEPTH=0, IGNORE_POP=0;
-const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts'], LEVEL2_PROGRESS=['notebook','lesson','appeals'];
+const LEVEL2_PRACTICE=['home','words','rules','read','drill','ndrill','contrasts'], LEVEL2_PROGRESS=['notebook','lesson','appeals','about'];
 function parentOf(v){
   if(v==='daily')return null;
   if(['practice','progress','talk'].includes(v))return 'daily';
@@ -4667,6 +4681,7 @@ function handleExtra(a,b){
     case 'dailyTier': {const D=ensureDaily(); if(D.done||dailyStarted(D)||tierOf(D)===b.dataset.t)return true; rebuildDaily(b.dataset.t); save(); render(); return true}
     case 'appearance': openAppearance(); return true;
     case 'langOpen': openLangs(); return true;
+    case 'aboutOpen': view='about'; render(); window.scrollTo(0,0); return true;
     case 'pickLang': if(b.dataset.c===LANG.code)closeWordSheet(); else pickLang(b.dataset.c); return true;
     case 'packRemove': packRemove(b.dataset.c).then(packList).then(l=>{PICK.list=l; PICK.draw()}); return true;
     case 'freezeInfo': mountSheet(freezeSheetHTML(),'Streak freezes'); return true;
@@ -4730,7 +4745,9 @@ function handleExtra(a,b){
     case 'lsNextText': if(LST){lsStop(); if(LST.i<LST.texts.length-1)LST.i++; else {LST.over=true; P.listen.sets=(P.listen.sets||0)+1; save()} render(); window.scrollTo(0,0)} return true;
     case 'lsRetry': {const t=lsCur(); if(t){lsGenerate(t); render()} return true}
     case 'lsBuiltIn': {const t=lsCur(); if(t){t.data=JSON.parse(JSON.stringify(LS_FALLBACK[t.kind])); t.builtIn=true; t.error=null; t.loading=false; render()} return true}
-    case 'setLevel': P.level=LEVELS.includes(b.dataset.l)?b.dataset.l:'A1'; P.storyLevel=P.level==='B1'?'B1':'A2'; if(P.daily&&!P.daily.done&&!dailyStarted(P.daily))rebuildDaily(tierOf(P.daily)); save(); render(); return true;
+    case 'setLevel': P.level=LEVELS.includes(b.dataset.l)?b.dataset.l:'A1'; P.storyLevel=P.level==='B1'?'B1':'A2'; if(P.daily&&!P.daily.done&&!dailyStarted(P.daily))rebuildDaily(tierOf(P.daily)); save();
+      {const el=document.getElementById('wordSheet'); if(el&&el.querySelector('.lvlseg')){el.innerHTML=appearanceHTML(); const q=document.querySelector('.lvlq'); if(q)q.remove(); return true}}   // from Appearance: keep the sheet open
+      render(); return true;
     case 'lvl': P.storyLevel=b.dataset.l==='B1'?'B1':'A2'; save(); render(); return true;
     case 'rtheme': READ_THEME=b.dataset.t||''; render(); return true;
     case 'storyGo': startStory(); return true;

@@ -20,6 +20,9 @@ function art(l,r,plural,prep){   // nField and lower are the app's (called when 
 }
 const LANG={
   code:'it', name:'Italian', own:'Italiano', tts:'it-IT',
+  credits:[                                     // About page (item 29): sources of this pack's content, all CC BY-SA 4.0, adapted
+    {what:'Dictionary, noun and verb tables', who:'Wiktionary contributors, via kaikki.org (wiktextract)', url:'https://kaikki.org/dictionary/Italian/'},
+    {what:'Word frequency list', who:'FrequencyWords by Hermit Dave (OpenSubtitles 2018)', url:'https://github.com/hermitdave/FrequencyWords'}],
   draft:true,                                  // not on the site yet (item 27: native check first)
   special:'àèéìòù',                            // letters with accents: "typed with accents", "this is target-language text"
   fix:{},
