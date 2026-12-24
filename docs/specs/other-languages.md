@@ -411,7 +411,7 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
 
 ### Phase 5 – going public (D3)
 
-28. **No personal traces**: remove Chris-specific text and defaults from the app (CLAUDE.md stays the developer's
+28. ✓ **No personal traces**: remove Chris-specific text and defaults from the app (CLAUDE.md stays the developer's
     note); first-run setup asks for the language and level only. (S)
     **Built 24 Dec 2026.** The screens and pack content already named no one; the AI prompts described one learner
     ("adult, A2–B1, speaks English and German"). Now they read the learner's level (`lvlRange()`: A1 → A1–A2,
@@ -453,6 +453,13 @@ What the Italian pack needs (details and sources in `docs/research-notes/italian
     `tests/hosting.test.js` (four builds at `/exersez-offline/`: install, offline, broken deploy, update while an
     exercise is open, Reload, next launch); `tests/packs-site.test.js` now takes the update via the toast. Left out:
     custom domain.
+
+Proposed (found during phase 5, not agreed yet):
+- **One origin for every project site:** caches and localStorage on `schumi3006be.github.io` are shared by every
+  Pages site there; a second Exersez build on that origin (e.g. a dev copy) would delete the other's `exersez-*`
+  caches on activate and share its progress. Use a custom domain or a separate account before hosting a dev copy.
+- **Credits of every pack on About:** only the current pack's are listed (`LANG.credits`); others would need
+  `packs.json` to carry them.
 
 ### Later
 

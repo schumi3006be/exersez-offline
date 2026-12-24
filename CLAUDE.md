@@ -82,9 +82,9 @@ This is **Exersez offline**, a copy of the Exersez repository (`schumi3006be/exe
 
 ## Roadmap
 
-**Offline edition** (`docs/specs/offline-edition.md`): 1. repository ✓ · 2. no runtime AI, local progress, PWA ✓ · 3. Wiktionary dictionary and verb tables ✓ · 4. a pre-built exercise bank · 5. local grading with several accepted answers and "I was right" · 6. Read/Listen libraries and scripted role-plays · 7. hosting.
+**Offline edition** (`docs/specs/offline-edition.md`): 1. repository ✓ · 2. no runtime AI, local progress, PWA ✓ · 3. Wiktionary dictionary and verb tables ✓ · 4. a pre-built exercise bank · 5. local grading with several accepted answers and "I was right" · 6. Read/Listen libraries and scripted role-plays · 7. hosting ✓ (GitHub Pages, goes live once the repository is public and Pages is on).
 
-**Other languages** (`docs/specs/other-languages.md`, items 3–25 and 28 built; 26–27 need Chris): a public app with language packs downloaded on choice; Italian first, English interface, progress per language, Journey removed from this app (stays in Exersez), Latin script now but ready for Greek. Decisions D1–D7 taken 19 Dec 2026; backlog there. The Italian pack (`app/lang/it/`) is complete but stays a draft (not in `packs.json`) until the native check.
+**Other languages** (`docs/specs/other-languages.md`, items 3–25 and 28–31 built; 26–27 need Chris): a public app with language packs downloaded on choice; Italian first, English interface, progress per language, Journey removed from this app (stays in Exersez), Latin script now but ready for Greek. Decisions D1–D7 taken 19 Dec 2026; backlog there. The Italian pack (`app/lang/it/`) is complete but stays a draft (not in `packs.json`) until the native check.
 
 The Exersez roadmap below is inherited; its AI-based items only work with an AI.
 
