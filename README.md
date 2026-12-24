@@ -28,3 +28,8 @@ Open http://localhost:8000, or host `site/` on any static HTTPS host. On Android
 
 - Dictionary, verb and noun tables: Wiktionary contributors, via kaikki.org (wiktextract), CC BY-SA 4.0, adapted.
 - Word frequencies: FrequencyWords (Hermit Dave), OpenSubtitles 2018, CC BY-SA 4.0.
+
+## Licence
+
+- Code: MIT (`LICENSE`).
+- Language packs (`app/lang/<code>/pack.js` and `dict.js`): CC BY-SA 4.0, because they include adapted Wiktionary and FrequencyWords data. A pack built from these, or a changed copy, must be shared under CC BY-SA 4.0 with the credits above. A new pack says so at its top (`tests/licence.test.js` checks it).

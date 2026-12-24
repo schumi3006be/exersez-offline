@@ -2,6 +2,9 @@
 // A plain script that sets one global, window.EXERSEZ_PACK; the app (app/exersez.html) loads it before its own script,
 // so it works from file:// too. Generated blocks (NOUNS, VERBS) are rewritten by scripts/build-nouns.js and build-dict.js.
 // docs/specs/other-languages.md, item 10.
+// Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). This pack includes material from Wiktionary
+// contributors (via kaikki.org) and FrequencyWords (OpenSubtitles 2018), adapted; share changed copies under the same
+// licence and keep these credits. The app's code is under the MIT licence (LICENSE).
 window.EXERSEZ_PACK=(()=>{
 const LANG={
   code:'ro', name:'Romanian', own:'Română', tts:'ro-RO',
