@@ -461,6 +461,35 @@ Proposed (found during phase 5, not agreed yet):
 - **Credits of every pack on About:** only the current pack's are listed (`LANG.credits`); others would need
   `packs.json` to carry them.
 
+### Phase 6 – a homepage to choose the language (added 25 Dec 2026)
+
+Today the hosted site already shows a plain "What are you learning?" card on a first visit (`packScreen()`), but it
+has no flags, says little about the app, and is skipped in three cases: inside Claude's viewer (`window.claude`), when
+the browser holds any Exersez progress, and with `?lang=`. A newcomer, or anyone in the test artifact, lands straight in
+Romanian. These items turn the first screen into an English homepage that lists the available languages with their
+flags and names. Existing learners keep opening their own language directly.
+
+34. **Flags in the pack list**: each pack brings a small flag (`LANG.flagSvg`: an inline SVG of the real flag,
+    e.g. Romania's and Italy's vertical tricolours; not emoji, which Windows doesn't draw), and `build-site.js` copies
+    it with the English and own name into `packs.json`, so the homepage can draw every language without downloading
+    its pack. `check-pack.js` requires it. Test: `packs.json` carries a valid flag per listed pack. (S, ~$1)
+35. **Homepage**: the first-run screen becomes a proper homepage in English: the app's name and one line on what it
+    is (offline, free, no account), then the languages as large rows with flag, English name, own name (Română,
+    Italiano) and "On this device" / download size; tapping one downloads it and opens it (`pickLang()`). A short
+    footer: progress stays on this device, link to About. Works offline when `packs.json` is cached (it is part of the
+    shell) and says so when the list can't load. 360px, light and dark, both themes follow the device. The language
+    sheet in Appearance uses the same rows with flags. Test: first visit shows the homepage with every listed pack's
+    flag and name; a tap opens that language; screenshots. (M, ~$3)
+36. **When the homepage shows**: on the first visit (no `lang` chosen) and from a new "All languages" / home entry
+    in the app (Appearance, next to the language row), never for a learner whose language is set. Old Romanian
+    progress without a saved `lang` (from before item 13) still opens Romanian and gets `lang:'ro'` saved, as today.
+    To decide with the user: show the homepage in Claude's viewer (the test artifact) too when there is no progress
+    there, instead of opening Romanian. Test: first visit → homepage; chosen language → straight in; old progress →
+    Romanian; `?lang=it` still works. (S, ~$1.5)
+37. **Coming-soon languages** (to decide with the user): list draft packs (Italian until its native check, item 27)
+    on the homepage as "Coming soon", greyed and not tappable, without shipping their files; or leave them off until
+    they're ready. (S, ~$1)
+
 ### Later
 
 32. **More languages**: repeat phase 4 per language; turn this file's lessons into an "adding a language" checklist
