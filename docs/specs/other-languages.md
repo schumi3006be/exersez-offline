@@ -483,12 +483,13 @@ flags and names. Existing learners keep opening their own language directly.
 36. **When the homepage shows**: on the first visit (no `lang` chosen) and from a new "All languages" / home entry
     in the app (Appearance, next to the language row), never for a learner whose language is set. Old Romanian
     progress without a saved `lang` (from before item 13) still opens Romanian and gets `lang:'ro'` saved, as today.
-    To decide with the user: show the homepage in Claude's viewer (the test artifact) too when there is no progress
-    there, instead of opening Romanian. Test: first visit → homepage; chosen language → straight in; old progress →
+    Decided 25 Dec 2026: Claude's viewer (the test artifact) shows the homepage too when there is no progress there,
+    instead of opening Romanian. Test: first visit → homepage; chosen language → straight in; old progress →
     Romanian; `?lang=it` still works. (S, ~$1.5)
-37. **Coming-soon languages** (to decide with the user): list draft packs (Italian until its native check, item 27)
-    on the homepage as "Coming soon", greyed and not tappable, without shipping their files; or leave them off until
-    they're ready. (S, ~$1)
+37. **Coming-soon languages**: list draft packs (Italian until its native check, item 27) on the homepage as
+    "Coming soon", greyed and not tappable, without shipping their files (`packs.json` gets their code, names and flag
+    with `soon:true`; `build-site.js` still leaves the files out without `--drafts`). Decided 25 Dec 2026: show them.
+    (S, ~$1)
 
 ### Later
 
