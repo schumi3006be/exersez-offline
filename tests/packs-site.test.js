@@ -29,6 +29,8 @@ const stop = () => new Promise(res => { server.closeAllConnections(); server.clo
 
 (async () => {
   let packs = build(); const ro1 = packs.find(p => p.code === 'ro');
+  assert.deepStrictEqual(packs.filter(p => p.soon).map(p => [p.code, p.files]), [['it', undefined]]);   // draft: Coming soon (item 37)
+  packs = packs.filter(p => !p.soon);
   assert.deepStrictEqual(packs.map(p => [p.code, p.name, p.own]), [['el', 'Greek', 'Ελληνικά'], ['ro', 'Romanian', 'Română']]);
   assert.ok(ro1.size > 1e6 && ro1.files.includes('dict.js') && /^[0-9a-f]{12}$/.test(ro1.version));
   await serve();
@@ -52,9 +54,9 @@ const stop = () => new Promise(res => { server.closeAllConnections(); server.clo
 
   // The picker's functions: list, download the Greek pack, remove it; the pack in use stays.
   let list = await p.evaluate(() => packList());
-  assert.deepStrictEqual(list.map(x => [x.code, x.cached]), [['el', false], ['ro', true]]);
+  assert.deepStrictEqual(list.filter(x => !x.soon).map(x => [x.code, x.cached]), [['el', false], ['ro', true]]);
   assert.strictEqual(await p.evaluate(() => packDownload('el')), true);
-  list = await p.evaluate(() => packList()); assert.deepStrictEqual(list.map(x => [x.code, x.cached]), [['el', true], ['ro', true]]);
+  list = await p.evaluate(() => packList()); assert.deepStrictEqual(list.filter(x => !x.soon).map(x => [x.code, x.cached]), [['el', true], ['ro', true]]);
   assert.strictEqual(await p.evaluate(() => packRemove('ro')), false);
   assert.strictEqual(await p.evaluate(() => packRemove('el')), true);
   ks = await keys(); console.log('after remove', ks);
@@ -70,7 +72,7 @@ const stop = () => new Promise(res => { server.closeAllConnections(); server.clo
 
   // A new build with a changed Romanian pack: after Reload on the update toast the app fetches the new version and deletes the old one.
   fs.appendFileSync(path.join(APPCOPY, 'lang/ro/pack.js'), '\n// changed\n');
-  packs = build(); const ro2 = packs.find(x => x.code === 'ro'); assert.notStrictEqual(ro2.version, ro1.version);
+  packs = build().filter(p => !p.soon); const ro2 = packs.find(x => x.code === 'ro'); assert.notStrictEqual(ro2.version, ro1.version);
   // (item 31) the new version installs in the background and waits; the toast's Reload switches to it
   await serve(); await p.reload();
   await until(() => /new version/.test((document.getElementById('toast') || {}).textContent || ''), null, 'update toast');

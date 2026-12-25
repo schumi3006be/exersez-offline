@@ -423,6 +423,10 @@ textarea.sel{min-height:4em; resize:vertical; font-family:var(--ui)}
 .langrow .switchrow[aria-current]{border-color:var(--accent)} .langrow .switchrow:disabled{opacity:.6}
 .langerr{display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:12px 14px; border-radius:14px; background:var(--warn-soft)}
 .packscreen h1{font-size:1.4rem; margin:0}
+.homebrand{margin:0; font-family:var(--ui); font-weight:800; letter-spacing:.04em; color:var(--accent)}
+.langrow .flag{width:36px; height:24px; flex:none; border-radius:4px; box-shadow:0 0 0 1px rgba(0,0,0,.15); align-self:center}
+.langrow .switchrow:has(.flag){justify-content:flex-start; gap:14px; min-height:64px} .langrow .switchrow:has(.flag)>.pill{margin-left:auto}
+.langrow.soon .switchrow:disabled{opacity:.5; cursor:default}
 @media (hover:hover){.w:hover{background:var(--accent-soft)}}
 .w.tapped{background:var(--warn-soft); box-shadow:0 1px 0 var(--warn)}
 .sheetpop{position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -6px 24px rgba(0,0,0,.12); max-height:92vh; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain;
@@ -690,9 +694,11 @@ circle.grow{animation:ringGrow .9s cubic-bezier(.3,1.25,.5,1)}
 /* Pack loader: the chosen language's pack (exersez-shared-v1's lang, else Romanian), written as a plain script tag so it
    loads before the app's script, from file:// too; on the site the service worker serves it from the pack's cache.
    ?lang=<code> in the URL wins (tests). '' = first run on the site (no language chosen, no progress saved): no pack is
-   loaded and the picker asks (item 13); from file:// or with saved progress the default stays Romanian. */
-var PACK_CODE=(function(){ try{ var c=new URLSearchParams(location.search).get('lang')||JSON.parse(localStorage.getItem('exersez-shared-v1')||'{}').lang;
-  if(!c&&/^https?:$/.test(location.protocol)&&!window.claude){ for(var i=0;i<localStorage.length;i++) if(/^exersez-progress-([a-z]{2,3}-)?v1$/.test(localStorage.key(i)))return 'ro'; return '' }
+   loaded and the homepage asks (items 13, 35–36), in Claude's viewer too; ?home opens the homepage ("All languages");
+   from file:// or with saved progress the default stays Romanian. */
+var PACK_CODE=(function(){ try{ var q=new URLSearchParams(location.search); if(q.has('home'))return '';
+  var c=q.get('lang')||JSON.parse(localStorage.getItem('exersez-shared-v1')||'{}').lang;
+  if(!c&&location.protocol!=='file:'){ for(var i=0;i<localStorage.length;i++) if(/^exersez-progress-([a-z]{2,3}-)?v1$/.test(localStorage.key(i)))return 'ro'; return '' }
   return /^[a-z]{2,3}$/.test(c)?c:'ro' }catch(e){ return 'ro' } })();
 if(PACK_CODE)document.write('<script src="lang/'+PACK_CODE+'/pack.js"><\/script>');
 </script>
@@ -705,10 +711,15 @@ const SHARED='exersez-shared-v1';
    in its own cache exersez-pack-<code>-<version>. Without a service worker (file://, tests) packs load directly. */
 const PACK_CACHE='exersez-pack-';
 const swOn=()=>'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude;
-// [{code, name, own, version, files, size, cached}] — [] when packs.json can't be read (file://).
+// Where packs.json isn't there (file://, Claude's viewer): the packs this app ships with (keep in step with the packs'
+// LANG.flagSvg and draft). On the site a missing list stays [] so the homepage can say it didn't load.
+const PACKS_KNOWN=[
+  {code:'it', name:'Italian', own:'Italiano', soon:true, flagSvg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><path fill="#009246" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#CE2B37" d="M2 0h1v2H2z"/></svg>'},
+  {code:'ro', name:'Romanian', own:'Română', flagSvg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><path fill="#002B7F" d="M0 0h1v2H0z"/><path fill="#FCD116" d="M1 0h1v2H1z"/><path fill="#CE1126" d="M2 0h1v2H2z"/></svg>'}];
+// [{code, name, own, flagSvg, soon, version, files, size, cached}]; soon = a draft pack, listed but not downloadable (item 37).
 async function packList(){
   try{ const j=await (await fetch('packs.json')).json(), ks=window.caches?await caches.keys():[];
-    return j.packs.map(p=>({...p, cached:ks.some(k=>k.startsWith(PACK_CACHE+p.code+'-'))})) }catch(e){ return [] }
+    return j.packs.map(p=>({...p, cached:ks.some(k=>k.startsWith(PACK_CACHE+p.code+'-'))})) }catch(e){ return location.protocol==='file:'||window.claude?PACKS_KNOWN:[] }
 }
 // Download and cache a pack → true when it's ready to use offline (or when there's no service worker to cache it).
 // Gives up after ms (false), e.g. while the service worker is still registering or the network hangs.
@@ -724,12 +735,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pickMB=n=>(n/1048576).toFixed(n<1048576*10?1:0)+' MB';
 function langsHTML(cur){
   return `<div class="langs">${(PICK.list||[]).map(p=>{ const use=p.code===cur;
-    return `<div class="langrow"><button class="switchrow card" data-act="pickLang" data-c="${p.code}"${use?' aria-current="true"':''}${PICK.busy?' disabled':''}><span><b lang="${p.code}">${esc(p.own||p.name)}</b><small>${esc(p.name)} · ${PICK.busy===p.code?'Downloading…':use?'In use':p.cached?'On this device':pickMB(p.size)+' download'}</small></span>${use?'<span class="pill">Current</span>':''}</button>${cur&&p.cached&&!use?`<button class="btn small" data-act="packRemove" data-c="${p.code}" aria-label="Remove ${esc(p.name)} from this device">Remove</button>`:''}</div>` }).join('')}</div>
+    const flag=p.flagSvg?`<img class="flag" alt="" src="data:image/svg+xml,${encodeURIComponent(p.flagSvg)}">`:'';   // an img: the SVG can't run anything
+    return `<div class="langrow${p.soon?' soon':''}"><button class="switchrow card" data-act="pickLang" data-c="${p.code}"${use?' aria-current="true"':''}${PICK.busy||p.soon?' disabled':''}>${flag}<span><b lang="${p.code}">${esc(p.own||p.name)}</b><small>${esc(p.name)} · ${p.soon?'Coming soon':PICK.busy===p.code?'Downloading…':use?'In use':p.cached?'On this device':p.size?pickMB(p.size)+' download':'Download'}</small></span>${use?'<span class="pill">Current</span>':''}</button>${cur&&p.cached&&!use?`<button class="btn small" data-act="packRemove" data-c="${p.code}" aria-label="Remove ${esc(p.name)} from this device">Remove</button>`:''}</div>` }).join('')}</div>
   ${PICK.err?`<div class="langerr" role="alert"><p>${esc(PICK.err)}</p>${PICK.retry?`<button class="btn small primary" data-act="pickLang" data-c="${PICK.retry}">Retry</button>`:''}</div>`:''}`;
 }
 function setShared(f){ try{ const sh=JSON.parse(localStorage.getItem(SHARED)||'{}'); f(sh); localStorage.setItem(SHARED,JSON.stringify(sh)); return true }catch(e){ return false } }
 async function pickLang(code){
-  const p=(PICK.list||[]).find(x=>x.code===code); if(!p||PICK.busy)return;
+  const p=(PICK.list||[]).find(x=>x.code===code); if(!p||p.soon||PICK.busy)return;
   PICK.err=PICK.retry='';
   if(!p.cached&&!navigator.onLine){ PICK.err=`You're offline, and ${p.name} isn't on this device yet. Connect to download it. Nothing has changed.`; return PICK.draw() }
   if(!p.cached){ PICK.busy=code; PICK.draw(); const ok=await packDownload(code); PICK.busy='';
@@ -741,17 +753,19 @@ async function pickLang(code){
 function packScreen(){
   try{ const m=localStorage.getItem('exersez-appearance'); if(m==='light'||m==='dark')document.documentElement.dataset.theme=m }catch(e){}
   let sh={}; try{ sh=JSON.parse(localStorage.getItem(SHARED)||'{}') }catch(e){}
-  const first=!PACK_CODE, back=!first&&sh.ok&&sh.ok!==PACK_CODE?sh.ok:'';
+  const first=!PACK_CODE, cur=first&&sh.lang||'', back=!first&&sh.ok&&sh.ok!==PACK_CODE?sh.ok:'';
   const nm=c=>((PICK.list||[]).find(p=>p.code===c)||{}).name||c.toUpperCase();
   document.querySelectorAll('body > :not(main):not(style):not(script)').forEach(e=>e.remove());   // the styles stay
   const v=document.getElementById('view'); v.classList.add('packscreen');
   const noList=PICK.list&&!PICK.list.length?`<p class="muted">The list of languages didn't load. Check the connection.</p><button class="btn small" data-act="reload">Try again</button>`:'';
   PICK.draw=()=>{ v.innerHTML=first
-    ?`<section class="card"><h1>What are you learning?</h1><p class="muted">Choose a language. It downloads once, then works offline. You can change it later under Appearance.</p>${noList||langsHTML('')}</section>`
+    ?`<section class="card home"><p class="homebrand">Exersez</p><h1>What are you learning?</h1><p class="muted">Grammar and vocabulary practice that works offline. Free, no account, no ads. Choose a language: it downloads once, and you can change it later under Appearance.</p>${noList||langsHTML(cur)}
+      <p class="tmeta">Your progress stays on this device; nothing is sent anywhere. Courses are built from Wiktionary and other open sources (CC BY-SA 4.0); the full credits are under About in the app.</p></section>`
     :`<section class="card"><h1>${esc(nm(PACK_CODE))} didn't open</h1><p>${navigator.onLine?'Its course didn\'t load.':'You\'re offline, and its course isn\'t on this device yet.'} Your progress is safe.</p>
       <div class="row">${back?`<button class="btn small primary" data-act="goBack">Go back to ${esc(nm(back))}</button>`:''}<button class="btn small" data-act="reload">Try again</button></div>${back?'':langsHTML('')}</section>` };
   v.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b)return; const a=b.dataset.act;
     if(a==='pickLang')pickLang(b.dataset.c); else if(a==='reload')location.reload();
+    else if(a==='packRemove')packRemove(b.dataset.c).then(packList).then(l=>{PICK.list=l; PICK.draw()});
     else if(a==='goBack'&&setShared(x=>{x.lang=back}))location.replace(location.pathname) });
   PICK.draw(); packList().then(l=>{PICK.list=l; PICK.draw()});
 }
@@ -1140,7 +1154,7 @@ function appearanceHTML(){
   const m=lookMode(), r=voiceRate();
   const opt=(id,label,a,b)=>`<button role="radio" aria-checked="${m===id}" data-act="look" data-m="${id}"><span class="sw" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i></span>${label}</button>`;
   return `<div class="inner" style="gap:14px"><div class="lem"><span style="font-family:var(--ui);font-size:1.2rem;font-weight:700">Appearance</span><button class="close" data-act="closeSheet">Close</button></div>
-    ${PICK.list&&PICK.list.length?`<button class="switchrow card" data-act="langOpen"><span><b>Language you're learning</b><small>${esc(LANG.own||LANG.name)} · ${esc(LANG.name)}</small></span><span class="pill">Change</span></button>`:''}
+    ${PICK.list&&PICK.list.length?`<button class="switchrow card" data-act="langOpen"><span><b>Language you're learning</b><small>${esc(LANG.own||LANG.name)} · ${esc(LANG.name)}</small></span><span class="pill">Change</span></button><button class="switchrow card" data-act="homeOpen"><span><b>All languages</b><small>The homepage with every language</small></span><span class="pill">Open</span></button>`:''}
     <button class="switchrow" role="switch" aria-checked="${!!P.german}" data-act="germanToggle"><span><b>I also speak German</b><small>Shows comparisons with German in cheat sheets and feedback. Saved with your progress.</small></span><span class="switch" aria-hidden="true"></span></button>
     <div class="themes" role="radiogroup" aria-label="Theme">${opt('device','Follow device','#FBF3E8','#1A1314')}${opt('light','Light','#FBF3E8','#F3D9C4')}${opt('dark','Dark','#1A1314','#3A2826')}</div>
     <p class="tmeta">${m==='device'?'Switches with your phone: light by day, dark when Android is in dark mode.':m==='light'?'Always light, whatever the phone is set to.':'Always dark, whatever the phone is set to.'}</p>
@@ -4681,6 +4695,7 @@ function handleExtra(a,b){
     case 'dailyTier': {const D=ensureDaily(); if(D.done||dailyStarted(D)||tierOf(D)===b.dataset.t)return true; rebuildDaily(b.dataset.t); save(); render(); return true}
     case 'appearance': openAppearance(); return true;
     case 'langOpen': openLangs(); return true;
+    case 'homeOpen': save(); location.href=location.pathname+'?home'; return true;
     case 'aboutOpen': view='about'; render(); window.scrollTo(0,0); return true;
     case 'pickLang': if(b.dataset.c===LANG.code)closeWordSheet(); else pickLang(b.dataset.c); return true;
     case 'packRemove': packRemove(b.dataset.c).then(packList).then(l=>{PICK.list=l; PICK.draw()}); return true;

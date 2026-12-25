@@ -40,7 +40,9 @@ const server = http.createServer((q, r) => {
   const rows = await p.$$eval('.packscreen .langrow', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
   console.log('first run', rows);
   assert.strictEqual(await p.textContent('.packscreen h1'), 'What are you learning?');
-  assert.ok(rows.length === 2 && rows.every(t => / MB download/.test(t)) && rows.some(t => /Ελληνικά/.test(t)));
+  const soon = rows.filter(t => /Coming soon/.test(t)), open = rows.filter(t => !/Coming soon/.test(t));   // Italian: a draft (item 37)
+  assert.ok(soon.length === 1 && /Italiano/.test(soon[0]));
+  assert.ok(open.length === 2 && open.every(t => / MB download/.test(t)) && open.some(t => /Ελληνικά/.test(t)));
   assert.strictEqual(await code(), null);
   await shot('first');
   await p.click('[data-act=pickLang][data-c=ro]'); await ready('ro');

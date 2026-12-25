@@ -1,5 +1,5 @@
 // Italian pack skeleton, dictionary and verb tables (docs/specs/other-languages.md, item 19).
-// 1. The site leaves the draft pack out (packs.json, lang/it/) unless --drafts is given.
+// 1. The site leaves the draft pack's files out (lang/it/; packs.json lists it as soon) unless --drafts is given.
 // 2. Opened from disk with ?lang=it: Today shows without errors, look-ups work (stress marks gone, short forms).
 // 3. The verb tables give the right forms in every tense for parlare, essere, andare, avere, fare, venire;
 //    passato prossimo with essere agrees (siamo andati; andata accepted); a drill table is checked as right.
@@ -8,7 +8,7 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const { chromium, APP, OUT } = require('./helpers');
 const ROOT = path.resolve(__dirname, '..'), SITE = path.join(OUT, 'it-site');
-const site = (...a) => { execFileSync('node', [path.join(ROOT, 'scripts/build-site.js'), '--out', SITE, ...a]); return JSON.parse(fs.readFileSync(path.join(SITE, 'packs.json'), 'utf8')).packs.map(p => p.code) };
+const site = (...a) => { execFileSync('node', [path.join(ROOT, 'scripts/build-site.js'), '--out', SITE, ...a]); return JSON.parse(fs.readFileSync(path.join(SITE, 'packs.json'), 'utf8')).packs.map(p => p.code + (p.soon ? ' soon' : '')) };
 const WANT = {
   parlare: {present: 'parlo,parli,parla,parliamo,parlate,parlano', pp: 'ho parlato,hai parlato,ha parlato,abbiamo parlato,avete parlato,hanno parlato',
     imperfect: 'parlavo,parlavi,parlava,parlavamo,parlavate,parlavano', future: 'parlerò,parlerai,parlerà,parleremo,parlerete,parleranno',
@@ -31,7 +31,7 @@ const WANT = {
 };
 (async () => {
   // 1. draft pack not on the site
-  assert.deepStrictEqual(site(), ['ro']); assert.ok(!fs.existsSync(path.join(SITE, 'lang/it')));
+  assert.deepStrictEqual(site(), ['it soon', 'ro']);   // listed as Coming soon (item 37), files left out assert.ok(!fs.existsSync(path.join(SITE, 'lang/it')));
   assert.deepStrictEqual(site('--drafts'), ['it', 'ro']); assert.ok(fs.existsSync(path.join(SITE, 'lang/it/dict.js')));
 
   const b = await chromium.launch(); const errs = [];
