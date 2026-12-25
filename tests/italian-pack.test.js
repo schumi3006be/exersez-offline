@@ -31,7 +31,8 @@ const WANT = {
 };
 (async () => {
   // 1. draft pack not on the site
-  assert.deepStrictEqual(site(), ['it soon', 'ro']);   // listed as Coming soon (item 37), files left out assert.ok(!fs.existsSync(path.join(SITE, 'lang/it')));
+  assert.deepStrictEqual(site(), ['it soon', 'ro']);   // listed as Coming soon (item 37), files left out
+  assert.ok(!fs.existsSync(path.join(SITE, 'lang/it')));
   assert.deepStrictEqual(site('--drafts'), ['it', 'ro']); assert.ok(fs.existsSync(path.join(SITE, 'lang/it/dict.js')));
 
   const b = await chromium.launch(); const errs = [];
