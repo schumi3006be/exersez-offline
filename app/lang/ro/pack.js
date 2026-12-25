@@ -12,6 +12,7 @@ const LANG={
     {what:'Dictionary, noun and verb tables', who:'Wiktionary contributors, via kaikki.org (wiktextract)', url:'https://kaikki.org/dictionary/Romanian/'},
     {what:'Word frequency list', who:'FrequencyWords by Hermit Dave (OpenSubtitles 2018)', url:'https://github.com/hermitdave/FrequencyWords'}],
   flag:['#002B7F','#FCD116','#CE1126'],         // header stripe and finish-title stripe
+  flagSvg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><path fill="#002B7F" d="M0 0h1v2H0z"/><path fill="#FCD116" d="M1 0h1v2H1z"/><path fill="#CE1126" d="M2 0h1v2H2z"/></svg>',  // homepage and language list (item 34)
   burst:['#4F7BD9','#FCD116','#E8434F'],        // finish burst rays (flag colours lightened for dark mode)
   ornament:'M10 1 14 5 10 9 6 5Z M0 4.3h3v1.4H0z M17 4.3h3v1.4h-3z',  // Today card border: folk diamond, 20×10 SVG path
   special:'ăâîșțşţ',                          // letters with diacritics: "typed with diacritics", "this is target-language text"

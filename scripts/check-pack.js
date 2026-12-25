@@ -19,6 +19,8 @@ const ALLOW = [];
     const topics = new Set(TOPICS.map(t => t.id)), rule = k => RULES[k];
     if (!(LANG.credits || []).length) bad('LANG.credits', 'missing: the About page lists the pack\'s sources (item 29)');
     (LANG.credits || []).forEach((c, i) => { if (!c.what || !c.who || !/^https:\/\//.test(c.url || '')) bad('LANG.credits #' + i, 'needs what, who and an https url') });
+    const fl = String(LANG.flagSvg || '');   // item 34: the homepage draws it as an <img>
+    if (!/^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*viewBox="[^"]+"[^>]*>[\s\S]*<\/svg>$/.test(fl) || /<script|\son\w+=|href=/i.test(fl)) bad('LANG.flagSvg', 'missing or not a plain SVG (xmlns, viewBox, no scripts or links): the homepage shows it (item 34)');
     const need = (w, keys) => (keys || []).forEach(k => { if (!rule(k)) bad(w, 'unknown rule key "' + k + '"') });
     for (const [k, r] of Object.entries(RULES)) if (!topics.has(r.t)) bad('RULES ' + k, 'unknown topic "' + r.t + '"');
     for (const [k, h] of Object.entries(SHEETS)) { if (!topics.has(k) && !RULES[k]) bad('SHEETS ' + k, 'key is neither a topic nor a rule'); if (!String(h).replace(/<[^>]*>/g, '').trim()) bad('SHEETS ' + k, 'empty sheet') }

@@ -24,6 +24,7 @@ const LANG={
     {what:'Dictionary, noun and verb tables', who:'Wiktionary contributors, via kaikki.org (wiktextract)', url:'https://kaikki.org/dictionary/Italian/'},
     {what:'Word frequency list', who:'FrequencyWords by Hermit Dave (OpenSubtitles 2018)', url:'https://github.com/hermitdave/FrequencyWords'}],
   draft:true,                                  // not on the site yet (item 27: native check first)
+  flagSvg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><path fill="#009246" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#CE2B37" d="M2 0h1v2H2z"/></svg>',  // homepage and language list (item 34)
   special:'àèéìòù',                            // letters with accents: "typed with accents", "this is target-language text"
   fix:{},
   punct:'.,!?;:«»“”"()…',                      // ignored when answers are compared (the apostrophe is part of words: l', dell')
