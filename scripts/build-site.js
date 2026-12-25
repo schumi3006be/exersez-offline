@@ -3,7 +3,7 @@
 //   site/index.html            the app, with a proper <head> (charset, viewport, manifest, icons) and the service-worker registration
 //   site/manifest.webmanifest  name, colours, icons (installable on Android: "Add to home screen" / "Install app")
 //   site/sw.js                 caches every file of the site, so it opens without a network after the first visit
-//   site/packs.json            the language packs: code, name, own name, version (hash of its files), files, size
+//   site/packs.json            the language packs: code, name, own name, flag, version (hash of its files), files, size
 //   site/lang/<code>/pack.js and dict.js (language packs, not precached: each is cached on choice in its own cache), site/icons/*
 // Usage: node scripts/build-site.js [--app <dir>] [--out <dir>] [--drafts]  (--drafts: also packs marked LANG.draft)   (then host site/ on any static host over HTTPS, e.g. GitHub Pages or Netlify)
 const fs=require('fs'), path=require('path'), crypto=require('crypto'), vm=require('vm');
@@ -21,12 +21,15 @@ const sha=bufs=>{ const h=crypto.createHash('sha256'); for(const b of bufs)h.upd
 // A pack with LANG.draft (not checked by a native speaker yet) is left out unless --drafts is given.
 const packLang=code=>{ const win={}; vm.runInNewContext(fs.readFileSync(path.join(app,'lang',code,'pack.js'),'utf8'),{window:win}); return win.EXERSEZ_PACK.LANG };
 const drafts=process.argv.includes('--drafts');
-const packs=fs.readdirSync(path.join(app,'lang')).sort().filter(code=>drafts||!packLang(code).draft).map(code=>{
+// Without --drafts a draft is still listed as "Coming soon" (item 37): code, names and flag only, no files.
+const codes=fs.readdirSync(path.join(app,'lang')).sort();
+const soon=codes.filter(code=>!drafts&&packLang(code).draft).map(code=>{ const L=packLang(code); return {code, name:L.name, own:L.own, flagSvg:L.flagSvg, soon:true} });
+const packs=codes.filter(code=>drafts||!packLang(code).draft).map(code=>{
   const dir=path.join(out,'lang',code), files=copyDir(path.join(app,'lang',code),dir).sort(), bufs=files.map(f=>fs.readFileSync(path.join(dir,f)));
   const L=packLang(code); if(L.code!==code) throw new Error(`lang/${code}/pack.js says its code is ${L.code}`);
-  return {code, name:L.name, own:L.own, version:sha(bufs), files, size:bufs.reduce((n,b)=>n+b.length,0)};
+  return {code, name:L.name, own:L.own, flagSvg:L.flagSvg, version:sha(bufs), files, size:bufs.reduce((n,b)=>n+b.length,0)};
 });
-fs.writeFileSync(path.join(out,'packs.json'),JSON.stringify({packs},null,1)+'\n');
+fs.writeFileSync(path.join(out,'packs.json'),JSON.stringify({packs:[...packs,...soon].sort((a,b)=>a.code<b.code?-1:1)},null,1)+'\n');
 
 const body=fs.readFileSync(path.join(app,'exersez.html'),'utf8');
 const head=`<!DOCTYPE html>
